@@ -7285,6 +7285,17 @@
             "title": "Parameter Schema",
             "description": "JSON schema of its parameters, for a run-now form."
           },
+          "source_parameter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceParameter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parameter that names one source, or several, if its flow takes one."
+          },
           "last_run": {
             "anyOf": [
               {
@@ -13799,6 +13810,38 @@
         ],
         "title": "SourceOut",
         "description": "A source blt collects from."
+      },
+      "SourceParameter": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The parameter, e.g. commcell or primaries."
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "commvault",
+              "rubrik",
+              "netbackup"
+            ],
+            "title": "Source Type",
+            "description": "The product whose sources it names."
+          },
+          "many": {
+            "type": "boolean",
+            "title": "Many",
+            "description": "True: a list of sources; false: exactly one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source_type",
+          "many"
+        ],
+        "title": "SourceParameter",
+        "description": "The parameter of a deployment's flow that names a source, so a\nform can offer that product's sources rather than a text box."
       },
       "SourceTiming": {
         "properties": {

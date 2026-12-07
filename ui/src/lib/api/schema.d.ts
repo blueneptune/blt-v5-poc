@@ -1962,6 +1962,8 @@ export interface components {
             parameter_schema: {
                 [key: string]: unknown;
             };
+            /** @description The parameter that names one source, or several, if its flow takes one. */
+            source_parameter?: components["schemas"]["SourceParameter"] | null;
             /** @description Its latest run that started. */
             last_run?: components["schemas"]["RunBrief"] | null;
             /** @description Its next scheduled run. */
@@ -5449,6 +5451,29 @@ export interface components {
              * @description How its latest inventory run went; null if it never had one.
              */
             last_inventory_status?: string | null;
+        };
+        /**
+         * SourceParameter
+         * @description The parameter of a deployment's flow that names a source, so a
+         *     form can offer that product's sources rather than a text box.
+         */
+        SourceParameter: {
+            /**
+             * Name
+             * @description The parameter, e.g. commcell or primaries.
+             */
+            name: string;
+            /**
+             * Source Type
+             * @description The product whose sources it names.
+             * @enum {string}
+             */
+            source_type: "commvault" | "rubrik" | "netbackup";
+            /**
+             * Many
+             * @description True: a list of sources; false: exactly one.
+             */
+            many: boolean;
         };
         /**
          * SourceTiming
