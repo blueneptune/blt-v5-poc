@@ -13,13 +13,16 @@ import blt.api.models
 import blt.api.rubrik  # noqa: F401  (registers Rubrik's tables)
 import blt.api.sources
 import blt.api.storage  # noqa: F401  (registers common.storage)
+from blt.api.mirror import not_in_models
 
 
 def test_migrations_match_the_models(database_url: str) -> None:
     engine = create_engine(database_url)
     try:
         with engine.connect() as connection:
-            context = MigrationContext.configure(connection, opts={"include_schemas": True})
+            context = MigrationContext.configure(
+                connection, opts={"include_schemas": True, "include_object": not_in_models}
+            )
             differences = compare_metadata(context, SQLModel.metadata)
     finally:
         engine.dispose()

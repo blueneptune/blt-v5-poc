@@ -84,6 +84,7 @@ fi
 prefect --no-prompt block register -m blt.flows.blocks
 prefect --no-prompt block register -m blt.flows.rubrik
 prefect --no-prompt block register -m blt.flows.netbackup
+prefect --no-prompt block register -m blt.flows.snowflake
 # How many CommCells may collect at the same time (flows.SLOTS).
 SLOTS="${BLT_MAX_PARALLEL:-4}"
 prefect --no-prompt global-concurrency-limit update blt-commcell-runs --limit "$SLOTS" >/dev/null 2>&1 \

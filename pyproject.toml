@@ -33,7 +33,13 @@ collector = [
 # Installed in the worker image; builds on the collector.
 prefect = [
     "blt[collector]",
+    "blt[snowflake]",
     "prefect>=3.4",
+]
+# Copying blt's database to Snowflake (docs/snowflake.md): key-pair sign-in,
+# PUT and COPY. Comes with "prefect", since the mirror is a flow.
+snowflake = [
+    "snowflake-connector-python>=3.12",
 ]
 # A Kubernetes work pool: each flow run its own pod (docs/kubernetes.md).
 # Installed in the worker image beside "prefect"; unused under podman.
@@ -50,6 +56,7 @@ blt-prefect-import = "blt.flows.importer:main"
 blt-prefect-block = "blt.flows.manage:main"
 blt-rubrik = "blt.rubrik.cli:main"
 blt-netbackup = "blt.netbackup.cli:main"
+blt-snowflake = "blt.snowflake.cli:main"
 blt-openapi = "blt.api.openapi:main"
 blt-api-collections = "blt.api.collections:main"
 

@@ -1380,6 +1380,178 @@
         }
       }
     },
+    "/v1/mirror/tables": {
+      "get": {
+        "tags": [
+          "mirror"
+        ],
+        "summary": "Every table that can be read out",
+        "description": "The common, commvault, rubrik and netbackup schemas' tables,\neach with its columns and primary key.",
+        "operationId": "list_tables_v1_mirror_tables_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MirrorTable"
+                  },
+                  "type": "array",
+                  "title": "Response List Tables V1 Mirror Tables Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/mirror/tables/{schema}/{table}/rows": {
+      "get": {
+        "tags": [
+          "mirror"
+        ],
+        "summary": "A table's rows, changed since a time",
+        "description": "Oldest change first. Read on with `next_cursor` until it is\nnull. A row written again while a reader pages moves to the end,\nso it is read again there, never missed.",
+        "operationId": "list_rows_v1_mirror_tables__schema___table__rows_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schema",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The table's schema, as `/tables` lists it.",
+              "examples": [
+                "netbackup"
+              ],
+              "title": "Schema"
+            },
+            "description": "The table's schema, as `/tables` lists it."
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The table, as `/tables` lists it.",
+              "examples": [
+                "job"
+              ],
+              "title": "Table"
+            },
+            "description": "The table, as `/tables` lists it."
+          },
+          {
+            "name": "changed_since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only rows written at or after this; ignored for `full` tables.",
+              "title": "Changed Since"
+            },
+            "description": "Only rows written at or after this; ignored for `full` tables."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The last page's `next_cursor`.",
+              "title": "Cursor"
+            },
+            "description": "The last page's `next_cursor`."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Page size.",
+              "default": 2000,
+              "title": "Limit"
+            },
+            "description": "Page size."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MirrorPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such table."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/sources": {
       "get": {
         "tags": [
@@ -8552,6 +8724,129 @@
         "title": "LogLine",
         "description": "One line of a flow run's log."
       },
+      "MirrorColumn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Its name.",
+            "examples": [
+              "job_id"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Postgres's name for its type (udt_name): int8, varchar, timestamptz, jsonb, uuid, bool, float8; a leading _ is an array of it.",
+            "examples": [
+              "int8"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "MirrorColumn",
+        "description": "One column of a table."
+      },
+      "MirrorPage": {
+        "properties": {
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "The rows, each its columns by name, as Postgres turns them into JSON (timestamps ISO 8601 with offset, jsonb as itself)."
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` for the next page; null on the last."
+          },
+          "read_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Read At",
+            "description": "When this page was read."
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "next_cursor",
+          "read_at"
+        ],
+        "title": "MirrorPage",
+        "description": "A page of a table's rows, oldest change first."
+      },
+      "MirrorTable": {
+        "properties": {
+          "schema": {
+            "type": "string",
+            "title": "Schema",
+            "description": "Its schema.",
+            "examples": [
+              "netbackup"
+            ]
+          },
+          "table": {
+            "type": "string",
+            "title": "Table",
+            "description": "Its name.",
+            "examples": [
+              "job"
+            ]
+          },
+          "primary_key": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Primary Key",
+            "description": "The columns that tell its rows apart.",
+            "examples": [
+              [
+                "primary_id",
+                "job_id"
+              ]
+            ]
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/MirrorColumn"
+            },
+            "type": "array",
+            "title": "Columns",
+            "description": "Every column, in table order."
+          },
+          "full": {
+            "type": "boolean",
+            "title": "Full",
+            "description": "Rows are deleted from it, so copy it whole each time: rows changed since a time never show what went."
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema",
+          "table",
+          "primary_key",
+          "columns",
+          "full"
+        ],
+        "title": "MirrorTable",
+        "description": "A table that can be read out."
+      },
       "NetBackupJobBatch": {
         "properties": {
           "run_id": {
@@ -14649,6 +14944,10 @@
     {
       "name": "sources",
       "description": "Every source blt collects from, of any product, with its id. See docs/common-jobs.md."
+    },
+    {
+      "name": "mirror",
+      "description": "Every table, read out as rows changed since a time: what copies blt's database elsewhere reads. See docs/snowflake.md."
     },
     {
       "name": "commvault: collection",

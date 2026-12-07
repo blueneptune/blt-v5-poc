@@ -9,6 +9,7 @@ import blt.api.jobs  # noqa: F401  (and the common tables)
 import blt.api.models  # noqa: F401  (registers Commvault's tables on SQLModel.metadata)
 import blt.api.rubrik  # noqa: F401  (and Rubrik's)
 import blt.api.sources  # noqa: F401
+from blt.api.mirror import not_in_models
 from blt.api.settings import ApiSettings
 
 target_metadata = SQLModel.metadata
@@ -20,7 +21,11 @@ def run_migrations_online() -> None:
         # Each product has its own schema, so autogenerate must look
         # beyond public.
         context.configure(
-            connection=connection, target_metadata=target_metadata, include_schemas=True
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=True,
+            # row_changed_at is Postgres's own (migration b5d1e8f3a7c4).
+            include_object=not_in_models,
         )
         with context.begin_transaction():
             context.run_migrations()

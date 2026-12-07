@@ -1,0 +1,17 @@
+meta {
+  name: A table's rows, changed since a time
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/mirror/tables/{{schema}}/{{table}}/rows
+  body: none
+  auth: inherit
+}
+
+docs {
+  Oldest change first. Read on with `next_cursor` until it is
+  null. A row written again while a reader pages moves to the end,
+  so it is read again there, never missed.
+}

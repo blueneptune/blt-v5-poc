@@ -69,6 +69,7 @@ from .docs import (
     not_found,
 )
 from .jobs_router import jobs_router
+from .mirror import mirror_router
 from .models import CollectionRun, Commcell, InstanceBackupReport, Job, SourceObject
 from .netbackup import netbackup_router
 from .prefect import PrefectApi
@@ -822,6 +823,7 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
     v1.include_router(jobs_router(get_session, require_api_key))
     v1.include_router(storage_router(get_session, require_api_key))
     v1.include_router(assets_router(get_session, require_api_key))
+    v1.include_router(mirror_router(get_session, require_api_key))
     v1.include_router(admin_router(get_prefect, require_api_key))
     v1.include_router(router, prefix="/sources/commvault/{source_name}")
     v1.include_router(

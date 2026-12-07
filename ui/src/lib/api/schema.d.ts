@@ -245,6 +245,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/mirror/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every table that can be read out
+         * @description The common, commvault, rubrik and netbackup schemas' tables,
+         *     each with its columns and primary key.
+         */
+        get: operations["list_tables_v1_mirror_tables_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mirror/tables/{schema}/{table}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A table's rows, changed since a time
+         * @description Oldest change first. Read on with `next_cursor` until it is
+         *     null. A row written again while a reader pages moves to the end,
+         *     so it is read again there, never missed.
+         */
+        get: operations["list_rows_v1_mirror_tables__schema___table__rows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/sources": {
         parameters: {
             query?: never;
@@ -2680,6 +2723,85 @@ export interface components {
              * @description The line.
              */
             message: string;
+        };
+        /**
+         * MirrorColumn
+         * @description One column of a table.
+         */
+        MirrorColumn: {
+            /**
+             * Name
+             * @description Its name.
+             * @example job_id
+             */
+            name: string;
+            /**
+             * Type
+             * @description Postgres's name for its type (udt_name): int8, varchar, timestamptz, jsonb, uuid, bool, float8; a leading _ is an array of it.
+             * @example int8
+             */
+            type: string;
+        };
+        /**
+         * MirrorPage
+         * @description A page of a table's rows, oldest change first.
+         */
+        MirrorPage: {
+            /**
+             * Rows
+             * @description The rows, each its columns by name, as Postgres turns them into JSON (timestamps ISO 8601 with offset, jsonb as itself).
+             */
+            rows: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page; null on the last.
+             */
+            next_cursor: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             * @description When this page was read.
+             */
+            read_at: string;
+        };
+        /**
+         * MirrorTable
+         * @description A table that can be read out.
+         */
+        MirrorTable: {
+            /**
+             * Schema
+             * @description Its schema.
+             * @example netbackup
+             */
+            schema: string;
+            /**
+             * Table
+             * @description Its name.
+             * @example job
+             */
+            table: string;
+            /**
+             * Primary Key
+             * @description The columns that tell its rows apart.
+             * @example [
+             *       "primary_id",
+             *       "job_id"
+             *     ]
+             */
+            primary_key: string[];
+            /**
+             * Columns
+             * @description Every column, in table order.
+             */
+            columns: components["schemas"]["MirrorColumn"][];
+            /**
+             * Full
+             * @description Rows are deleted from it, so copy it whole each time: rows changed since a time never show what went.
+             */
+            full: boolean;
         };
         /**
          * NetBackupJobBatch
@@ -6481,6 +6603,92 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Problem"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tables_v1_mirror_tables_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorTable"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_rows_v1_mirror_tables__schema___table__rows_get: {
+        parameters: {
+            query?: {
+                /** @description Only rows written at or after this; ignored for `full` tables. */
+                changed_since?: string | null;
+                /** @description The last page's `next_cursor`. */
+                cursor?: string | null;
+                /** @description Page size. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The table's schema, as `/tables` lists it. */
+                schema: string;
+                /** @description The table, as `/tables` lists it. */
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorPage"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such table. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
