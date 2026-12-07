@@ -173,8 +173,13 @@ Prefect's deployments: when each runs (schedules are UTC), its last run
 and next one. **Pause / Resume** per deployment - a pause stays when the
 worker restarts. **Run now** opens a form from the flow's own
 parameters; a by-hand flow such as `blt-backfill/by-hand` is run from
-here with its CommCell's name. The schedules themselves are set in
-`prefect.yaml`.
+here with its CommCell's name. A parameter that names sources (a
+`commcell`, `account` or `primary`, or a list: `commcells`, `accounts`,
+`primaries`) is a drop-down of that product's sources instead of a text
+box: check boxes for a list, one choice for a single source. Nothing
+checked leaves it to the deployment (for a parent flow: every source).
+The schedules themselves are set in `prefect.yaml`. A run for one source
+can also be started from its card on the Sources page (docs/ui.md).
 
 ### Stuck runs
 

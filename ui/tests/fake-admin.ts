@@ -70,6 +70,24 @@ function collectors(): Collector[] {
 }
 
 const schema = (properties: Record<string, unknown>, required: string[] = []) => ({ properties, required });
+// As the API says which parameter names a source (blt.api.admin.source_parameter).
+const names = (name: string, source_type: 'commvault' | 'rubrik' | 'netbackup', many = false) => ({ name, source_type, many });
+const optionalList = (name: string) => ({ anyOf: [{ type: 'array', items: { type: 'string' } }, { type: 'null' }], title: name, default: null });
+
+/** A by-hand deployment whose flow works on one source. */
+function perSource(flow_name: string, name: string, parameter: string, type: 'commvault' | 'rubrik' | 'netbackup', description: string): Deployment {
+	return {
+		id: id(2),
+		name,
+		flow_name,
+		description,
+		paused: false,
+		schedules: [],
+		parameters: {},
+		parameter_schema: schema({ [parameter]: { type: 'string', title: parameter } }, [parameter]),
+		source_parameter: names(parameter, type)
+	};
+}
 
 const deployments: Deployment[] = [
 	{
@@ -80,48 +98,19 @@ const deployments: Deployment[] = [
 		paused: false,
 		schedules: [{ cron: '7 * * * *', timezone: 'UTC', active: true, interval_seconds: null }],
 		parameters: {},
-		parameter_schema: schema({ wait_minutes: { type: 'number', title: 'wait_minutes', default: 50 } })
+		parameter_schema: schema({
+			commcells: optionalList('commcells'),
+			wait_minutes: { type: 'number', title: 'wait_minutes', default: 50 }
+		}),
+		source_parameter: names('commcells', 'commvault', true)
 	},
-	{
-		id: id(2),
-		name: 'per-commcell',
-		flow_name: 'blt-collect-commcell',
-		description: 'One CommCell.',
-		paused: false,
-		schedules: [],
-		parameters: {},
-		parameter_schema: schema({ commcell: { type: 'string', title: 'commcell' } }, ['commcell'])
-	},
-	{
-		id: id(2),
-		name: 'by-hand',
-		flow_name: 'blt-netbackup-check',
-		description: 'Checks one primary.',
-		paused: false,
-		schedules: [],
-		parameters: {},
-		parameter_schema: schema({ primary: { type: 'string', title: 'primary' } }, ['primary'])
-	},
-	{
-		id: id(2),
-		name: 'by-hand',
-		flow_name: 'blt-commvault-check',
-		description: 'Checks one CommCell.',
-		paused: false,
-		schedules: [],
-		parameters: {},
-		parameter_schema: schema({ commcell: { type: 'string', title: 'commcell' } }, ['commcell'])
-	},
-	{
-		id: id(2),
-		name: 'by-hand',
-		flow_name: 'blt-rubrik-check',
-		description: 'Checks one Rubrik account.',
-		paused: false,
-		schedules: [],
-		parameters: {},
-		parameter_schema: schema({ account: { type: 'string', title: 'account' } }, ['account'])
-	},
+	perSource('blt-collect-commcell', 'per-commcell', 'commcell', 'commvault', 'One CommCell.'),
+	perSource('blt-inventory-commcell', 'per-commcell', 'commcell', 'commvault', 'Inventory from one CommCell.'),
+	perSource('blt-netbackup-jobs-primary', 'per-primary', 'primary', 'netbackup', 'Jobs from one primary.'),
+	perSource('blt-rubrik-collect-account', 'per-account', 'account', 'rubrik', 'Jobs from one account.'),
+	perSource('blt-netbackup-check', 'by-hand', 'primary', 'netbackup', 'Checks one primary.'),
+	perSource('blt-commvault-check', 'by-hand', 'commcell', 'commvault', 'Checks one CommCell.'),
+	perSource('blt-rubrik-check', 'by-hand', 'account', 'rubrik', 'Checks one Rubrik account.'),
 	{
 		id: id(2),
 		name: 'by-hand',
@@ -394,6 +383,8 @@ export function admin(method: string, path: string, q: URLSearchParams, body: an
 	if (deployment) {
 		const found = deployments.find((d) => d.id === deployment[1]);
 		if (!found) return [404, { detail: 'No deployment' }];
+		// A refusal to show: Prefect not taking the run.
+		if (deployment[2] === 'runs' && body.parameters?.primary === 'nbu-bob') return [502, { detail: 'Prefect: the work pool is gone' }];
 		if (deployment[2] === 'runs') return [201, addRun(found, body.parameters ?? {}, `run-${counter}`, [['INFO', `Started with ${JSON.stringify(body.parameters ?? {})}`]])];
 		found.paused = deployment[2] === 'pause';
 		return [200, { paused: found.paused }];

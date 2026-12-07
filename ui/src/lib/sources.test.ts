@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionProblem } from './sources';
+import { collectionProblem, runsFor, type SourceDeployment } from './sources';
 
 const now = new Date('2026-11-23T12:00:00Z');
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000).toISOString();
@@ -38,5 +38,34 @@ describe('collection problems', () => {
 		expect(collectionProblem(source, 12, now)?.banner).toBe(
 			'Source bob (netbackup): job collection has not succeeded in over 12 h while inventory is succeeding (no jobs collected yet). Please investigate.'
 		);
+	});
+});
+
+describe('runs for a source', () => {
+	const d = (id: string, flow_name: string, source_parameter: SourceDeployment['source_parameter']): SourceDeployment => ({
+		id,
+		name: 'x',
+		flow_name,
+		source_parameter
+	});
+	const deployments = [
+		d('1', 'blt-collect-jobs', { name: 'commcells', source_type: 'commvault', many: true }),
+		d('2', 'blt-commvault-check', { name: 'commcell', source_type: 'commvault', many: false }),
+		d('3', 'blt-inventory-commcell', { name: 'commcell', source_type: 'commvault', many: false }),
+		d('4', 'blt-netbackup-jobs-primary', { name: 'primary', source_type: 'netbackup', many: false }),
+		d('5', 'blt-netbackup-fetch-ca', null),
+		d('6', 'blt-something-new', { name: 'commcell', source_type: 'commvault', many: false }),
+		d('7', 'blt-collect-commcell', { name: 'commcell', source_type: 'commvault', many: false })
+	];
+
+	it('are the one-source deployments for its product, in a sensible order, with their parameter', () => {
+		expect(runsFor(deployments, 'commvault')).toEqual([
+			{ id: '7', label: 'Jobs', parameter: 'commcell' },
+			{ id: '3', label: 'Inventory', parameter: 'commcell' },
+			{ id: '2', label: 'Check', parameter: 'commcell' },
+			{ id: '6', label: 'blt-something-new / x', parameter: 'commcell' }
+		]);
+		expect(runsFor(deployments, 'netbackup')).toEqual([{ id: '4', label: 'Jobs', parameter: 'primary' }]);
+		expect(runsFor(deployments, 'rubrik')).toEqual([]);
 	});
 });
