@@ -540,6 +540,54 @@
       ]
     },
     {
+      "name": "mirror",
+      "item": [
+        {
+          "name": "Every table that can be read out",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/mirror/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "mirror",
+                "tables"
+              ],
+              "query": []
+            },
+            "description": "The common, commvault, rubrik and netbackup schemas' tables,\neach with its columns and primary key."
+          }
+        },
+        {
+          "name": "A table's rows, changed since a time",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/mirror/tables/{{schema}}/{{table}}/rows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "mirror",
+                "tables",
+                "{{schema}}",
+                "{{table}}",
+                "rows"
+              ],
+              "query": []
+            },
+            "description": "Oldest change first. Read on with `next_cursor` until it is\nnull. A row written again while a reader pages moves to the end,\nso it is read again there, never missed."
+          }
+        }
+      ]
+    },
+    {
       "name": "admin",
       "item": [
         {

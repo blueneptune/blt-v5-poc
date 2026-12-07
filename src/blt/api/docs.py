@@ -108,6 +108,11 @@ TAGS = [
         "See docs/common-jobs.md.",
     },
     {
+        "name": "mirror",
+        "description": "Every table, read out as rows changed since a time: what copies "
+        "blt's database elsewhere reads. See docs/snowflake.md.",
+    },
+    {
         "name": COLLECTION,
         "description": "What the Commvault collector calls each run: watermark, runs, jobs, "
         "backfill. Readers use `GET .../jobs` too.",

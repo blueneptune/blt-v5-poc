@@ -147,6 +147,18 @@ deployments:
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"
 
+  # blt's database to Snowflake, once a day after the morning inventories
+  # (docs/snowflake.md). Does nothing until a "blt Snowflake target" block
+  # named default exists (blt-snowflake setup).
+  - name: daily
+    description: Copies every blt table, and the assets with their verdicts, to Snowflake.
+    entrypoint: blt.flows.snowflake:snowflake_mirror
+    work_pool:
+      name: "{{ $BLT_WORK_POOL }}"
+    schedules:
+      - cron: "30 6 * * *"
+        timezone: UTC
+
   # Started from blt's Administration pages, never on a schedule.
   - name: by-hand
     description: Checks one NetBackup primary's API key and each read blt makes. Started from Administration -> Sources.

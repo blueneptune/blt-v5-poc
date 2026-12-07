@@ -493,6 +493,46 @@
       "body": {}
     },
     {
+      "_id": "fld_df3e281ae33251c8b0a4",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "mirror"
+    },
+    {
+      "_id": "req_0c57307a132b5fb0b95f",
+      "_type": "request",
+      "parentId": "fld_df3e281ae33251c8b0a4",
+      "name": "Every table that can be read out",
+      "description": "The common, commvault, rubrik and netbackup schemas' tables,\neach with its columns and primary key.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/mirror/tables",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_ad45f100cb7157b3828e",
+      "_type": "request",
+      "parentId": "fld_df3e281ae33251c8b0a4",
+      "name": "A table's rows, changed since a time",
+      "description": "Oldest change first. Read on with `next_cursor` until it is\nnull. A row written again while a reader pages moves to the end,\nso it is read again there, never missed.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/mirror/tables/{{ _.schema }}/{{ _.table }}/rows",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
       "_id": "fld_666d521f53055df38c19",
       "_type": "request_group",
       "parentId": "wrk_d3fe89c14ab8586fa586",
