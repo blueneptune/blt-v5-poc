@@ -20,6 +20,20 @@ when its latest job run did fail. Inventory is judged by its latest
 run's status, not the clock - it runs twice a day, so it is often near
 12 h old.
 
+**Run now from a source card (2026-12).** For an admin, each card on the
+sources page has a **Run now…** drop-down listing the runs that work on
+that one source: Jobs, Inventory, Storage, Check, Backfill history - the
+deployments whose flow takes exactly one source of that product. Choosing
+one starts it with that source as its parameter and the deployment's
+defaults for the rest; the page stays put, and the card says "Inventory
+run started: <run>" (linking to Administration -> Runs) or why it did not
+start. Which parameter names a source comes from the API
+(`source_parameter` on `GET /v1/admin/deployments`, from the flow's
+parameter names: `commcell(s)`, `account(s)`, `primary`/`primaries`); the
+card's labels and their order are in `ui/src/lib/sources.ts`
+(`runsFor`). The action checks the admin role again, as every
+Administration action does; anyone else sees no control.
+
 ## Decisions (2026-11-02)
 
 | | |
