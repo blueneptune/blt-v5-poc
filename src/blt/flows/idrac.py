@@ -51,6 +51,8 @@ from blt.schemas import (
     PresentedCertificate,
     ServerCheckIn,
     ServerIdentity,
+    ServerLocation,
+    ServerPower,
     ServerProblem,
     ServerTrust,
 )
@@ -118,6 +120,31 @@ def _identity(report: HealthReport) -> ServerIdentity:
         generation=i.generation,
         firmware=i.manager_firmware,
         power_state=i.power_state,
+    )
+
+
+def _power(report: HealthReport) -> ServerPower | None:
+    """What it draws; where the iDRAC gives no total, what its supplies
+    take in."""
+    p = report.power
+    if p is None:
+        return None
+    inputs = [s.input_watts for s in p.supplies if s.input_watts is not None]
+    watts = p.consumed_watts if p.consumed_watts is not None else (sum(inputs) if inputs else None)
+    return ServerPower(
+        watts=watts,
+        average_watts=p.average_watts,
+        peak_watts=p.max_watts,
+        capacity_watts=p.capacity_watts,
+    )
+
+
+def _location(report: HealthReport) -> ServerLocation | None:
+    where = report.location
+    if not where.label:
+        return None
+    return ServerLocation(
+        room=where.room, row=where.row, rack=where.rack, rack_unit=where.rack_offset
     )
 
 
@@ -206,6 +233,9 @@ def check_server(
         problems=problems,
         identity=_identity(report),
         report=report.model_dump(mode="json"),
+        power=_power(report),
+        location=_location(report),
+        enclosure_count=len(report.enclosures),
         **common,
     )
 

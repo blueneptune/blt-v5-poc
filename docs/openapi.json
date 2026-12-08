@@ -2935,6 +2935,69 @@
         }
       }
     },
+    "/v1/infrastructure/power": {
+      "get": {
+        "tags": [
+          "infrastructure"
+        ],
+        "summary": "What the fleet draws: over time, by server, by rack",
+        "description": "The total every server draws now (those read in the last\nhour), what their supplies can deliver, and over the window: the\nfleet's draw in steps (15 minutes up to two days, hourly up to\ntwo weeks, then six-hourly), each server's average, peak and\nenergy, and what each rack draws now. A server's iDRAC that\ngives no reading is counted in `servers_without`.",
+        "operationId": "get_power_v1_infrastructure_power_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2160,
+              "minimum": 1,
+              "description": "The window, in hours (up to 90 days).",
+              "default": 24,
+              "title": "Hours"
+            },
+            "description": "The window, in hours (up to 90 days)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/infrastructure/servers/{server_name}/checks": {
       "post": {
         "tags": [
@@ -7082,6 +7145,18 @@
             ],
             "title": "Error",
             "description": "Why it did not read the server."
+          },
+          "power_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Watts",
+            "description": "What it drew, when read."
           }
         },
         "type": "object",
@@ -7092,7 +7167,8 @@
           "storage_health",
           "critical_count",
           "warning_count",
-          "error"
+          "error",
+          "power_watts"
         ],
         "title": "CheckOut",
         "description": "One check of a server."
@@ -11767,6 +11843,112 @@
         "title": "ObjectOut",
         "description": "Something the CommCell says exists, as of its latest inventory."
       },
+      "PowerOut": {
+        "properties": {
+          "hours": {
+            "type": "integer",
+            "title": "Hours",
+            "description": "The window."
+          },
+          "step_minutes": {
+            "type": "integer",
+            "title": "Step Minutes",
+            "description": "The series' step."
+          },
+          "total_watts": {
+            "type": "number",
+            "title": "Total Watts",
+            "description": "Every current server's draw now."
+          },
+          "capacity_watts": {
+            "type": "number",
+            "title": "Capacity Watts",
+            "description": "What the current servers' power supplies can deliver."
+          },
+          "servers_reporting": {
+            "type": "integer",
+            "title": "Servers Reporting",
+            "description": "Servers counted in the total now."
+          },
+          "servers_without": {
+            "type": "integer",
+            "title": "Servers Without",
+            "description": "Servers with no recent draw: not read in the last hour, or not reporting."
+          },
+          "energy_kwh": {
+            "type": "number",
+            "title": "Energy Kwh",
+            "description": "Energy over the window."
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/PowerPoint"
+            },
+            "type": "array",
+            "title": "Series",
+            "description": "The fleet's draw over the window."
+          },
+          "servers": {
+            "items": {
+              "$ref": "#/components/schemas/ServerPowerOut"
+            },
+            "type": "array",
+            "title": "Servers",
+            "description": "Each server, highest draw first."
+          },
+          "racks": {
+            "items": {
+              "$ref": "#/components/schemas/RackPowerOut"
+            },
+            "type": "array",
+            "title": "Racks",
+            "description": "By rack, located ones by room, row and rack; then those not located."
+          }
+        },
+        "type": "object",
+        "required": [
+          "hours",
+          "step_minutes",
+          "total_watts",
+          "capacity_watts",
+          "servers_reporting",
+          "servers_without",
+          "energy_kwh",
+          "series",
+          "servers",
+          "racks"
+        ],
+        "title": "PowerOut",
+        "description": "What the fleet draws: now, over a window, by server and by rack."
+      },
+      "PowerPoint": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At",
+            "description": "The step's start."
+          },
+          "watts": {
+            "type": "number",
+            "title": "Watts",
+            "description": "The sum of each server's average draw in the step."
+          },
+          "servers": {
+            "type": "integer",
+            "title": "Servers",
+            "description": "Servers read in the step."
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "watts",
+          "servers"
+        ],
+        "title": "PowerPoint",
+        "description": "The fleet's draw in one step of time."
+      },
       "PresentedCertificate": {
         "properties": {
           "pem": {
@@ -11866,6 +12048,69 @@
         ],
         "title": "Problem",
         "description": "An error: what went wrong, in words."
+      },
+      "RackPowerOut": {
+        "properties": {
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room",
+            "description": "Data centre and room."
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row",
+            "description": "Row or aisle."
+          },
+          "rack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack",
+            "description": "The rack; null for servers not located."
+          },
+          "watts": {
+            "type": "number",
+            "title": "Watts",
+            "description": "Its servers' draw now."
+          },
+          "servers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Servers",
+            "description": "Its servers, top of the rack first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "room",
+          "row",
+          "rack",
+          "watts",
+          "servers"
+        ],
+        "title": "RackPowerOut",
+        "description": "What one rack's servers draw now."
       },
       "RubrikAccountIn": {
         "properties": {
@@ -14464,6 +14709,34 @@
             "title": "Report",
             "description": "The whole health report (redfish_sdk.HealthReport), as JSON."
           },
+          "power": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServerPower"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it draws, when read."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServerLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it is, when known."
+          },
+          "enclosure_count": {
+            "type": "integer",
+            "title": "Enclosure Count",
+            "description": "Storage enclosures (MD1400, ...) cabled to it.",
+            "default": 0
+          },
           "default_credentials": {
             "type": "boolean",
             "title": "Default Credentials",
@@ -14531,6 +14804,7 @@
             "check_state": "ok",
             "checked_at": "2026-12-08T14:04:00Z",
             "default_credentials": false,
+            "enclosure_count": 1,
             "health": "Critical",
             "identity": {
               "firmware": "7.00.00.181",
@@ -14538,6 +14812,18 @@
               "model": "PowerEdge R750",
               "power_state": "On",
               "service_tag": "ABC1234"
+            },
+            "location": {
+              "rack": "R12",
+              "rack_unit": 20,
+              "room": "DC1 Hall 2",
+              "row": "3"
+            },
+            "power": {
+              "average_watts": 527,
+              "capacity_watts": 1100,
+              "peak_watts": 570,
+              "watts": 533
             },
             "problems": [
               {
@@ -14721,6 +15007,83 @@
             "title": "Power State",
             "description": "On, Off, ..."
           },
+          "power_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Watts",
+            "description": "What it drew at the last read."
+          },
+          "power_average_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Average Watts",
+            "description": "Its iDRAC's average over its own window (iDRAC8, 9)."
+          },
+          "power_peak_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Peak Watts",
+            "description": "The peak over that window."
+          },
+          "power_capacity_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Capacity Watts",
+            "description": "What its power supplies can deliver."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'."
+          },
+          "rack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack",
+            "description": "Its rack, if its iDRAC was told."
+          },
+          "enclosure_count": {
+            "type": "integer",
+            "title": "Enclosure Count",
+            "description": "Storage enclosures (MD1400, ...) cabled to it."
+          },
           "default_credentials": {
             "type": "boolean",
             "title": "Default Credentials",
@@ -14808,7 +15171,7 @@
               }
             ],
             "title": "Report",
-            "description": "The latest health report (redfish_sdk.HealthReport): identity, subsystems, storage controllers with drives and volumes, power and cooling, active alerts, event log."
+            "description": "The latest health report (redfish_sdk.HealthReport): identity, location, subsystems, storage controllers with drives and volumes, power and cooling, power drawn, storage enclosures, active alerts, event log."
           },
           "checks": {
             "items": {
@@ -14838,6 +15201,13 @@
           "generation",
           "firmware",
           "power_state",
+          "power_watts",
+          "power_average_watts",
+          "power_peak_watts",
+          "power_capacity_watts",
+          "location",
+          "rack",
+          "enclosure_count",
           "default_credentials",
           "trust",
           "pinned_sha256",
@@ -14953,6 +15323,61 @@
         "type": "object",
         "title": "ServerIdentity",
         "description": "Which server it is, as its management controller says."
+      },
+      "ServerLocation": {
+        "properties": {
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room",
+            "description": "Data centre and room."
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row",
+            "description": "Row or aisle."
+          },
+          "rack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack",
+            "description": "Rack."
+          },
+          "rack_unit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack Unit",
+            "description": "Its lowest U in the rack."
+          }
+        },
+        "type": "object",
+        "title": "ServerLocation",
+        "description": "Where a server is, if its controller was told."
       },
       "ServerOut": {
         "properties": {
@@ -15124,6 +15549,83 @@
             "title": "Power State",
             "description": "On, Off, ..."
           },
+          "power_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Watts",
+            "description": "What it drew at the last read."
+          },
+          "power_average_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Average Watts",
+            "description": "Its iDRAC's average over its own window (iDRAC8, 9)."
+          },
+          "power_peak_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Peak Watts",
+            "description": "The peak over that window."
+          },
+          "power_capacity_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Capacity Watts",
+            "description": "What its power supplies can deliver."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'."
+          },
+          "rack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack",
+            "description": "Its rack, if its iDRAC was told."
+          },
+          "enclosure_count": {
+            "type": "integer",
+            "title": "Enclosure Count",
+            "description": "Storage enclosures (MD1400, ...) cabled to it."
+          },
           "default_credentials": {
             "type": "boolean",
             "title": "Default Credentials",
@@ -15220,6 +15722,13 @@
           "generation",
           "firmware",
           "power_state",
+          "power_watts",
+          "power_average_watts",
+          "power_peak_watts",
+          "power_capacity_watts",
+          "location",
+          "rack",
+          "enclosure_count",
           "default_credentials",
           "trust",
           "pinned_sha256",
@@ -15230,6 +15739,244 @@
         ],
         "title": "ServerOut",
         "description": "One server: its latest health, for the Infrastructure page."
+      },
+      "ServerPower": {
+        "properties": {
+          "watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watts",
+            "description": "Now."
+          },
+          "average_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Watts",
+            "description": "The controller's own average over its window (iDRAC8, 9)."
+          },
+          "peak_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Watts",
+            "description": "The peak over that window."
+          },
+          "capacity_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Watts",
+            "description": "What its power supplies can deliver."
+          }
+        },
+        "type": "object",
+        "title": "ServerPower",
+        "description": "What a server draws, as its management controller reads it."
+      },
+      "ServerPowerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt's name for it."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "warning",
+              "ok",
+              "attention",
+              "pending"
+            ],
+            "title": "Status",
+            "description": "As on the server list."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "e.g. PowerEdge R750."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "Where it is, in words."
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room",
+            "description": "Data centre and room."
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row",
+            "description": "Row or aisle."
+          },
+          "rack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack",
+            "description": "Rack."
+          },
+          "rack_unit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rack Unit",
+            "description": "Its lowest U."
+          },
+          "watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watts",
+            "description": "What it drew at its last read."
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "Its last read is recent (the last hour): counted in the total now."
+          },
+          "average_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Watts",
+            "description": "Its average over the window."
+          },
+          "peak_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Watts",
+            "description": "The highest read in the window."
+          },
+          "capacity_watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Watts",
+            "description": "What its power supplies can deliver."
+          },
+          "energy_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kwh",
+            "description": "Energy over the window, from the checks that read it."
+          },
+          "enclosure_count": {
+            "type": "integer",
+            "title": "Enclosure Count",
+            "description": "Storage enclosures cabled to it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "model",
+          "location",
+          "room",
+          "row",
+          "rack",
+          "rack_unit",
+          "watts",
+          "current",
+          "average_watts",
+          "peak_watts",
+          "capacity_watts",
+          "energy_kwh",
+          "enclosure_count"
+        ],
+        "title": "ServerPowerOut",
+        "description": "One server's draw."
       },
       "ServerProblem": {
         "properties": {
@@ -15245,7 +15992,7 @@
           "area": {
             "type": "string",
             "title": "Area",
-            "description": "system, storage, power, cooling or alert."
+            "description": "system, storage, power, cooling, enclosure or alert."
           },
           "text": {
             "type": "string",
