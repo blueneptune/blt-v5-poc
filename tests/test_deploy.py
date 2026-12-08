@@ -51,6 +51,8 @@ def test_every_deployment_points_at_a_flow_that_exists() -> None:
         "collect_jobs/hourly",
         "collect_storage/hourly",
         "commvault_check/by-hand",
+        "idrac_check_all/every-15-minutes",
+        "idrac_check_servers/by-hand",
         "inventory_commcell/per-commcell",
         "netbackup_check/by-hand",
         "netbackup_collect_inventory/twice-daily",

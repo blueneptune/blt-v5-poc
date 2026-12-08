@@ -8,6 +8,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 from sqlmodel import SQLModel
 
+import blt.api.infrastructure  # noqa: F401  (registers common.server)
 import blt.api.jobs  # noqa: F401  (registers common.job)
 import blt.api.models
 import blt.api.rubrik  # noqa: F401  (registers Rubrik's tables)
@@ -63,7 +64,7 @@ def test_blt_tables_are_in_their_schema(database_url: str) -> None:
         tables = set(inspect(engine).get_table_names(schema=blt.api.sources.SCHEMA))
     finally:
         engine.dispose()
-    assert tables == {"source", "job", "storage", "storage_sample"}
+    assert tables == {"source", "job", "storage", "storage_sample", "server", "server_check"}
 
 
 def test_an_upgrade_past_a_mapping_change_projects_that_product_again() -> None:

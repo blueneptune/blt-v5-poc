@@ -1,0 +1,17 @@
+meta {
+  name: Check a server now
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/v1/admin/infrastructure/servers/{{server_name}}/check
+  body: none
+  auth: inherit
+}
+
+docs {
+  Starts blt-idrac-check-servers for this server, on the worker
+  that reaches it. Its result shows on the Infrastructure page when
+  the run ends, in a few seconds.
+}

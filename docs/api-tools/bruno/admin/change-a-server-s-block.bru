@@ -1,0 +1,24 @@
+meta {
+  name: Change a server's block
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/v1/admin/infrastructure/servers/{{server_name}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "password": "the-new-one"
+  }
+}
+
+docs {
+  Changes only the fields given: a new password, address, CA,
+  collector, or whether the schedule checks it. clear_pin forgets
+  the approved certificate, so the next check offers the one the
+  server presents for approval again.
+}

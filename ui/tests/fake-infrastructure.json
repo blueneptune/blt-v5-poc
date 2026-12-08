@@ -1,0 +1,3660 @@
+{
+ "servers": [
+  {
+   "name": "r750-db02",
+   "kind": "idrac",
+   "address": "https://idrac-r750-db02.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "Critical",
+   "critical_count": 3,
+   "warning_count": 2,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Controller PERC H755 Front is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "Drive 2 is removed from disk drive bay 0."
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Virtual disk Data (Degraded) is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "alert",
+     "text": "Virtual Disk 0 on Integrated RAID Controller 1 has become degraded."
+    }
+   ],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0004",
+   "serial_number": "CNSIM0004",
+   "host_name": "sim04-idrac9-drive-failed.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r770-vm01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-vm01.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "Critical",
+   "critical_count": 2,
+   "warning_count": 0,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Controller PERC H975i Front is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "The battery on Integrated RAID Controller 1 has failed."
+    }
+   ],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0008",
+   "serial_number": "CNSIM0008",
+   "host_name": "sim08-idrac10-controller-critical.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r770-web01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-web01.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "OK",
+   "critical_count": 2,
+   "warning_count": 0,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "power",
+     "text": "PS2 Status is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "The power input for power supply 2 is lost."
+    }
+   ],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0006",
+   "serial_number": "CNSIM0006",
+   "host_name": "sim06-idrac10-psu-failed.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r640-old01",
+   "kind": "idrac",
+   "address": "https://idrac-r640-old01.example.com",
+   "status": "attention",
+   "check_state": "unreachable",
+   "health": null,
+   "storage_health": null,
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": null,
+   "service_tag": null,
+   "serial_number": null,
+   "host_name": null,
+   "generation": null,
+   "firmware": null,
+   "power_state": null,
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": "Not reached: timed out",
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": null
+  },
+  {
+   "name": "r660-new01",
+   "kind": "idrac",
+   "address": "https://idrac-r660-new01.example.com",
+   "status": "attention",
+   "check_state": "untrusted",
+   "health": null,
+   "storage_health": null,
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": null,
+   "service_tag": null,
+   "serial_number": null,
+   "host_name": null,
+   "generation": null,
+   "firmware": null,
+   "power_state": null,
+   "default_credentials": false,
+   "trust": "none",
+   "pinned_sha256": null,
+   "presented": {
+    "sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+    "subject": "fixture",
+    "not_after": "2027-12-08T16:39:52Z"
+   },
+   "error": "Its certificate is not trusted yet. It presents fixture, SHA-256 9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44: compare it with the iDRAC's own and approve it on the Infrastructure page.",
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": null
+  },
+  {
+   "name": "r730-file01",
+   "kind": "idrac",
+   "address": "https://idrac-r730-file01.example.com",
+   "status": "warning",
+   "check_state": "ok",
+   "health": "Warning",
+   "storage_health": "Warning",
+   "critical_count": 0,
+   "warning_count": 4,
+   "problems": [
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Controller PERC H730P Mini is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2 (Online) is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2: failure predicted"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive SSD 1: 6% of its media life left"
+    }
+   ],
+   "model": "PowerEdge R730",
+   "service_tag": "SIM0005",
+   "serial_number": "CNSIM0005",
+   "host_name": "sim05-idrac8-drive-predicted.example.com",
+   "generation": "iDRAC8",
+   "firmware": "2.84.84.84",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r750-batch01",
+   "kind": "idrac",
+   "address": "https://idrac-r750-batch01.example.com",
+   "status": "warning",
+   "check_state": "ok",
+   "health": "Warning",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 2,
+   "problems": [
+    {
+     "severity": "Warning",
+     "area": "cooling",
+     "text": "Fan 3 is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "alert",
+     "text": "Fan 3 RPM is less than the lower warning threshold."
+    }
+   ],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0007",
+   "serial_number": "CNSIM0007",
+   "host_name": "sim07-idrac9-fan-warning.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r730-legacy",
+   "kind": "idrac",
+   "address": "https://idrac-r730-legacy.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R730",
+   "service_tag": "SIM0001",
+   "serial_number": "CNSIM0001",
+   "host_name": "sim01-idrac8-healthy.example.com",
+   "generation": "iDRAC8",
+   "firmware": "2.84.84.84",
+   "power_state": "On",
+   "default_credentials": true,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r750-db01",
+   "kind": "idrac",
+   "address": "https://idrac-r750-db01.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0002",
+   "serial_number": "CNSIM0002",
+   "host_name": "sim02-idrac9-healthy.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  },
+  {
+   "name": "r770-app01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-app01.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0003",
+   "serial_number": "CNSIM0003",
+   "host_name": "sim03-idrac10-healthy.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z"
+  }
+ ],
+ "details": {
+  "r750-db02": {
+   "name": "r750-db02",
+   "kind": "idrac",
+   "address": "https://idrac-r750-db02.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "Critical",
+   "critical_count": 3,
+   "warning_count": 2,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Controller PERC H755 Front is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "Drive 2 is removed from disk drive bay 0."
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Virtual disk Data (Degraded) is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "alert",
+     "text": "Virtual Disk 0 on Integrated RAID Controller 1 has become degraded."
+    }
+   ],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0004",
+   "serial_number": "CNSIM0004",
+   "host_name": "sim04-idrac9-drive-failed.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "Drive 2 is removed from disk drive bay 0.",
+      "severity": "Critical",
+      "message_id": "PDR1016"
+     },
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "Virtual Disk 0 on Integrated RAID Controller 1 has become degraded.",
+      "severity": "Warning",
+      "message_id": "VDR8"
+     }
+    ],
+    "health": "Critical",
+    "missing": [],
+    "read_at": "2026-12-08T16:40:01.551915Z",
+    "identity": {
+     "model": "PowerEdge R750",
+     "host_name": "sim04-idrac9-drive-failed.example.com",
+     "generation": "iDRAC9",
+     "power_state": "On",
+     "service_tag": "SIM0004",
+     "bios_version": "1.16.2",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "15G Monolithic",
+     "serial_number": "CNSIM0004",
+     "redfish_version": "1.20.1",
+     "manager_firmware": "7.00.00.181"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "Critical"
+     },
+     {
+      "name": "Power supplies",
+      "health": "OK"
+     },
+     {
+      "name": "Fans",
+      "health": "OK"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H755 Front",
+      "model": "PERC H755 Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "Critical",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Failed",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "Critical",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "Warning",
+        "raid_type": "RAID5",
+        "raid_status": "Degraded",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": "/redfish/v1/Systems/System.Embedded.1/Storage/RAID.Integrated.1-1/Drives/Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+      "message": "Drive 2 is removed from disk drive bay 0.",
+      "severity": "Critical",
+      "message_id": "IDRAC.2.9.PDR1016"
+     },
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": "/redfish/v1/Systems/System.Embedded.1/Storage/RAID.Integrated.1-1/Volumes/Disk.Virtual.0:RAID.Integrated.1-1",
+      "message": "Virtual Disk 0 on Integrated RAID Controller 1 has become degraded.",
+      "severity": "Warning",
+      "message_id": "IDRAC.2.9.VDR8"
+     }
+    ]
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 3,
+     "warning_count": 2,
+     "error": null
+    }
+   ]
+  },
+  "r770-vm01": {
+   "name": "r770-vm01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-vm01.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "Critical",
+   "critical_count": 2,
+   "warning_count": 0,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "storage",
+     "text": "Controller PERC H975i Front is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "The battery on Integrated RAID Controller 1 has failed."
+    }
+   ],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0008",
+   "serial_number": "CNSIM0008",
+   "host_name": "sim08-idrac10-controller-critical.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "The battery on Integrated RAID Controller 1 has failed.",
+      "severity": "Critical",
+      "message_id": "BAT1020"
+     }
+    ],
+    "health": "Critical",
+    "missing": [],
+    "read_at": "2026-12-08T16:40:08.431490Z",
+    "identity": {
+     "model": "PowerEdge R770",
+     "host_name": "sim08-idrac10-controller-critical.example.com",
+     "generation": "iDRAC10",
+     "power_state": "On",
+     "service_tag": "SIM0008",
+     "bios_version": "1.3.4",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "17G Monolithic",
+     "serial_number": "CNSIM0008",
+     "redfish_version": "1.21.0",
+     "manager_firmware": "1.20.25.00"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1400.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1400.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "Critical"
+     },
+     {
+      "name": "Power supplies",
+      "health": "OK"
+     },
+     {
+      "name": "Fans",
+      "health": "OK"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "Critical"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H975i Front",
+      "model": "PERC H975i Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "Critical",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": "/redfish/v1/Systems/System.Embedded.1/Storage/RAID.Integrated.1-1",
+      "message": "The battery on Integrated RAID Controller 1 has failed.",
+      "severity": "Critical",
+      "message_id": "IDRAC.2.9.BAT1020"
+     }
+    ]
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "Critical",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    }
+   ]
+  },
+  "r770-web01": {
+   "name": "r770-web01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-web01.example.com",
+   "status": "critical",
+   "check_state": "ok",
+   "health": "Critical",
+   "storage_health": "OK",
+   "critical_count": 2,
+   "warning_count": 0,
+   "problems": [
+    {
+     "severity": "Critical",
+     "area": "power",
+     "text": "PS2 Status is Critical"
+    },
+    {
+     "severity": "Critical",
+     "area": "alert",
+     "text": "The power input for power supply 2 is lost."
+    }
+   ],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0006",
+   "serial_number": "CNSIM0006",
+   "host_name": "sim06-idrac10-psu-failed.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "The power input for power supply 2 is lost.",
+      "severity": "Critical",
+      "message_id": "PSU0003"
+     }
+    ],
+    "health": "Critical",
+    "missing": [],
+    "read_at": "2026-12-08T16:40:05.130432Z",
+    "identity": {
+     "model": "PowerEdge R770",
+     "host_name": "sim06-idrac10-psu-failed.example.com",
+     "generation": "iDRAC10",
+     "power_state": "On",
+     "service_tag": "SIM0006",
+     "bios_version": "1.3.4",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "17G Monolithic",
+     "serial_number": "CNSIM0006",
+     "redfish_version": "1.21.0",
+     "manager_firmware": "1.20.25.00"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1400.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "Critical",
+      "reading": 1400.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "OK"
+     },
+     {
+      "name": "Power supplies",
+      "health": "Critical"
+     },
+     {
+      "name": "Fans",
+      "health": "OK"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H975i Front",
+      "model": "PERC H975i Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "OK",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2",
+      "message": "The power input for power supply 2 is lost.",
+      "severity": "Critical",
+      "message_id": "IDRAC.2.9.PSU0003"
+     }
+    ]
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "Critical",
+     "storage_health": "OK",
+     "critical_count": 2,
+     "warning_count": 0,
+     "error": null
+    }
+   ]
+  },
+  "r640-old01": {
+   "name": "r640-old01",
+   "kind": "idrac",
+   "address": "https://idrac-r640-old01.example.com",
+   "status": "attention",
+   "check_state": "unreachable",
+   "health": null,
+   "storage_health": null,
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": null,
+   "service_tag": null,
+   "serial_number": null,
+   "host_name": null,
+   "generation": null,
+   "firmware": null,
+   "power_state": null,
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": "Not reached: timed out",
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": null,
+   "report": null,
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "unreachable",
+     "health": null,
+     "storage_health": null,
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": "Not reached: timed out"
+    }
+   ]
+  },
+  "r660-new01": {
+   "name": "r660-new01",
+   "kind": "idrac",
+   "address": "https://idrac-r660-new01.example.com",
+   "status": "attention",
+   "check_state": "untrusted",
+   "health": null,
+   "storage_health": null,
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": null,
+   "service_tag": null,
+   "serial_number": null,
+   "host_name": null,
+   "generation": null,
+   "firmware": null,
+   "power_state": null,
+   "default_credentials": false,
+   "trust": "none",
+   "pinned_sha256": null,
+   "presented": {
+    "sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+    "subject": "fixture",
+    "not_after": "2027-12-08T16:39:52Z"
+   },
+   "error": "Its certificate is not trusted yet. It presents fixture, SHA-256 9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44: compare it with the iDRAC's own and approve it on the Infrastructure page.",
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": null,
+   "report": null,
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "untrusted",
+     "health": null,
+     "storage_health": null,
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": "Its certificate is not trusted yet. It presents fixture, SHA-256 9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44: compare it with the iDRAC's own and approve it on the Infrastructure page."
+    }
+   ]
+  },
+  "r730-file01": {
+   "name": "r730-file01",
+   "kind": "idrac",
+   "address": "https://idrac-r730-file01.example.com",
+   "status": "warning",
+   "check_state": "ok",
+   "health": "Warning",
+   "storage_health": "Warning",
+   "critical_count": 0,
+   "warning_count": 4,
+   "problems": [
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Controller PERC H730P Mini is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2 (Online) is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive Physical Disk 0:1:2: failure predicted"
+    },
+    {
+     "severity": "Warning",
+     "area": "storage",
+     "text": "Drive SSD 1: 6% of its media life left"
+    }
+   ],
+   "model": "PowerEdge R730",
+   "service_tag": "SIM0005",
+   "serial_number": "CNSIM0005",
+   "host_name": "sim05-idrac8-drive-predicted.example.com",
+   "generation": "iDRAC8",
+   "firmware": "2.84.84.84",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "A predictive failure is reported for Disk 2 in Backplane 1 of Integrated RAID Controller 1.",
+      "severity": "Warning",
+      "message_id": "PDR1001"
+     }
+    ],
+    "health": "Warning",
+    "missing": [],
+    "read_at": "2026-12-08T16:40:02.902105Z",
+    "identity": {
+     "model": "PowerEdge R730",
+     "host_name": "sim05-idrac8-drive-predicted.example.com",
+     "generation": "iDRAC8",
+     "power_state": "On",
+     "service_tag": "SIM0005",
+     "bios_version": "2.19.0",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "13G Monolithic",
+     "serial_number": "CNSIM0005",
+     "redfish_version": "1.4.0",
+     "manager_firmware": "2.84.84.84"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H730P Mini",
+      "model": "PERC H730P Mini",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "Warning",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": true,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "Warning",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 6.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": []
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "Warning",
+     "critical_count": 0,
+     "warning_count": 4,
+     "error": null
+    }
+   ]
+  },
+  "r750-batch01": {
+   "name": "r750-batch01",
+   "kind": "idrac",
+   "address": "https://idrac-r750-batch01.example.com",
+   "status": "warning",
+   "check_state": "ok",
+   "health": "Warning",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 2,
+   "problems": [
+    {
+     "severity": "Warning",
+     "area": "cooling",
+     "text": "Fan 3 is Warning"
+    },
+    {
+     "severity": "Warning",
+     "area": "alert",
+     "text": "Fan 3 RPM is less than the lower warning threshold."
+    }
+   ],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0007",
+   "serial_number": "CNSIM0007",
+   "host_name": "sim07-idrac9-fan-warning.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "Fan 3 RPM is less than the lower warning threshold.",
+      "severity": "Warning",
+      "message_id": "FAN0001"
+     }
+    ],
+    "health": "Warning",
+    "missing": [],
+    "read_at": "2026-12-08T16:40:07.269943Z",
+    "identity": {
+     "model": "PowerEdge R750",
+     "host_name": "sim07-idrac9-fan-warning.example.com",
+     "generation": "iDRAC9",
+     "power_state": "On",
+     "service_tag": "SIM0007",
+     "bios_version": "1.16.2",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "15G Monolithic",
+     "serial_number": "CNSIM0007",
+     "redfish_version": "1.20.1",
+     "manager_firmware": "7.00.00.181"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "Warning",
+      "reading": 1200.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "OK"
+     },
+     {
+      "name": "Power supplies",
+      "health": "OK"
+     },
+     {
+      "name": "Fans",
+      "health": "Warning"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H755 Front",
+      "model": "PERC H755 Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "OK",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": [
+     {
+      "at": "2026-12-08T13:39:55Z",
+      "origin": null,
+      "message": "Fan 3 RPM is less than the lower warning threshold.",
+      "severity": "Warning",
+      "message_id": "IDRAC.2.9.FAN0001"
+     }
+    ]
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "Warning",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 2,
+     "error": null
+    }
+   ]
+  },
+  "r730-legacy": {
+   "name": "r730-legacy",
+   "kind": "idrac",
+   "address": "https://idrac-r730-legacy.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R730",
+   "service_tag": "SIM0001",
+   "serial_number": "CNSIM0001",
+   "host_name": "sim01-idrac8-healthy.example.com",
+   "generation": "iDRAC8",
+   "firmware": "2.84.84.84",
+   "power_state": "On",
+   "default_credentials": true,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [],
+    "health": "OK",
+    "missing": [],
+    "read_at": "2026-12-08T16:39:56.993021Z",
+    "identity": {
+     "model": "PowerEdge R730",
+     "host_name": "sim01-idrac8-healthy.example.com",
+     "generation": "iDRAC8",
+     "power_state": "On",
+     "service_tag": "SIM0001",
+     "bios_version": "2.19.0",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "13G Monolithic",
+     "serial_number": "CNSIM0001",
+     "redfish_version": "1.4.0",
+     "manager_firmware": "2.84.84.84"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H730P Mini",
+      "model": "PERC H730P Mini",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "OK",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": []
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    }
+   ]
+  },
+  "r750-db01": {
+   "name": "r750-db01",
+   "kind": "idrac",
+   "address": "https://idrac-r750-db01.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R750",
+   "service_tag": "SIM0002",
+   "serial_number": "CNSIM0002",
+   "host_name": "sim02-idrac9-healthy.example.com",
+   "generation": "iDRAC9",
+   "firmware": "7.00.00.181",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [],
+    "health": "OK",
+    "missing": [],
+    "read_at": "2026-12-08T16:39:57.786154Z",
+    "identity": {
+     "model": "PowerEdge R750",
+     "host_name": "sim02-idrac9-healthy.example.com",
+     "generation": "iDRAC9",
+     "power_state": "On",
+     "service_tag": "SIM0002",
+     "bios_version": "1.16.2",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "15G Monolithic",
+     "serial_number": "CNSIM0002",
+     "redfish_version": "1.20.1",
+     "manager_firmware": "7.00.00.181"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1100.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "OK"
+     },
+     {
+      "name": "Power supplies",
+      "health": "OK"
+     },
+     {
+      "name": "Fans",
+      "health": "OK"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H755 Front",
+      "model": "PERC H755 Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "OK",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": []
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    }
+   ]
+  },
+  "r770-app01": {
+   "name": "r770-app01",
+   "kind": "idrac",
+   "address": "https://idrac-r770-app01.example.com",
+   "status": "ok",
+   "check_state": "ok",
+   "health": "OK",
+   "storage_health": "OK",
+   "critical_count": 0,
+   "warning_count": 0,
+   "problems": [],
+   "model": "PowerEdge R770",
+   "service_tag": "SIM0003",
+   "serial_number": "CNSIM0003",
+   "host_name": "sim03-idrac10-healthy.example.com",
+   "generation": "iDRAC10",
+   "firmware": "1.20.25.00",
+   "power_state": "On",
+   "default_credentials": false,
+   "trust": "pinned",
+   "pinned_sha256": "9D:5C:49:F7:78:D5:4B:5F:7C:DE:03:4D:4E:3D:0C:A7:B0:42:68:CE:E9:AF:DE:A8:D7:19:BA:8A:37:D5:FE:44",
+   "presented": null,
+   "error": null,
+   "checked_at": "2026-12-08T14:04:00Z",
+   "last_read_at": "2026-12-08T14:04:00Z",
+   "report": {
+    "log": [],
+    "health": "OK",
+    "missing": [],
+    "read_at": "2026-12-08T16:39:59.262647Z",
+    "identity": {
+     "model": "PowerEdge R770",
+     "host_name": "sim03-idrac10-healthy.example.com",
+     "generation": "iDRAC10",
+     "power_state": "On",
+     "service_tag": "SIM0003",
+     "bios_version": "1.3.4",
+     "manufacturer": "Dell Inc.",
+     "manager_model": "17G Monolithic",
+     "serial_number": "CNSIM0003",
+     "redfish_version": "1.21.0",
+     "manager_firmware": "1.20.25.00"
+    },
+    "components": [
+     {
+      "kind": "power_supply",
+      "name": "PS1 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1400.0
+     },
+     {
+      "kind": "power_supply",
+      "name": "PS2 Status",
+      "unit": "W",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 1400.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 1",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 2",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 3",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "fan",
+      "name": "Fan 4",
+      "unit": "RPM",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 7800.0
+     },
+     {
+      "kind": "temperature",
+      "name": "System Board Inlet Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 22.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU1 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 48.0
+     },
+     {
+      "kind": "temperature",
+      "name": "CPU2 Temp",
+      "unit": "Cel",
+      "state": "Enabled",
+      "health": "OK",
+      "reading": 51.0
+     }
+    ],
+    "subsystems": [
+     {
+      "name": "Storage",
+      "health": "OK"
+     },
+     {
+      "name": "Power supplies",
+      "health": "OK"
+     },
+     {
+      "name": "Fans",
+      "health": "OK"
+     },
+     {
+      "name": "Temperatures",
+      "health": "OK"
+     },
+     {
+      "name": "Voltages",
+      "health": "OK"
+     },
+     {
+      "name": "Processors",
+      "health": "OK"
+     },
+     {
+      "name": "Memory",
+      "health": "OK"
+     },
+     {
+      "name": "Batteries",
+      "health": "OK"
+     }
+    ],
+    "controllers": [
+     {
+      "id": "RAID.Integrated.1-1",
+      "name": "PERC H975i Front",
+      "model": "PERC H975i Front",
+      "drives": [
+       {
+        "id": "Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:0",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN00ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.1:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:1",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN01ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.2:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:2",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN02ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       },
+       {
+        "id": "Disk.Bay.3:Enclosure.Internal.0-1:RAID.Integrated.1-1",
+        "name": "Physical Disk 0:1:3",
+        "model": "ST2400MM0129",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SAS",
+        "media_type": "HDD",
+        "raid_status": "Online",
+        "serial_number": "WBN03ABC",
+        "capacity_bytes": 2399276105728,
+        "failure_predicted": false,
+        "life_left_percent": null
+       }
+      ],
+      "health": "OK",
+      "volumes": [
+       {
+        "id": "Disk.Virtual.0:RAID.Integrated.1-1",
+        "name": "Data",
+        "state": "Enabled",
+        "health": "OK",
+        "raid_type": "RAID5",
+        "raid_status": "Online",
+        "capacity_bytes": 7197828317184
+       }
+      ],
+      "firmware_version": "52.26.0-5179"
+     },
+     {
+      "id": "AHCI.Slot.6-1",
+      "name": "BOSS-S2",
+      "model": "BOSS-S2",
+      "drives": [
+       {
+        "id": "Disk.Direct.0-0:AHCI.Slot.6-1",
+        "name": "SSD 0",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD00XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       },
+       {
+        "id": "Disk.Direct.1-1:AHCI.Slot.6-1",
+        "name": "SSD 1",
+        "model": "MTFDDAV480TDS",
+        "state": "Enabled",
+        "health": "OK",
+        "protocol": "SATA",
+        "media_type": "SSD",
+        "raid_status": null,
+        "serial_number": "SSD01XYZ",
+        "capacity_bytes": 480103981056,
+        "failure_predicted": false,
+        "life_left_percent": 98.0
+       }
+      ],
+      "health": "OK",
+      "volumes": [],
+      "firmware_version": "2.5.13.4008"
+     }
+    ],
+    "active_alerts": []
+   },
+   "checks": [
+    {
+     "checked_at": "2026-12-08T14:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T13:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T12:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:49:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:34:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:19:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    },
+    {
+     "checked_at": "2026-12-08T11:04:00Z",
+     "check_state": "ok",
+     "health": "OK",
+     "storage_health": "OK",
+     "critical_count": 0,
+     "warning_count": 0,
+     "error": null
+    }
+   ]
+  }
+ }
+}

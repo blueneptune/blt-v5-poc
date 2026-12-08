@@ -108,6 +108,11 @@ TAGS = [
         "See docs/common-jobs.md.",
     },
     {
+        "name": "infrastructure",
+        "description": "Servers' health from their management controllers (iDRAC, over "
+        "Redfish): alerts, storage, power and cooling. See docs/infrastructure.md.",
+    },
+    {
         "name": "mirror",
         "description": "Every table, read out as rows changed since a time: what copies "
         "blt's database elsewhere reads. See docs/snowflake.md.",

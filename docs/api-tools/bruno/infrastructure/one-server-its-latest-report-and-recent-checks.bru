@@ -1,0 +1,18 @@
+meta {
+  name: One server: its latest report and recent checks
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/infrastructure/servers/{{server_name}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  The server as on the list, with the whole report its last
+  successful check read - storage controllers with each drive and
+  virtual disk, power supplies, fans, temperatures, active alerts and
+  the event log - and its last day of checks.
+}

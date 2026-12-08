@@ -1,0 +1,16 @@
+meta {
+  name: Every server's block
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/v1/admin/infrastructure/servers
+  body: none
+  auth: inherit
+}
+
+docs {
+  Each server's block - address, user, how its certificate is
+  trusted - never its password.
+}
