@@ -76,7 +76,7 @@ createServer(async (req, res) => {
 	let text = '';
 	for await (const chunk of req) text += chunk;
 	const parsed = text ? JSON.parse(text) : null;
-	const answer = infrastructure(req.method ?? 'GET', path, parsed) ?? admin(req.method ?? 'GET', path, q, parsed);
+	const answer = infrastructure(req.method ?? 'GET', path, parsed, q) ?? admin(req.method ?? 'GET', path, q, parsed);
 	if (answer) {
 		if (answer[0] === 204) {
 			res.writeHead(204);

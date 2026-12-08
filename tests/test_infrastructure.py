@@ -327,6 +327,8 @@ def test_adding_a_server_saves_its_block_and_starts_a_check(
     assert added["server"]["has_password"] is True and added["server"]["trust"] == "none"
     assert "s3cret" not in response.text
     assert added["run"]["parameters"] == {"servers": ["r650-01"]}
+    # "power" is the power page's name, not a server's.
+    assert _add(admin, name="power").status_code == 422
     run = prefect.runs[str(added["run"]["id"])]
     assert run["work_queue_name"] == "dc2"
     (document,) = [d for d in prefect.documents.values() if d["name"] == "r650-01"]

@@ -60,6 +60,8 @@ from .sources import SCHEMA
 BLOCK_TYPE_SLUG = "blt-idrac-server"
 CHECK_ONE = ("blt-idrac-check-servers", "by-hand")
 HISTORY = 96  # checks shown on a server's page: a day at every 15 minutes
+# Names the UI uses for pages beside the servers' (/infrastructure/power).
+RESERVED = frozenset({"power"})
 
 
 def _ts(*, nullable: bool = True) -> Any:
@@ -716,6 +718,8 @@ class IdracIn(BaseModel):
     def _name(cls, value: str) -> str:
         if not BLOCK_NAME.match(value):
             raise ValueError("Lower case letters, digits and dashes, starting with either.")
+        if value in RESERVED:
+            raise ValueError(f"{value!r} is a page of its own (/infrastructure/{value}).")
         return value
 
     @field_validator("address")

@@ -39,7 +39,7 @@ no data.
 | rubrik | `/v1/sources/rubrik/{source_name}/...` last-run, runs, jobs | the Rubrik collector; reading Rubrik jobs |
 | jobs | `/v1/jobs`, `/v1/jobs/summary`, `/v1/jobs/{id}` | every product's jobs in one shape (docs/common-jobs.md); the jobs page |
 | sources | `/v1/sources` | every source of any product, with its id, when it was last collected, and whether that is overdue (`overdue_hours`, default 12) |
-| infrastructure | `/v1/infrastructure/servers`, `/v1/infrastructure/servers/{name}`, `.../{name}/checks` | servers' health from their iDRACs: alerts, storage, power and cooling; the check flow posts each check (docs/infrastructure.md) |
+| infrastructure | `/v1/infrastructure/servers`, `/v1/infrastructure/servers/{name}`, `.../{name}/checks`, `/v1/infrastructure/power` | servers' health from their iDRACs: alerts, storage and enclosures, power and cooling, power drawn by server and rack; the check flow posts each check (docs/infrastructure.md) |
 | mirror | `/v1/mirror/tables`, `/v1/mirror/tables/{schema}/{table}/rows` | every table, its columns and key, and its rows changed since a time: the Snowflake mirror (docs/snowflake.md) |
 | health | `/healthz` | probes |
 

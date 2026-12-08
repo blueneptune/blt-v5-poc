@@ -10,11 +10,14 @@ import type { components } from '../src/lib/api/schema';
 type ServerOut = components['schemas']['ServerOut'];
 type ServerDetail = components['schemas']['ServerDetail'];
 type IdracOut = components['schemas']['IdracOut'];
+type PowerOut = components['schemas']['PowerOut'];
 type Answer = [number, unknown];
 
 const fixture = JSON.parse(readFileSync(new URL('./fake-infrastructure.json', import.meta.url), 'utf8')) as {
 	servers: ServerOut[];
 	details: Record<string, ServerDetail>;
+	/** By window: 24 and 168 hours. */
+	power: Record<string, PowerOut>;
 };
 
 const servers: ServerOut[] = structuredClone(fixture.servers);
@@ -53,8 +56,13 @@ function run(name: string) {
 	};
 }
 
-export function infrastructure(method: string, path: string, body: any): Answer | null {
+export function infrastructure(method: string, path: string, body: any, query?: URLSearchParams): Answer | null {
 	if (path === '/v1/infrastructure/servers') return [200, servers];
+	if (path === '/v1/infrastructure/power') {
+		const hours = query?.get('hours') ?? '24';
+		const power = fixture.power[hours] ?? { ...fixture.power['168'], hours: Number(hours) };
+		return [200, power];
+	}
 	let m = path.match(/^\/v1\/infrastructure\/servers\/([a-z0-9-]+)$/);
 	if (m) return details[m[1]] ? [200, details[m[1]]] : [404, { detail: `No server '${m[1]}'` }];
 
