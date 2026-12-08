@@ -80,7 +80,7 @@ netbackup-sdk = { git = "https://github.com/blueneptune/yoki-py-netbackup-sdk.gi
 # The Rubrik SDK (yoki-py-rubrik-sdk), pinned to a tag like the others.
 rubrik-sdk = { git = "https://github.com/blueneptune/yoki-py-rubrik-sdk.git", tag = "v0.3.1" }
 # The Redfish SDK (blueneptune-yoki-py-redfish-sdk): server health from iDRACs.
-redfish-sdk = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git", tag = "v0.1.0" }
+redfish-sdk = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git", tag = "v0.2.0" }
 
 [build-system]
 requires = ["hatchling"]

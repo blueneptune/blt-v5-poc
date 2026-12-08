@@ -1057,6 +1057,23 @@
       "body": {}
     },
     {
+      "_id": "req_24b38411b6ac52098f52",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "What the fleet draws: over time, by server, by rack",
+      "description": "The total every server draws now (those read in the last\nhour), what their supplies can deliver, and over the window: the\nfleet's draw in steps (15 minutes up to two days, hourly up to\ntwo weeks, then six-hourly), each server's average, peak and\nenergy, and what each rack draws now. A server's iDRAC that\ngives no reading is counted in `servers_without`.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/power",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
       "_id": "req_26b374baef575951ab62",
       "_type": "request",
       "parentId": "fld_c80f446549ff5b2da308",
@@ -1077,7 +1094,7 @@
       ],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"address\": \"https://idrac-r750-db01.example.com\",\n  \"check_state\": \"ok\",\n  \"checked_at\": \"2026-12-08T14:04:00Z\",\n  \"default_credentials\": false,\n  \"health\": \"Critical\",\n  \"identity\": {\n    \"firmware\": \"7.00.00.181\",\n    \"generation\": \"iDRAC9\",\n    \"model\": \"PowerEdge R750\",\n    \"power_state\": \"On\",\n    \"service_tag\": \"ABC1234\"\n  },\n  \"problems\": [\n    {\n      \"area\": \"storage\",\n      \"severity\": \"Critical\",\n      \"text\": \"Drive Physical Disk 0:1:2 (Failed) is Critical\"\n    }\n  ],\n  \"storage_health\": \"Critical\",\n  \"trust\": \"pinned\"\n}"
+        "text": "{\n  \"address\": \"https://idrac-r750-db01.example.com\",\n  \"check_state\": \"ok\",\n  \"checked_at\": \"2026-12-08T14:04:00Z\",\n  \"default_credentials\": false,\n  \"enclosure_count\": 1,\n  \"health\": \"Critical\",\n  \"identity\": {\n    \"firmware\": \"7.00.00.181\",\n    \"generation\": \"iDRAC9\",\n    \"model\": \"PowerEdge R750\",\n    \"power_state\": \"On\",\n    \"service_tag\": \"ABC1234\"\n  },\n  \"location\": {\n    \"rack\": \"R12\",\n    \"rack_unit\": 20,\n    \"room\": \"DC1 Hall 2\",\n    \"row\": \"3\"\n  },\n  \"power\": {\n    \"average_watts\": 527,\n    \"capacity_watts\": 1100,\n    \"peak_watts\": 570,\n    \"watts\": 533\n  },\n  \"problems\": [\n    {\n      \"area\": \"storage\",\n      \"severity\": \"Critical\",\n      \"text\": \"Drive Physical Disk 0:1:2 (Failed) is Critical\"\n    }\n  ],\n  \"storage_health\": \"Critical\",\n  \"trust\": \"pinned\"\n}"
       }
     },
     {

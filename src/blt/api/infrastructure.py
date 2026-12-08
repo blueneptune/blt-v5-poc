@@ -9,11 +9,14 @@ posts what it found here. Two tables in `common`:
 - `common.server` - one row per server: its latest health, problems,
   identity, the whole latest report, whether it uses the factory
   credentials, and an untrusted certificate waiting for approval.
-- `common.server_check` - one row per check, for its history.
+- `common.server_check` - one row per check, for its history - and,
+  with each check's draw, the power history.
 
 Routes:
 
 - `/v1/infrastructure/servers` (and `/{name}`) - for the Infrastructure page.
+- `/v1/infrastructure/power` - what the fleet draws: over time, by
+  server, by rack.
 - `/v1/infrastructure/servers/{name}/checks` - the check flow posts here.
 - `/v1/admin/infrastructure/...` - add, change, remove, check now, and
   trust a presented certificate.
@@ -30,14 +33,14 @@ import re
 import ssl
 import uuid
 from collections.abc import Callable, Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, ConfigDict, SecretStr, field_validator
 from pydantic import Field as PydanticField
-from sqlalchemy import Column, DateTime, ForeignKey, Text, UniqueConstraint, delete
+from sqlalchemy import Column, DateTime, ForeignKey, Text, UniqueConstraint, delete, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, Session, SQLModel, col, select
 
@@ -57,6 +60,8 @@ from .sources import SCHEMA
 BLOCK_TYPE_SLUG = "blt-idrac-server"
 CHECK_ONE = ("blt-idrac-check-servers", "by-hand")
 HISTORY = 96  # checks shown on a server's page: a day at every 15 minutes
+# Names the UI uses for pages beside the servers' (/infrastructure/power).
+RESERVED = frozenset({"power"})
 
 
 def _ts(*, nullable: bool = True) -> Any:
@@ -97,6 +102,15 @@ class Server(SQLModel, table=True):
     generation: str | None = None
     firmware: str | None = None
     power_state: str | None = None
+    power_watts: float | None = None
+    power_average_watts: float | None = None
+    power_peak_watts: float | None = None
+    power_capacity_watts: float | None = None
+    room: str | None = _text()
+    row: str | None = _text()
+    rack: str | None = _text()
+    rack_unit: int | None = None
+    enclosure_count: int = 0
     default_credentials: bool = False
     trust: str = "none"
     pinned_sha256: str | None = None
@@ -129,6 +143,8 @@ class ServerCheck(SQLModel, table=True):
     critical_count: int = 0
     warning_count: int = 0
     error: str | None = _text()
+    power_watts: float | None = None
+    power_average_watts: float | None = None
 
 
 # --- what the pages read --------------------------------------------------
@@ -171,6 +187,21 @@ class ServerOut(BaseModel):
     generation: str | None = PydanticField(description="iDRAC8, iDRAC9 or iDRAC10.")
     firmware: str | None = PydanticField(description="The iDRAC's firmware version.")
     power_state: str | None = PydanticField(description="On, Off, ...")
+    power_watts: float | None = PydanticField(description="What it drew at the last read.")
+    power_average_watts: float | None = PydanticField(
+        description="Its iDRAC's average over its own window (iDRAC8, 9)."
+    )
+    power_peak_watts: float | None = PydanticField(description="The peak over that window.")
+    power_capacity_watts: float | None = PydanticField(
+        description="What its power supplies can deliver."
+    )
+    location: str | None = PydanticField(
+        description="Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'."
+    )
+    rack: str | None = PydanticField(description="Its rack, if its iDRAC was told.")
+    enclosure_count: int = PydanticField(
+        description="Storage enclosures (MD1400, ...) cabled to it."
+    )
     default_credentials: bool = PydanticField(
         description="Signed in to with the factory credentials: change them."
     )
@@ -198,6 +229,7 @@ class CheckOut(BaseModel):
     critical_count: int = PydanticField(description="Critical problems found.")
     warning_count: int = PydanticField(description="Warnings found.")
     error: str | None = PydanticField(description="Why it did not read the server.")
+    power_watts: float | None = PydanticField(description="What it drew, when read.")
 
 
 class ServerDetail(ServerOut):
@@ -205,10 +237,176 @@ class ServerDetail(ServerOut):
 
     report: dict[str, Any] | None = PydanticField(
         description="The latest health report (redfish_sdk.HealthReport): identity, "
-        "subsystems, storage controllers with drives and volumes, power and cooling, "
-        "active alerts, event log."
+        "location, subsystems, storage controllers with drives and volumes, power and "
+        "cooling, power drawn, storage enclosures, active alerts, event log."
     )
     checks: list[CheckOut] = PydanticField(description="Recent checks, newest first.")
+
+
+class PowerPoint(BaseModel):
+    """The fleet's draw in one step of time."""
+
+    at: datetime = PydanticField(description="The step's start.")
+    watts: float = PydanticField(description="The sum of each server's average draw in the step.")
+    servers: int = PydanticField(description="Servers read in the step.")
+
+
+class ServerPowerOut(BaseModel):
+    """One server's draw."""
+
+    name: str = PydanticField(description="blt's name for it.")
+    status: Status = PydanticField(description="As on the server list.")
+    model: str | None = PydanticField(description="e.g. PowerEdge R750.")
+    location: str | None = PydanticField(description="Where it is, in words.")
+    room: str | None = PydanticField(description="Data centre and room.")
+    row: str | None = PydanticField(description="Row or aisle.")
+    rack: str | None = PydanticField(description="Rack.")
+    rack_unit: int | None = PydanticField(description="Its lowest U.")
+    watts: float | None = PydanticField(description="What it drew at its last read.")
+    current: bool = PydanticField(
+        description="Its last read is recent (the last hour): counted in the total now."
+    )
+    average_watts: float | None = PydanticField(description="Its average over the window.")
+    peak_watts: float | None = PydanticField(description="The highest read in the window.")
+    capacity_watts: float | None = PydanticField(description="What its power supplies can deliver.")
+    energy_kwh: float | None = PydanticField(
+        description="Energy over the window, from the checks that read it."
+    )
+    enclosure_count: int = PydanticField(description="Storage enclosures cabled to it.")
+
+
+class RackPowerOut(BaseModel):
+    """What one rack's servers draw now."""
+
+    room: str | None = PydanticField(description="Data centre and room.")
+    row: str | None = PydanticField(description="Row or aisle.")
+    rack: str | None = PydanticField(description="The rack; null for servers not located.")
+    watts: float = PydanticField(description="Its servers' draw now.")
+    servers: list[str] = PydanticField(description="Its servers, top of the rack first.")
+
+
+class PowerOut(BaseModel):
+    """What the fleet draws: now, over a window, by server and by rack."""
+
+    hours: int = PydanticField(description="The window.")
+    step_minutes: int = PydanticField(description="The series' step.")
+    total_watts: float = PydanticField(description="Every current server's draw now.")
+    capacity_watts: float = PydanticField(
+        description="What the current servers' power supplies can deliver."
+    )
+    servers_reporting: int = PydanticField(description="Servers counted in the total now.")
+    servers_without: int = PydanticField(
+        description="Servers with no recent draw: not read in the last hour, or not reporting."
+    )
+    energy_kwh: float = PydanticField(description="Energy over the window.")
+    series: list[PowerPoint] = PydanticField(description="The fleet's draw over the window.")
+    servers: list[ServerPowerOut] = PydanticField(description="Each server, highest draw first.")
+    racks: list[RackPowerOut] = PydanticField(
+        description="By rack, located ones by room, row and rack; then those not located."
+    )
+
+
+CURRENT = 60  # minutes: a draw older than this is not counted as now
+
+
+def step_minutes(hours: int) -> int:
+    """15 minutes (every check) up to two days, an hour up to two weeks,
+    then six hours."""
+    return 15 if hours <= 48 else 60 if hours <= 24 * 14 else 360
+
+
+_SERIES = text(
+    f"""
+    WITH per AS (
+        SELECT date_bin(make_interval(mins => :step), checked_at, TIMESTAMPTZ '2000-01-01')
+               AS at, server_id, avg(power_watts) AS watts
+        FROM {SCHEMA}.server_check
+        WHERE checked_at >= :since AND power_watts IS NOT NULL
+        GROUP BY 1, 2
+    )
+    SELECT at, sum(watts) AS watts, count(*) AS servers FROM per GROUP BY at ORDER BY at
+    """
+)
+_PER_SERVER = text(
+    f"""
+    WITH per AS (
+        SELECT date_bin(make_interval(mins => :step), checked_at, TIMESTAMPTZ '2000-01-01')
+               AS at, server_id, avg(power_watts) AS watts, max(power_watts) AS peak
+        FROM {SCHEMA}.server_check
+        WHERE checked_at >= :since AND power_watts IS NOT NULL
+        GROUP BY 1, 2
+    )
+    SELECT server_id, avg(watts) AS average, max(peak) AS peak, sum(watts) AS watt_steps
+    FROM per GROUP BY server_id
+    """
+)
+
+
+def power_overview(session: Session, hours: int, now: datetime) -> PowerOut:
+    step = step_minutes(hours)
+    since = now - timedelta(hours=hours)
+    params = {"step": step, "since": since}
+    series = [
+        PowerPoint(at=r.at, watts=round(float(r.watts), 1), servers=r.servers)
+        for r in session.connection().execute(_SERIES, params)
+    ]
+    window = {r.server_id: r for r in session.connection().execute(_PER_SERVER, params)}
+    fresh = now - timedelta(minutes=CURRENT)
+    outs = []
+    for server in session.exec(select(Server)):
+        w = window.get(server.id)
+        current = (
+            server.power_watts is not None
+            and server.last_read_at is not None
+            and server.last_read_at >= fresh
+        )
+        outs.append(
+            ServerPowerOut(
+                name=server.name,
+                status=server_status(server),
+                model=server.model,
+                location=location_label(server),
+                room=server.room,
+                row=server.row,
+                rack=server.rack,
+                rack_unit=server.rack_unit,
+                watts=server.power_watts,
+                current=current,
+                average_watts=round(float(w.average), 1) if w else None,
+                peak_watts=float(w.peak) if w else None,
+                capacity_watts=server.power_capacity_watts,
+                energy_kwh=round(float(w.watt_steps) * step / 60 / 1000, 2) if w else None,
+                enclosure_count=server.enclosure_count,
+            )
+        )
+    outs.sort(key=lambda o: (-(o.watts or 0) if o.current else 1, o.name))
+    now_ = [o for o in outs if o.current]
+    racks: dict[tuple[str | None, str | None, str | None], list[ServerPowerOut]] = {}
+    for o in now_:
+        racks.setdefault((o.room, o.row, o.rack) if o.rack else (None, None, None), []).append(o)
+    rack_outs = [
+        RackPowerOut(
+            room=room,
+            row=row,
+            rack=rack,
+            watts=round(sum(o.watts or 0 for o in members), 1),
+            servers=[o.name for o in sorted(members, key=lambda o: (-(o.rack_unit or 0), o.name))],
+        )
+        for (room, row, rack), members in racks.items()
+    ]
+    rack_outs.sort(key=lambda r: (r.rack is None, r.room or "", r.row or "", r.rack or ""))
+    return PowerOut(
+        hours=hours,
+        step_minutes=step,
+        total_watts=round(sum(o.watts or 0 for o in now_), 1),
+        capacity_watts=round(sum(o.capacity_watts or 0 for o in now_), 1),
+        servers_reporting=len(now_),
+        servers_without=len(outs) - len(now_),
+        energy_kwh=round(sum(o.energy_kwh or 0 for o in outs), 2),
+        series=series,
+        servers=outs,
+        racks=rack_outs,
+    )
 
 
 def server_status(server: Server) -> Status:
@@ -224,6 +422,17 @@ def server_status(server: Server) -> Status:
 
 
 _RANK: dict[Status, int] = {"critical": 0, "attention": 1, "warning": 2, "pending": 3, "ok": 4}
+
+
+def location_label(server: Server) -> str | None:
+    parts = [
+        server.room,
+        f"row {server.row}" if server.row else None,
+        f"rack {server.rack}" if server.rack else None,
+        f"U{server.rack_unit}" if server.rack_unit is not None else None,
+    ]
+    found = [p for p in parts if p]
+    return ", ".join(found) if found else None
 
 
 def server_out(server: Server) -> ServerOut:
@@ -254,6 +463,13 @@ def server_out(server: Server) -> ServerOut:
         generation=server.generation,
         firmware=server.firmware,
         power_state=server.power_state,
+        power_watts=server.power_watts,
+        power_average_watts=server.power_average_watts,
+        power_peak_watts=server.power_peak_watts,
+        power_capacity_watts=server.power_capacity_watts,
+        location=location_label(server),
+        rack=server.rack,
+        enclosure_count=server.enclosure_count,
         default_credentials=server.default_credentials,
         trust=server.trust,  # type: ignore[arg-type]
         pinned_sha256=server.pinned_sha256,
@@ -295,6 +511,17 @@ def record_check(session: Session, server: Server, body: ServerCheckIn) -> None:
         if body.identity is not None:
             for key, value in body.identity.model_dump().items():
                 setattr(server, key, value)
+        power = body.power
+        server.power_watts = power.watts if power else None
+        server.power_average_watts = power.average_watts if power else None
+        server.power_peak_watts = power.peak_watts if power else None
+        server.power_capacity_watts = power.capacity_watts if power else None
+        where = body.location
+        server.room = where.room if where else None
+        server.row = where.row if where else None
+        server.rack = where.rack if where else None
+        server.rack_unit = where.rack_unit if where else None
+        server.enclosure_count = body.enclosure_count
     session.add(server)
     session.flush()
     if session.get(ServerCheck, (server.id, body.checked_at)) is None:
@@ -308,6 +535,8 @@ def record_check(session: Session, server: Server, body: ServerCheckIn) -> None:
                 critical_count=criticals,
                 warning_count=warnings,
                 error=body.error,
+                power_watts=body.power.watts if body.power else None,
+                power_average_watts=body.power.average_watts if body.power else None,
             )
         )
 
@@ -375,6 +604,21 @@ def infrastructure_router(
             report=server.report,
             checks=[CheckOut.model_validate(c, from_attributes=True) for c in checks],
         )
+
+    @router.get("/power", summary="What the fleet draws: over time, by server, by rack")
+    def get_power(
+        session: SessionDep,
+        hours: Annotated[
+            int, Query(ge=1, le=24 * 90, description="The window, in hours (up to 90 days).")
+        ] = 24,
+    ) -> PowerOut:
+        """The total every server draws now (those read in the last
+        hour), what their supplies can deliver, and over the window: the
+        fleet's draw in steps (15 minutes up to two days, hourly up to
+        two weeks, then six-hourly), each server's average, peak and
+        energy, and what each rack draws now. A server's iDRAC that
+        gives no reading is counted in `servers_without`."""
+        return power_overview(session, hours, datetime.now(UTC))
 
     @router.post(
         "/servers/{server_name}/checks",
@@ -474,6 +718,8 @@ class IdracIn(BaseModel):
     def _name(cls, value: str) -> str:
         if not BLOCK_NAME.match(value):
             raise ValueError("Lower case letters, digits and dashes, starting with either.")
+        if value in RESERVED:
+            raise ValueError(f"{value!r} is a page of its own (/infrastructure/{value}).")
         return value
 
     @field_validator("address")

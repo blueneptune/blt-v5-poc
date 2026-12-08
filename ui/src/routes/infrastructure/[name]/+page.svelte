@@ -1,13 +1,28 @@
 <script lang="ts">
 	import { KeyRound, TriangleAlert } from '@lucide/svelte';
 	import { bytes, ago, when } from '$lib/format';
-	import { KINDS, checkProblem, driveNote, healthText, reading, reportOf, statusLabel, statusTone } from '$lib/infrastructure';
+	import PowerChart from '$lib/components/PowerChart.svelte';
+	import {
+		ENCLOSURE_KINDS,
+		KINDS,
+		checkProblem,
+		driveNote,
+		healthText,
+		reading,
+		reportOf,
+		statusLabel,
+		statusTone
+	} from '$lib/infrastructure';
+	import { drawHistory, share, watts } from '$lib/power';
 
 	let { data } = $props();
 	const server = $derived(data.server);
 	const report = $derived(reportOf(server));
 	const tone = $derived(statusTone(server.status));
 	const unread = $derived(checkProblem(server));
+	const draws = $derived(drawHistory(server.checks));
+	const power = $derived(report?.power ?? null);
+	const enclosures = $derived(report?.enclosures ?? []);
 
 	const facts = $derived(
 		[
@@ -15,6 +30,7 @@
 			['Service tag', server.service_tag],
 			['Serial', server.serial_number],
 			['Host name', server.host_name],
+			['Location', server.location],
 			['Power', server.power_state],
 			['iDRAC', [server.generation, server.firmware].filter(Boolean).join(' ')],
 			['BIOS', report?.identity.bios_version],
@@ -129,6 +145,92 @@
 	{:else}
 		<p class="text-muted-foreground mt-2 text-sm">No storage controllers reported.</p>
 	{/each}
+
+	{#if enclosures.length}
+		<h2 class="mt-8 text-lg font-semibold">Storage enclosures</h2>
+		{#each enclosures as enclosure (enclosure.id)}
+			<div class="bg-card mt-3 rounded-xl border p-4" data-enclosure={enclosure.id}>
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="font-medium">{[enclosure.model, enclosure.name].filter(Boolean).join(' · ')}</h3>
+					<span class="text-xs font-medium {healthText(enclosure.health)}">{enclosure.health ?? '—'}</span>
+				</div>
+				<p class="text-muted-foreground mt-1 text-xs">
+					{[
+						enclosure.service_tag && `service tag ${enclosure.service_tag}`,
+						enclosure.controller && `on ${enclosure.controller}`,
+						enclosure.drive_count !== null && `${enclosure.drive_count} drives (listed under its controller above)`
+					]
+						.filter(Boolean)
+						.join(' · ')}
+				</p>
+				<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+					{#each ENCLOSURE_KINDS as { kind, label } (kind)}
+						{@const parts = enclosure.components.filter((c) => c.kind === kind)}
+						{#if parts.length}
+							<div>
+								<h4 class="text-muted-foreground text-xs">{label}</h4>
+								<ul class="mt-1 space-y-1 text-sm">
+									{#each parts as part (part.name)}
+										<li class="flex justify-between gap-2">
+											<span>{part.name}</span>
+											<span>
+												<span class="text-muted-foreground tabular-nums">{reading(part)}</span>
+												<span class="ml-2 font-medium {healthText(part.health)}">{part.health ?? '—'}</span>
+											</span>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/if}
+					{/each}
+				</div>
+				<p class="text-muted-foreground mt-3 text-xs">
+					{#if enclosure.power?.consumed_watts}Drawing {watts(enclosure.power.consumed_watts)}.{:else}Its iDRAC gives no power reading for it.{/if}
+				</p>
+			</div>
+		{/each}
+	{/if}
+
+	<h2 class="mt-8 text-lg font-semibold">Power drawn</h2>
+	{#if power}
+		{@const pct = share(power.consumed_watts, power.capacity_watts)}
+		<div class="mt-2 grid gap-4 md:grid-cols-[16rem_1fr]">
+			<div class="bg-card rounded-xl border p-4 text-sm">
+				<p class="text-muted-foreground text-xs">Now</p>
+				<p class="text-3xl font-semibold tabular-nums" data-watts-now>{watts(power.consumed_watts)}</p>
+				<p class="text-muted-foreground text-xs">
+					{#if pct !== null}{pct}% of the {watts(power.capacity_watts)} a supply can deliver{/if}
+				</p>
+				{#if power.interval_minutes && power.average_watts !== null}
+					<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+						<dt class="text-muted-foreground">Average</dt>
+						<dd class="tabular-nums">{watts(power.average_watts)}</dd>
+						<dt class="text-muted-foreground">Lowest</dt>
+						<dd class="tabular-nums">{watts(power.min_watts)}</dd>
+						<dt class="text-muted-foreground">Peak</dt>
+						<dd class="tabular-nums">{watts(power.max_watts)}</dd>
+					</dl>
+					<p class="text-muted-foreground mt-1 text-xs">Over the iDRAC's last {power.interval_minutes} minutes.</p>
+				{/if}
+				{#if power.supplies.length}
+					<ul class="mt-3 space-y-0.5 border-t pt-2 text-xs">
+						{#each power.supplies as supply (supply.name)}
+							<li class="flex justify-between gap-2">
+								<span>{supply.name}</span>
+								<span class="tabular-nums">{supply.input_watts === null ? '—' : `${watts(supply.input_watts)} in`}</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+			<div class="bg-card rounded-xl border p-4">
+				<h3 class="text-sm font-medium">Last day</h3>
+				<PowerChart points={draws} label="{server.name}'s power drawn, last day" />
+			</div>
+		</div>
+	{:else}
+		<p class="text-muted-foreground mt-2 text-sm">This iDRAC gives no power reading.</p>
+	{/if}
 
 	<h2 class="mt-8 text-lg font-semibold">Power and cooling</h2>
 	<div class="mt-2 grid gap-4 md:grid-cols-3">

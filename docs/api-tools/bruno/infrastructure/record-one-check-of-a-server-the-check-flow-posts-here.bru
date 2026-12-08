@@ -1,7 +1,7 @@
 meta {
   name: Record one check of a server (the check flow posts here)
   type: http
-  seq: 3
+  seq: 4
 }
 
 post {
@@ -16,6 +16,7 @@ body:json {
     "check_state": "ok",
     "checked_at": "2026-12-08T14:04:00Z",
     "default_credentials": false,
+    "enclosure_count": 1,
     "health": "Critical",
     "identity": {
       "firmware": "7.00.00.181",
@@ -23,6 +24,18 @@ body:json {
       "model": "PowerEdge R750",
       "power_state": "On",
       "service_tag": "ABC1234"
+    },
+    "location": {
+      "rack": "R12",
+      "rack_unit": 20,
+      "room": "DC1 Hall 2",
+      "row": "3"
+    },
+    "power": {
+      "average_watts": 527,
+      "capacity_watts": 1100,
+      "peak_watts": 570,
+      "watts": 533
     },
     "problems": [
       {

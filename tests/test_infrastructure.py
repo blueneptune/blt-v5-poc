@@ -19,9 +19,12 @@ from redfish_sdk import RedfishClient, describe
 from redfish_sdk.sim import SimulatedIdrac, serve
 from redfish_sdk.sim.server import self_signed
 from sdk_primer import APIClient
+from sqlalchemy import create_engine
+from sqlmodel import Session
 from test_admin import FakePrefect
 
 from blt.api.app import create_app
+from blt.api.infrastructure import power_overview
 from blt.api.prefect import PrefectApi
 from blt.flows.idrac import IdracServerBlock, check_server, post_check
 
@@ -203,6 +206,80 @@ def test_a_failed_check_keeps_what_was_last_read(
     assert [c["check_state"] for c in detail["checks"]] == ["sign_in_failed", "ok"]
 
 
+# --- power -------------------------------------------------------------------
+
+
+def test_a_check_carries_power_location_and_enclosures(cert_pem: str) -> None:
+    sim = SimulatedIdrac("idrac9", username="blt", password="pw", enclosure=True)
+    check = check_server(_block(pinned_certificate=cert_pem), open_client=_through(sim))
+    assert check.power is not None and check.power.watts and check.power.capacity_watts == 1100
+    assert check.power.average_watts and check.power.peak_watts
+    assert check.location is not None and check.location.rack == "R01"
+    assert check.location.rack_unit == 2
+    assert check.enclosure_count == 1
+    assert check.report is not None and check.report["enclosures"][0]["model"] == "MD1400"
+
+
+def test_power_overview_over_time_by_server_and_by_rack(
+    http: TestClient, blt_api: APIClient, cert_pem: str, database_url: str
+) -> None:
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
+    sims = {
+        "r750-01": SimulatedIdrac("idrac9", username="blt", password="pw", service_tag="SIM0001"),
+        "r750-02": SimulatedIdrac("idrac9", username="blt", password="pw", service_tag="SIM0002"),
+        "r770-03": SimulatedIdrac("idrac10", username="blt", password="pw", service_tag="SIM0003"),
+        "r730-04": SimulatedIdrac("idrac8", username="blt", password="pw", service_tag="SIM0004"),
+    }
+    block = _block(pinned_certificate=cert_pem)
+    drawn: dict[str, list[float]] = {}
+    for minutes_ago in (45, 30, 15, 0):
+        at = now - timedelta(minutes=minutes_ago)
+        for name, sim in sims.items():
+            if name == "r730-04" and minutes_ago < 45:
+                continue  # read once, 45 minutes ago, then not reached
+            sim.clock = lambda at=at: at
+            check = check_server(block, open_client=_through(sim), now=lambda at=at: at)
+            post_check(blt_api, name, check)
+            assert check.power is not None and check.power.watts is not None
+            drawn.setdefault(name, []).append(check.power.watts)
+    power = http.get("/v1/infrastructure/power?hours=2").json()
+    assert power["step_minutes"] == 15
+    current = {s["name"]: s for s in power["servers"] if s["current"]}
+    assert set(current) == set(sims)
+    assert power["total_watts"] == pytest.approx(sum(v[-1] for v in drawn.values()))
+    assert power["servers_reporting"] == 4 and power["servers_without"] == 0
+    # Highest draw first.
+    watts = [s["watts"] for s in power["servers"]]
+    assert watts == sorted(watts, reverse=True)
+    one = current["r750-01"]
+    assert one["peak_watts"] == max(drawn["r750-01"])
+    assert one["average_watts"] == pytest.approx(sum(drawn["r750-01"]) / 4, abs=0.1)
+    assert one["energy_kwh"] == pytest.approx(sum(drawn["r750-01"]) * 0.25 / 1000, abs=0.01)
+    assert one["location"] == "DC1 Hall 2, row 3, rack R01, U2"
+    # Each step sums the servers read in it.
+    last = power["series"][-1]
+    assert last["servers"] == 3
+    assert last["watts"] == pytest.approx(
+        sum(drawn[n][-1] for n in ("r750-01", "r750-02", "r770-03"))
+    )
+    # Racks: SIM0001 and SIM0003 in R01, SIM0002 in R02; iDRAC8 not located.
+    racks = {r["rack"]: r for r in power["racks"]}
+    assert racks["R01"]["servers"] == ["r770-03", "r750-01"]  # top of the rack first
+    assert racks["R02"]["servers"] == ["r750-02"]
+    assert racks[None]["servers"] == ["r730-04"]
+    assert power["racks"][-1]["rack"] is None
+
+    # Half an hour on, r730-04 (last read 45 minutes ago) is past the hour.
+    with Session(create_engine(database_url)) as session:
+        later = power_overview(session, 2, now + timedelta(minutes=30))
+    stale = [s.name for s in later.servers if not s.current]
+    assert stale == ["r730-04"] and later.servers_without == 1
+    assert later.servers[-1].name == "r730-04"
+
+    assert http.get("/v1/infrastructure/power?hours=0").status_code == 422
+    assert http.get("/v1/infrastructure/power?hours=168").json()["step_minutes"] == 60
+
+
 # --- administration --------------------------------------------------------
 
 SLUG = "blt-idrac-server"
@@ -250,6 +327,8 @@ def test_adding_a_server_saves_its_block_and_starts_a_check(
     assert added["server"]["has_password"] is True and added["server"]["trust"] == "none"
     assert "s3cret" not in response.text
     assert added["run"]["parameters"] == {"servers": ["r650-01"]}
+    # "power" is the power page's name, not a server's.
+    assert _add(admin, name="power").status_code == 422
     run = prefect.runs[str(added["run"]["id"])]
     assert run["work_queue_name"] == "dc2"
     (document,) = [d for d in prefect.documents.values() if d["name"] == "r650-01"]

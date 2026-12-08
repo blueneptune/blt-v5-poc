@@ -714,6 +714,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/infrastructure/power": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the fleet draws: over time, by server, by rack
+         * @description The total every server draws now (those read in the last
+         *     hour), what their supplies can deliver, and over the window: the
+         *     fleet's draw in steps (15 minutes up to two days, hourly up to
+         *     two weeks, then six-hourly), each server's average, peak and
+         *     energy, and what each rack draws now. A server's iDRAC that
+         *     gives no reading is counted in `servers_without`.
+         */
+        get: operations["get_power_v1_infrastructure_power_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/infrastructure/servers/{server_name}/checks": {
         parameters: {
             query?: never;
@@ -1682,6 +1707,11 @@ export interface components {
              * @description Why it did not read the server.
              */
             error: string | null;
+            /**
+             * Power Watts
+             * @description What it drew, when read.
+             */
+            power_watts: number | null;
         };
         /**
          * ClearStuckIn
@@ -4264,6 +4294,84 @@ export interface components {
             };
         };
         /**
+         * PowerOut
+         * @description What the fleet draws: now, over a window, by server and by rack.
+         */
+        PowerOut: {
+            /**
+             * Hours
+             * @description The window.
+             */
+            hours: number;
+            /**
+             * Step Minutes
+             * @description The series' step.
+             */
+            step_minutes: number;
+            /**
+             * Total Watts
+             * @description Every current server's draw now.
+             */
+            total_watts: number;
+            /**
+             * Capacity Watts
+             * @description What the current servers' power supplies can deliver.
+             */
+            capacity_watts: number;
+            /**
+             * Servers Reporting
+             * @description Servers counted in the total now.
+             */
+            servers_reporting: number;
+            /**
+             * Servers Without
+             * @description Servers with no recent draw: not read in the last hour, or not reporting.
+             */
+            servers_without: number;
+            /**
+             * Energy Kwh
+             * @description Energy over the window.
+             */
+            energy_kwh: number;
+            /**
+             * Series
+             * @description The fleet's draw over the window.
+             */
+            series: components["schemas"]["PowerPoint"][];
+            /**
+             * Servers
+             * @description Each server, highest draw first.
+             */
+            servers: components["schemas"]["ServerPowerOut"][];
+            /**
+             * Racks
+             * @description By rack, located ones by room, row and rack; then those not located.
+             */
+            racks: components["schemas"]["RackPowerOut"][];
+        };
+        /**
+         * PowerPoint
+         * @description The fleet's draw in one step of time.
+         */
+        PowerPoint: {
+            /**
+             * At
+             * Format: date-time
+             * @description The step's start.
+             */
+            at: string;
+            /**
+             * Watts
+             * @description The sum of each server's average draw in the step.
+             */
+            watts: number;
+            /**
+             * Servers
+             * @description Servers read in the step.
+             */
+            servers: number;
+        };
+        /**
          * PresentedCertificate
          * @description The certificate a server presented that is not trusted yet: an
          *     admin compares the fingerprint and approves it, or not.
@@ -4322,6 +4430,37 @@ export interface components {
              * @example Unknown commcell 'cv-nope'
              */
             detail: string;
+        };
+        /**
+         * RackPowerOut
+         * @description What one rack's servers draw now.
+         */
+        RackPowerOut: {
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row: string | null;
+            /**
+             * Rack
+             * @description The rack; null for servers not located.
+             */
+            rack: string | null;
+            /**
+             * Watts
+             * @description Its servers' draw now.
+             */
+            watts: number;
+            /**
+             * Servers
+             * @description Its servers, top of the rack first.
+             */
+            servers: string[];
         };
         /**
          * RubrikAccountIn
@@ -5637,6 +5776,7 @@ export interface components {
          *       "check_state": "ok",
          *       "checked_at": "2026-12-08T14:04:00Z",
          *       "default_credentials": false,
+         *       "enclosure_count": 1,
          *       "health": "Critical",
          *       "identity": {
          *         "firmware": "7.00.00.181",
@@ -5644,6 +5784,18 @@ export interface components {
          *         "model": "PowerEdge R750",
          *         "power_state": "On",
          *         "service_tag": "ABC1234"
+         *       },
+         *       "location": {
+         *         "rack": "R12",
+         *         "rack_unit": 20,
+         *         "room": "DC1 Hall 2",
+         *         "row": "3"
+         *       },
+         *       "power": {
+         *         "average_watts": 527,
+         *         "capacity_watts": 1100,
+         *         "peak_watts": 570,
+         *         "watts": 533
          *       },
          *       "problems": [
          *         {
@@ -5699,6 +5851,16 @@ export interface components {
             report?: {
                 [key: string]: unknown;
             } | null;
+            /** @description What it draws, when read. */
+            power?: components["schemas"]["ServerPower"] | null;
+            /** @description Where it is, when known. */
+            location?: components["schemas"]["ServerLocation"] | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             * @default 0
+             */
+            enclosure_count: number;
             /**
              * Default Credentials
              * @description It is signed in to with the factory credentials.
@@ -5816,6 +5978,41 @@ export interface components {
              */
             power_state: string | null;
             /**
+             * Power Watts
+             * @description What it drew at the last read.
+             */
+            power_watts: number | null;
+            /**
+             * Power Average Watts
+             * @description Its iDRAC's average over its own window (iDRAC8, 9).
+             */
+            power_average_watts: number | null;
+            /**
+             * Power Peak Watts
+             * @description The peak over that window.
+             */
+            power_peak_watts: number | null;
+            /**
+             * Power Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            power_capacity_watts: number | null;
+            /**
+             * Location
+             * @description Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'.
+             */
+            location: string | null;
+            /**
+             * Rack
+             * @description Its rack, if its iDRAC was told.
+             */
+            rack: string | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             */
+            enclosure_count: number;
+            /**
              * Default Credentials
              * @description Signed in to with the factory credentials: change them.
              */
@@ -5850,7 +6047,7 @@ export interface components {
             last_read_at: string | null;
             /**
              * Report
-             * @description The latest health report (redfish_sdk.HealthReport): identity, subsystems, storage controllers with drives and volumes, power and cooling, active alerts, event log.
+             * @description The latest health report (redfish_sdk.HealthReport): identity, location, subsystems, storage controllers with drives and volumes, power and cooling, power drawn, storage enclosures, active alerts, event log.
              */
             report: {
                 [key: string]: unknown;
@@ -5906,6 +6103,32 @@ export interface components {
              * @description On, Off, ...
              */
             power_state?: string | null;
+        };
+        /**
+         * ServerLocation
+         * @description Where a server is, if its controller was told.
+         */
+        ServerLocation: {
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room?: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row?: string | null;
+            /**
+             * Rack
+             * @description Rack.
+             */
+            rack?: string | null;
+            /**
+             * Rack Unit
+             * @description Its lowest U in the rack.
+             */
+            rack_unit?: number | null;
         };
         /**
          * ServerOut
@@ -5999,6 +6222,41 @@ export interface components {
              */
             power_state: string | null;
             /**
+             * Power Watts
+             * @description What it drew at the last read.
+             */
+            power_watts: number | null;
+            /**
+             * Power Average Watts
+             * @description Its iDRAC's average over its own window (iDRAC8, 9).
+             */
+            power_average_watts: number | null;
+            /**
+             * Power Peak Watts
+             * @description The peak over that window.
+             */
+            power_peak_watts: number | null;
+            /**
+             * Power Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            power_capacity_watts: number | null;
+            /**
+             * Location
+             * @description Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'.
+             */
+            location: string | null;
+            /**
+             * Rack
+             * @description Its rack, if its iDRAC was told.
+             */
+            rack: string | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             */
+            enclosure_count: number;
+            /**
              * Default Credentials
              * @description Signed in to with the factory credentials: change them.
              */
@@ -6033,6 +6291,114 @@ export interface components {
             last_read_at: string | null;
         };
         /**
+         * ServerPower
+         * @description What a server draws, as its management controller reads it.
+         */
+        ServerPower: {
+            /**
+             * Watts
+             * @description Now.
+             */
+            watts?: number | null;
+            /**
+             * Average Watts
+             * @description The controller's own average over its window (iDRAC8, 9).
+             */
+            average_watts?: number | null;
+            /**
+             * Peak Watts
+             * @description The peak over that window.
+             */
+            peak_watts?: number | null;
+            /**
+             * Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            capacity_watts?: number | null;
+        };
+        /**
+         * ServerPowerOut
+         * @description One server's draw.
+         */
+        ServerPowerOut: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Status
+             * @description As on the server list.
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Location
+             * @description Where it is, in words.
+             */
+            location: string | null;
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row: string | null;
+            /**
+             * Rack
+             * @description Rack.
+             */
+            rack: string | null;
+            /**
+             * Rack Unit
+             * @description Its lowest U.
+             */
+            rack_unit: number | null;
+            /**
+             * Watts
+             * @description What it drew at its last read.
+             */
+            watts: number | null;
+            /**
+             * Current
+             * @description Its last read is recent (the last hour): counted in the total now.
+             */
+            current: boolean;
+            /**
+             * Average Watts
+             * @description Its average over the window.
+             */
+            average_watts: number | null;
+            /**
+             * Peak Watts
+             * @description The highest read in the window.
+             */
+            peak_watts: number | null;
+            /**
+             * Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            capacity_watts: number | null;
+            /**
+             * Energy Kwh
+             * @description Energy over the window, from the checks that read it.
+             */
+            energy_kwh: number | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures cabled to it.
+             */
+            enclosure_count: number;
+        };
+        /**
          * ServerProblem
          * @description One thing not OK on a server, in words.
          */
@@ -6045,7 +6411,7 @@ export interface components {
             severity: "Warning" | "Critical";
             /**
              * Area
-             * @description system, storage, power, cooling or alert.
+             * @description system, storage, power, cooling, enclosure or alert.
              */
             area: string;
             /**
@@ -8544,6 +8910,47 @@ export interface operations {
             };
             /** @description Unknown server */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_power_v1_infrastructure_power_get: {
+        parameters: {
+            query?: {
+                /** @description The window, in hours (up to 90 days). */
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PowerOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -4,6 +4,8 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { CircleCheck, CircleHelp, KeyRound, OctagonAlert, RefreshCw, ShieldQuestion, TriangleAlert } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
+	import InfrastructureTabs from '$lib/components/InfrastructureTabs.svelte';
+	import { watts } from '$lib/power';
 	import { ago, when } from '$lib/format';
 	import { STATUSES, bannerLines, checkProblem, counts, statusLabel, statusTone, type Status } from '$lib/infrastructure';
 
@@ -42,6 +44,8 @@
 </script>
 
 <svelte:head><title>Infrastructure · blt</title></svelte:head>
+
+<InfrastructureTabs current="health" />
 
 <h1 class="text-2xl font-semibold tracking-tight">Infrastructure health</h1>
 <p class="text-muted-foreground mt-1 text-sm">
@@ -145,6 +149,8 @@
 				{/if}
 
 				<p class="text-muted-foreground mt-3 text-xs">
+					{#if server.power_watts !== null && server.check_state === 'ok'}<span data-watts>{watts(server.power_watts)}</span> ·{/if}
+					{#if server.enclosure_count}{server.enclosure_count} enclosure{server.enclosure_count === 1 ? '' : 's'} ·{/if}
 					Storage {server.storage_health ?? '—'} ·
 					{server.checked_at ? `checked ${ago(server.checked_at)}` : 'not checked yet'}
 					{#if server.last_read_at && server.check_state !== 'ok'}· last read {when(server.last_read_at)}{/if}

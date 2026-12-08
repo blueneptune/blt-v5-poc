@@ -485,7 +485,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.13.5" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "python-dotenv", specifier = ">=1.0" },
-    { name = "redfish-sdk", marker = "extra == 'collector'", git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git?tag=v0.1.0" },
+    { name = "redfish-sdk", marker = "extra == 'collector'", git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git?tag=v0.2.0" },
     { name = "rubrik-sdk", marker = "extra == 'collector'", git = "https://github.com/blueneptune/yoki-py-rubrik-sdk.git?tag=v0.3.1" },
     { name = "sdk-primer", marker = "extra == 'collector'", git = "https://github.com/blueneptune/sdk-primer-core.git?tag=v0.2.1" },
     { name = "snowflake-connector-python", marker = "extra == 'snowflake'", specifier = ">=3.12" },
@@ -2713,8 +2713,8 @@ wheels = [
 
 [[package]]
 name = "redfish-sdk"
-version = "0.1.0"
-source = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git?tag=v0.1.0#e2065a65cfbb6a8a0f7209a1f4e60c1697938f0b" }
+version = "0.2.0"
+source = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git?tag=v0.2.0#d76a5c9ed7f88492bb97bb8d62e0e976ea6fb300" }
 dependencies = [
     { name = "cryptography" },
     { name = "httpx" },

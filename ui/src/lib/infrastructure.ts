@@ -1,6 +1,7 @@
 /** Infrastructure health (docs/infrastructure.md): servers checked
  * through their iDRACs, as the Infrastructure pages show them. */
 import type { components } from '$lib/api/schema';
+import type { Power } from '$lib/power';
 
 export type Server = components['schemas']['ServerOut'];
 export type ServerDetail = components['schemas']['ServerDetail'];
@@ -138,7 +139,7 @@ export interface Controller {
 }
 
 export interface Component {
-	kind: 'power_supply' | 'fan' | 'temperature';
+	kind: 'power_supply' | 'fan' | 'temperature' | 'module';
 	name: string;
 	health: Health;
 	state: string | null;
@@ -154,6 +155,20 @@ export interface Alert {
 	origin: string | null;
 }
 
+export interface Enclosure {
+	id: string;
+	name: string;
+	model: string | null;
+	service_tag: string | null;
+	serial_number: string | null;
+	health: Health;
+	state: string | null;
+	controller: string | null;
+	drive_count: number | null;
+	components: Component[];
+	power: Power | null;
+}
+
 export interface Report {
 	read_at: string;
 	identity: Record<string, string | null>;
@@ -161,6 +176,9 @@ export interface Report {
 	subsystems: { name: string; health: Health }[];
 	components: Component[];
 	controllers: Controller[];
+	/** Not in reports from before redfish-sdk 0.2.0. */
+	power?: Power | null;
+	enclosures?: Enclosure[];
 	active_alerts: Alert[];
 	log: Alert[];
 	missing: string[];
@@ -201,4 +219,10 @@ export const KINDS: { kind: Component['kind']; label: string }[] = [
 	{ kind: 'power_supply', label: 'Power supplies' },
 	{ kind: 'fan', label: 'Fans' },
 	{ kind: 'temperature', label: 'Temperatures' }
+];
+
+/** An enclosure's parts, as listed: its management modules too. */
+export const ENCLOSURE_KINDS: { kind: Component['kind']; label: string }[] = [
+	...KINDS,
+	{ kind: 'module', label: 'Management modules' }
 ];

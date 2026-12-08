@@ -704,7 +704,7 @@ class ServerProblem(BaseModel):
     """One thing not OK on a server, in words."""
 
     severity: Literal["Warning", "Critical"] = Field(description="Warning or Critical.")
-    area: str = Field(description="system, storage, power, cooling or alert.")
+    area: str = Field(description="system, storage, power, cooling, enclosure or alert.")
     text: str = Field(description="What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'.")
 
 
@@ -719,6 +719,28 @@ class ServerIdentity(BaseModel):
     generation: str | None = Field(default=None, description="iDRAC8, iDRAC9 or iDRAC10.")
     firmware: str | None = Field(default=None, description="The controller's firmware.")
     power_state: str | None = Field(default=None, description="On, Off, ...")
+
+
+class ServerPower(BaseModel):
+    """What a server draws, as its management controller reads it."""
+
+    watts: float | None = Field(default=None, description="Now.")
+    average_watts: float | None = Field(
+        default=None, description="The controller's own average over its window (iDRAC8, 9)."
+    )
+    peak_watts: float | None = Field(default=None, description="The peak over that window.")
+    capacity_watts: float | None = Field(
+        default=None, description="What its power supplies can deliver."
+    )
+
+
+class ServerLocation(BaseModel):
+    """Where a server is, if its controller was told."""
+
+    room: str | None = Field(default=None, description="Data centre and room.")
+    row: str | None = Field(default=None, description="Row or aisle.")
+    rack: str | None = Field(default=None, description="Rack.")
+    rack_unit: int | None = Field(default=None, description="Its lowest U in the rack.")
 
 
 class PresentedCertificate(BaseModel):
@@ -757,6 +779,14 @@ class ServerCheckIn(BaseModel):
                         "firmware": "7.00.00.181",
                         "power_state": "On",
                     },
+                    "power": {
+                        "watts": 533,
+                        "average_watts": 527,
+                        "peak_watts": 570,
+                        "capacity_watts": 1100,
+                    },
+                    "location": {"room": "DC1 Hall 2", "row": "3", "rack": "R12", "rack_unit": 20},
+                    "enclosure_count": 1,
                     "default_credentials": False,
                     "trust": "pinned",
                 }
@@ -775,6 +805,11 @@ class ServerCheckIn(BaseModel):
     identity: ServerIdentity | None = Field(default=None, description="Set when read.")
     report: dict[str, Any] | None = Field(
         default=None, description="The whole health report (redfish_sdk.HealthReport), as JSON."
+    )
+    power: ServerPower | None = Field(default=None, description="What it draws, when read.")
+    location: ServerLocation | None = Field(default=None, description="Where it is, when known.")
+    enclosure_count: int = Field(
+        default=0, description="Storage enclosures (MD1400, ...) cabled to it."
     )
     default_credentials: bool = Field(
         default=False, description="It is signed in to with the factory credentials."
