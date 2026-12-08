@@ -7,7 +7,7 @@ every server blt checks through its management controller - Dell iDRAC
 power and cooling, every 15 minutes.
 
 The Redfish client is its own repository,
-[yoki-py-redfish-sdk](https://github.com/blueneptune/yoki-py-redfish-sdk)
+[blueneptune-yoki-py-redfish-sdk](https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk)
 (`redfish_sdk`), like the backup products' SDKs. It comes with
 `redfish-probe`, for trying one iDRAC by hand, and `redfish-sim`,
 simulated iDRACs for when there is none to hand.
