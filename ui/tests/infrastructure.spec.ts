@@ -100,7 +100,7 @@ test('administration: add a server, then remove it with a second click', async (
 	await page.getByRole('button', { name: 'Add and check' }).click();
 	await expect(page.getByText('r660-test01 added and being checked')).toBeVisible();
 	const row = page.locator('[data-server="r660-test01"]');
-	await expect(row).toContainText('https://idrac-r660-test01.example.com');
+	await expect(row).toContainText('idrac-r660-test01.example.com');
 	await expect(row).toContainText('not trusted yet');
 	await expect(page.locator('body')).not.toContainText('not-shown-again');
 

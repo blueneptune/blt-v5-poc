@@ -33,9 +33,7 @@ def _port() -> int:
 
 def test_servers_are_grouped_by_the_collector_that_reaches_them(prefect_server: None) -> None:
     def block(**extra: object) -> IdracServerBlock:
-        return IdracServerBlock(
-            address="https://x", username="u", password=SecretStr("p"), **extra
-        )
+        return IdracServerBlock(address="https://x", username="u", password=SecretStr("p"), **extra)
 
     block().save("grp-a", overwrite=True)
     block(collector="dc2").save("grp-b", overwrite=True)
