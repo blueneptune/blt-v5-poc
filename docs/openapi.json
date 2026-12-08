@@ -2787,6 +2787,591 @@
         }
       }
     },
+    "/v1/infrastructure/servers": {
+      "get": {
+        "tags": [
+          "infrastructure"
+        ],
+        "summary": "Every server, with its latest health",
+        "description": "Each server with its latest health and problems - worst\nfirst: critical, then those the last check could not read, then\nwarning, not checked yet, OK.",
+        "operationId": "list_servers_v1_infrastructure_servers_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "warning",
+                    "ok",
+                    "attention",
+                    "pending"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only servers in this state.",
+              "title": "Status"
+            },
+            "description": "Only servers in this state."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServerOut"
+                  },
+                  "title": "Response List Servers V1 Infrastructure Servers Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/infrastructure/servers/{server_name}": {
+      "get": {
+        "tags": [
+          "infrastructure"
+        ],
+        "summary": "One server: its latest report and recent checks",
+        "description": "The server as on the list, with the whole report its last\nsuccessful check read - storage controllers with each drive and\nvirtual disk, power supplies, fans, temperatures, active alerts and\nthe event log - and its last day of checks.",
+        "operationId": "get_server_v1_infrastructure_servers__server_name__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/infrastructure/servers/{server_name}/checks": {
+      "post": {
+        "tags": [
+          "infrastructure"
+        ],
+        "summary": "Record one check of a server (the check flow posts here)",
+        "description": "Stores the check: the server's latest state, and a history\nrow (one per checked_at; posting the same check again changes\nnothing more). A server not known yet is added.",
+        "operationId": "post_check_v1_infrastructure_servers__server_name__checks_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServerCheckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/infrastructure/servers": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Every server's block",
+        "description": "Each server's block - address, user, how its certificate is\ntrusted - never its password.",
+        "operationId": "list_blocks_v1_admin_infrastructure_servers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IdracOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Blocks V1 Admin Infrastructure Servers Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Add a server",
+        "description": "Saves the server's block and starts its first check. Without a\nCA, that check fetches the certificate the iDRAC presents (no\nsign-in is sent) for an admin to approve on the Infrastructure\npage; nothing is read until then.",
+        "operationId": "add_server_v1_admin_infrastructure_servers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdracIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "409": {
+            "description": "A server by that name exists"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/infrastructure/servers/{server_name}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Change a server's block",
+        "description": "Changes only the fields given: a new password, address, CA,\ncollector, or whether the schedule checks it. clear_pin forgets\nthe approved certificate, so the next check offers the one the\nserver presents for approval again.",
+        "operationId": "change_server_v1_admin_infrastructure_servers__server_name__patch",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdracPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdracOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Remove a server",
+        "description": "Removes its block and its health history: it is no longer\nchecked or shown.",
+        "operationId": "remove_server_v1_admin_infrastructure_servers__server_name__delete",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/infrastructure/servers/{server_name}/check": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Check a server now",
+        "description": "Starts blt-idrac-check-servers for this server, on the worker\nthat reaches it. Its result shows on the Infrastructure page when\nthe run ends, in a few seconds.",
+        "operationId": "check_server_v1_admin_infrastructure_servers__server_name__check_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "409": {
+            "description": "The check's deployment is not registered yet"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/infrastructure/servers/{server_name}/trust": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Trust the certificate a server presented",
+        "description": "Pins the certificate the last check found, after you have\ncompared its fingerprint with the iDRAC's own (iDRAC Settings ->\nServices -> Web Server -> SSL certificate, or the server's records).\nThe fingerprint given must be the one on record, so what was\ncompared is what is pinned. Then checks the server again.",
+        "operationId": "trust_server_v1_admin_infrastructure_servers__server_name__trust_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "server_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "blt's name for the server (its block's name).",
+              "title": "Server Name"
+            },
+            "description": "blt's name for the server (its block's name)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "409": {
+            "description": "No such certificate on record, or it changed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/sources/commvault/{source_name}/last-run": {
       "get": {
         "tags": [
@@ -6015,6 +6600,32 @@
   },
   "components": {
     "schemas": {
+      "AddedOut": {
+        "properties": {
+          "server": {
+            "$ref": "#/components/schemas/IdracOut",
+            "description": "Its block, without its password."
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowRunOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its first check, if it could start."
+          }
+        },
+        "type": "object",
+        "required": [
+          "server",
+          "run"
+        ],
+        "title": "AddedOut",
+        "description": "A server's block, and the check started for it."
+      },
       "Asset": {
         "properties": {
           "id": {
@@ -6402,6 +7013,89 @@
             "url": "nbu01.example.com"
           }
         ]
+      },
+      "CheckOut": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At",
+            "description": "When it ran."
+          },
+          "check_state": {
+            "type": "string",
+            "title": "Check State",
+            "description": "ok, untrusted, sign_in_failed, unreachable or error."
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "The overall rollup, when read."
+          },
+          "storage_health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Health",
+            "description": "Storage's, when read."
+          },
+          "critical_count": {
+            "type": "integer",
+            "title": "Critical Count",
+            "description": "Critical problems found."
+          },
+          "warning_count": {
+            "type": "integer",
+            "title": "Warning Count",
+            "description": "Warnings found."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why it did not read the server."
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "check_state",
+          "health",
+          "storage_health",
+          "critical_count",
+          "warning_count",
+          "error"
+        ],
+        "title": "CheckOut",
+        "description": "One check of a server."
       },
       "ClearStuckIn": {
         "properties": {
@@ -7811,6 +8505,284 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "IdracIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt's name for it: lower case letters, digits, dashes."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "The iDRAC: host name, IP, or https://host[:port]."
+          },
+          "username": {
+            "type": "string",
+            "title": "Username",
+            "description": "An iDRAC user; read-only is enough."
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password",
+            "description": "That user's password. Stored in the block.",
+            "writeOnly": true
+          },
+          "ca_certificate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certificate",
+            "description": "The CA that issued the iDRAC's certificate, PEM. Optional."
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector",
+            "description": "The remote collector that reaches it. Empty: blt's own worker."
+          },
+          "collect": {
+            "type": "boolean",
+            "title": "Collect",
+            "description": "Checked by the schedule.",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "address",
+          "username",
+          "password"
+        ],
+        "title": "IdracIn",
+        "description": "A server to check, by its iDRAC. Its certificate: give the CA that\nissued it, or leave that empty and approve the certificate the first\ncheck finds (Infrastructure page).",
+        "examples": [
+          {
+            "address": "idrac-r750-db01.example.com",
+            "name": "r750-db01",
+            "password": "its-own-password",
+            "username": "blt-monitor"
+          }
+        ]
+      },
+      "IdracOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt's name for the server."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "https://host[:port] of its iDRAC."
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "The iDRAC user blt signs in as."
+          },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password",
+            "description": "A password is set."
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "ca",
+              "none"
+            ],
+            "title": "Trust",
+            "description": "pinned (an approved certificate), ca (a CA), or none yet."
+          },
+          "pinned_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned Sha256",
+            "description": "The approved certificate's."
+          },
+          "ca_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Sha256",
+            "description": "The CA's."
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector",
+            "description": "The remote collector that reaches it; none: blt's own worker."
+          },
+          "collect": {
+            "type": "boolean",
+            "title": "Collect",
+            "description": "Checked every 15 minutes."
+          },
+          "updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated",
+            "description": "When the block last changed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "address",
+          "username",
+          "has_password",
+          "trust",
+          "pinned_sha256",
+          "ca_sha256",
+          "collector",
+          "collect",
+          "updated"
+        ],
+        "title": "IdracOut",
+        "description": "One server's block, without its password."
+      },
+      "IdracPatch": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "A new address."
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "A new iDRAC user."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "A new password."
+          },
+          "ca_certificate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ca Certificate",
+            "description": "A CA certificate (PEM); empty removes it."
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector",
+            "description": "A remote collector; empty: blt's own worker."
+          },
+          "collect": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collect",
+            "description": "Checked by the schedule."
+          },
+          "clear_pin": {
+            "type": "boolean",
+            "title": "Clear Pin",
+            "description": "Forget the approved certificate.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "IdracPatch",
+        "description": "What to change; anything left out stays. An empty ca_certificate\nremoves it, an empty collector means blt's own worker, and clear_pin\nforgets the approved certificate.",
+        "examples": [
+          {
+            "password": "the-new-one"
+          },
+          {
+            "collect": false
+          }
+        ]
       },
       "InstanceReportRow": {
         "properties": {
@@ -10795,6 +11767,88 @@
         "title": "ObjectOut",
         "description": "Something the CommCell says exists, as of its latest inventory."
       },
+      "PresentedCertificate": {
+        "properties": {
+          "pem": {
+            "type": "string",
+            "title": "Pem",
+            "description": "The certificate, PEM."
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "Its SHA-256 fingerprint, colon-separated hex."
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "Its subject's common name."
+          },
+          "not_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not After",
+            "description": "When it expires."
+          }
+        },
+        "type": "object",
+        "required": [
+          "pem",
+          "sha256",
+          "subject"
+        ],
+        "title": "PresentedCertificate",
+        "description": "The certificate a server presented that is not trusted yet: an\nadmin compares the fingerprint and approves it, or not."
+      },
+      "PresentedOut": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "SHA-256 fingerprint, colon-separated hex."
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject",
+            "description": "Its subject's common name."
+          },
+          "not_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not After",
+            "description": "When it expires."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sha256",
+          "subject",
+          "not_after"
+        ],
+        "title": "PresentedOut",
+        "description": "A certificate a server presented that is not trusted yet."
+      },
       "Problem": {
         "properties": {
           "detail": {
@@ -13318,6 +14372,896 @@
         "title": "Schedule",
         "description": "When a deployment runs."
       },
+      "ServerCheckIn": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At",
+            "description": "When the check ran."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "The management controller's address."
+          },
+          "check_state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "untrusted",
+              "sign_in_failed",
+              "unreachable",
+              "error"
+            ],
+            "title": "Check State",
+            "description": "How the check went."
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "The overall rollup."
+          },
+          "storage_health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Health",
+            "description": "The worst of the storage controllers, drives and volumes."
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ServerProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Everything not OK.",
+            "default": []
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServerIdentity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when read."
+          },
+          "report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report",
+            "description": "The whole health report (redfish_sdk.HealthReport), as JSON."
+          },
+          "default_credentials": {
+            "type": "boolean",
+            "title": "Default Credentials",
+            "description": "It is signed in to with the factory credentials.",
+            "default": false
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "ca",
+              "none"
+            ],
+            "title": "Trust",
+            "description": "How its certificate is trusted."
+          },
+          "pinned_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned Sha256",
+            "description": "The pinned certificate's."
+          },
+          "presented": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresentedCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An untrusted certificate it presented, for an admin to approve."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the check did not read it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "address",
+          "check_state",
+          "trust"
+        ],
+        "title": "ServerCheckIn",
+        "description": "One check of one server, as the check flow posts it.",
+        "examples": [
+          {
+            "address": "https://idrac-r750-db01.example.com",
+            "check_state": "ok",
+            "checked_at": "2026-12-08T14:04:00Z",
+            "default_credentials": false,
+            "health": "Critical",
+            "identity": {
+              "firmware": "7.00.00.181",
+              "generation": "iDRAC9",
+              "model": "PowerEdge R750",
+              "power_state": "On",
+              "service_tag": "ABC1234"
+            },
+            "problems": [
+              {
+                "area": "storage",
+                "severity": "Critical",
+                "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+              }
+            ],
+            "storage_health": "Critical",
+            "trust": "pinned"
+          }
+        ]
+      },
+      "ServerDetail": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt's name for it."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "idrac."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "Its management controller's address."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "warning",
+              "ok",
+              "attention",
+              "pending"
+            ],
+            "title": "Status",
+            "description": "One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet)."
+          },
+          "check_state": {
+            "type": "string",
+            "title": "Check State",
+            "description": "pending, ok, untrusted, sign_in_failed, unreachable or error."
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "The overall rollup."
+          },
+          "storage_health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Health",
+            "description": "Storage's."
+          },
+          "critical_count": {
+            "type": "integer",
+            "title": "Critical Count",
+            "description": "Critical problems at the last read."
+          },
+          "warning_count": {
+            "type": "integer",
+            "title": "Warning Count",
+            "description": "Warnings at the last read."
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ServerProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Everything not OK, worst first."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "e.g. PowerEdge R750."
+          },
+          "service_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Tag",
+            "description": "Dell's service tag."
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number",
+            "description": "The serial number."
+          },
+          "host_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Name",
+            "description": "The OS host name, if the iDRAC knows it."
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation",
+            "description": "iDRAC8, iDRAC9 or iDRAC10."
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware",
+            "description": "The iDRAC's firmware version."
+          },
+          "power_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power State",
+            "description": "On, Off, ..."
+          },
+          "default_credentials": {
+            "type": "boolean",
+            "title": "Default Credentials",
+            "description": "Signed in to with the factory credentials: change them."
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "ca",
+              "none"
+            ],
+            "title": "Trust",
+            "description": "How its certificate is trusted: pinned (approved), ca, or none yet."
+          },
+          "pinned_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned Sha256",
+            "description": "The approved certificate's SHA-256."
+          },
+          "presented": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresentedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A certificate it presented that is not trusted, waiting for approval."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the last check did not read it."
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "The last check."
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At",
+            "description": "The last check that read it."
+          },
+          "report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report",
+            "description": "The latest health report (redfish_sdk.HealthReport): identity, subsystems, storage controllers with drives and volumes, power and cooling, active alerts, event log."
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Recent checks, newest first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "address",
+          "status",
+          "check_state",
+          "health",
+          "storage_health",
+          "critical_count",
+          "warning_count",
+          "problems",
+          "model",
+          "service_tag",
+          "serial_number",
+          "host_name",
+          "generation",
+          "firmware",
+          "power_state",
+          "default_credentials",
+          "trust",
+          "pinned_sha256",
+          "presented",
+          "error",
+          "checked_at",
+          "last_read_at",
+          "report",
+          "checks"
+        ],
+        "title": "ServerDetail",
+        "description": "One server, with its whole latest report and its recent checks."
+      },
+      "ServerIdentity": {
+        "properties": {
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer",
+            "description": "e.g. Dell Inc."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "e.g. PowerEdge R750."
+          },
+          "service_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Tag",
+            "description": "Dell's service tag."
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number",
+            "description": "The serial number."
+          },
+          "host_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Name",
+            "description": "The OS host name, if known."
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation",
+            "description": "iDRAC8, iDRAC9 or iDRAC10."
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware",
+            "description": "The controller's firmware."
+          },
+          "power_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power State",
+            "description": "On, Off, ..."
+          }
+        },
+        "type": "object",
+        "title": "ServerIdentity",
+        "description": "Which server it is, as its management controller says."
+      },
+      "ServerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt's name for it."
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "idrac."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "Its management controller's address."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "warning",
+              "ok",
+              "attention",
+              "pending"
+            ],
+            "title": "Status",
+            "description": "One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet)."
+          },
+          "check_state": {
+            "type": "string",
+            "title": "Check State",
+            "description": "pending, ok, untrusted, sign_in_failed, unreachable or error."
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "The overall rollup."
+          },
+          "storage_health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "Warning",
+                  "Critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Health",
+            "description": "Storage's."
+          },
+          "critical_count": {
+            "type": "integer",
+            "title": "Critical Count",
+            "description": "Critical problems at the last read."
+          },
+          "warning_count": {
+            "type": "integer",
+            "title": "Warning Count",
+            "description": "Warnings at the last read."
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ServerProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Everything not OK, worst first."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "e.g. PowerEdge R750."
+          },
+          "service_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Tag",
+            "description": "Dell's service tag."
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number",
+            "description": "The serial number."
+          },
+          "host_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Name",
+            "description": "The OS host name, if the iDRAC knows it."
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation",
+            "description": "iDRAC8, iDRAC9 or iDRAC10."
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware",
+            "description": "The iDRAC's firmware version."
+          },
+          "power_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power State",
+            "description": "On, Off, ..."
+          },
+          "default_credentials": {
+            "type": "boolean",
+            "title": "Default Credentials",
+            "description": "Signed in to with the factory credentials: change them."
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "ca",
+              "none"
+            ],
+            "title": "Trust",
+            "description": "How its certificate is trusted: pinned (approved), ca, or none yet."
+          },
+          "pinned_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned Sha256",
+            "description": "The approved certificate's SHA-256."
+          },
+          "presented": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresentedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A certificate it presented that is not trusted, waiting for approval."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the last check did not read it."
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "The last check."
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At",
+            "description": "The last check that read it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "address",
+          "status",
+          "check_state",
+          "health",
+          "storage_health",
+          "critical_count",
+          "warning_count",
+          "problems",
+          "model",
+          "service_tag",
+          "serial_number",
+          "host_name",
+          "generation",
+          "firmware",
+          "power_state",
+          "default_credentials",
+          "trust",
+          "pinned_sha256",
+          "presented",
+          "error",
+          "checked_at",
+          "last_read_at"
+        ],
+        "title": "ServerOut",
+        "description": "One server: its latest health, for the Infrastructure page."
+      },
+      "ServerProblem": {
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "Warning",
+              "Critical"
+            ],
+            "title": "Severity",
+            "description": "Warning or Critical."
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "description": "system, storage, power, cooling or alert."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'."
+          }
+        },
+        "type": "object",
+        "required": [
+          "severity",
+          "area",
+          "text"
+        ],
+        "title": "ServerProblem",
+        "description": "One thing not OK on a server, in words."
+      },
       "SlotsOut": {
         "properties": {
           "name": {
@@ -14709,6 +16653,26 @@
         "title": "Trend",
         "description": "How fast use is growing, from the samples of the last days."
       },
+      "TrustIn": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "The fingerprint of the certificate the server presented, as shown: it must still be the one on record."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sha256"
+        ],
+        "title": "TrustIn",
+        "description": "Which certificate to trust: the one on record, by its fingerprint.",
+        "examples": [
+          {
+            "sha256": "E9:75:57:6C:44:4D:9E:D0:AD:64:C7:62:AC:8A:1E:D0:EF:73:20:9E:49:2F:B2:DE:EF:17:58:A8:AD:04:23:D7"
+          }
+        ]
+      },
       "UpsertResult": {
         "properties": {
           "received": {
@@ -14987,6 +16951,10 @@
     {
       "name": "sources",
       "description": "Every source blt collects from, of any product, with its id. See docs/common-jobs.md."
+    },
+    {
+      "name": "infrastructure",
+      "description": "Servers' health from their management controllers (iDRAC, over Redfish): alerts, storage, power and cooling. See docs/infrastructure.md."
     },
     {
       "name": "mirror",

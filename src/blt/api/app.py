@@ -68,6 +68,7 @@ from .docs import (
     RunId,
     not_found,
 )
+from .infrastructure import infrastructure_admin_router, infrastructure_router
 from .jobs_router import jobs_router
 from .mirror import mirror_router
 from .models import CollectionRun, Commcell, InstanceBackupReport, Job, SourceObject
@@ -825,6 +826,8 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
     v1.include_router(assets_router(get_session, require_api_key))
     v1.include_router(mirror_router(get_session, require_api_key))
     v1.include_router(admin_router(get_prefect, require_api_key))
+    v1.include_router(infrastructure_router(get_session, require_api_key))
+    v1.include_router(infrastructure_admin_router(get_session, get_prefect, require_api_key))
     v1.include_router(router, prefix="/sources/commvault/{source_name}")
     v1.include_router(
         storage_ingest_router("commvault", get_session, require_api_key),

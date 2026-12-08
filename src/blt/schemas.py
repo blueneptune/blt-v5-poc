@@ -688,3 +688,100 @@ class StorageBatch(BaseModel):
         ),
     )
     targets: list[StorageIn] = Field(description="The targets, each as it was at collected_at.")
+
+
+# --- infrastructure health (docs/infrastructure.md) -----------------------
+
+# How a server's last check went: read; its certificate not trusted (an
+# admin approves the one it presented); sign-in refused; not reached; or
+# anything else.
+CheckState = Literal["ok", "untrusted", "sign_in_failed", "unreachable", "error"]
+ServerHealth = Literal["OK", "Warning", "Critical"]
+ServerTrust = Literal["pinned", "ca", "none"]
+
+
+class ServerProblem(BaseModel):
+    """One thing not OK on a server, in words."""
+
+    severity: Literal["Warning", "Critical"] = Field(description="Warning or Critical.")
+    area: str = Field(description="system, storage, power, cooling or alert.")
+    text: str = Field(description="What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'.")
+
+
+class ServerIdentity(BaseModel):
+    """Which server it is, as its management controller says."""
+
+    manufacturer: str | None = Field(default=None, description="e.g. Dell Inc.")
+    model: str | None = Field(default=None, description="e.g. PowerEdge R750.")
+    service_tag: str | None = Field(default=None, description="Dell's service tag.")
+    serial_number: str | None = Field(default=None, description="The serial number.")
+    host_name: str | None = Field(default=None, description="The OS host name, if known.")
+    generation: str | None = Field(default=None, description="iDRAC8, iDRAC9 or iDRAC10.")
+    firmware: str | None = Field(default=None, description="The controller's firmware.")
+    power_state: str | None = Field(default=None, description="On, Off, ...")
+
+
+class PresentedCertificate(BaseModel):
+    """The certificate a server presented that is not trusted yet: an
+    admin compares the fingerprint and approves it, or not."""
+
+    pem: str = Field(description="The certificate, PEM.")
+    sha256: str = Field(description="Its SHA-256 fingerprint, colon-separated hex.")
+    subject: str = Field(description="Its subject's common name.")
+    not_after: AwareDatetime | None = Field(default=None, description="When it expires.")
+
+
+class ServerCheckIn(BaseModel):
+    """One check of one server, as the check flow posts it."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "checked_at": "2026-12-08T14:04:00Z",
+                    "address": "https://idrac-r750-db01.example.com",
+                    "check_state": "ok",
+                    "health": "Critical",
+                    "storage_health": "Critical",
+                    "problems": [
+                        {
+                            "severity": "Critical",
+                            "area": "storage",
+                            "text": "Drive Physical Disk 0:1:2 (Failed) is Critical",
+                        }
+                    ],
+                    "identity": {
+                        "model": "PowerEdge R750",
+                        "service_tag": "ABC1234",
+                        "generation": "iDRAC9",
+                        "firmware": "7.00.00.181",
+                        "power_state": "On",
+                    },
+                    "default_credentials": False,
+                    "trust": "pinned",
+                }
+            ]
+        }
+    )
+
+    checked_at: AwareDatetime = Field(description="When the check ran.")
+    address: str = Field(description="The management controller's address.")
+    check_state: CheckState = Field(description="How the check went.")
+    health: ServerHealth | None = Field(default=None, description="The overall rollup.")
+    storage_health: ServerHealth | None = Field(
+        default=None, description="The worst of the storage controllers, drives and volumes."
+    )
+    problems: list[ServerProblem] = Field(default=[], description="Everything not OK.")
+    identity: ServerIdentity | None = Field(default=None, description="Set when read.")
+    report: dict[str, Any] | None = Field(
+        default=None, description="The whole health report (redfish_sdk.HealthReport), as JSON."
+    )
+    default_credentials: bool = Field(
+        default=False, description="It is signed in to with the factory credentials."
+    )
+    trust: ServerTrust = Field(description="How its certificate is trusted.")
+    pinned_sha256: str | None = Field(default=None, description="The pinned certificate's.")
+    presented: PresentedCertificate | None = Field(
+        default=None, description="An untrusted certificate it presented, for an admin to approve."
+    )
+    error: str | None = Field(default=None, description="Why the check did not read it.")

@@ -159,6 +159,23 @@ deployments:
       - cron: "30 6 * * *"
         timezone: UTC
 
+  # Infrastructure health (docs/infrastructure.md): every iDRAC block every
+  # 15 minutes - one run per collector, which checks its servers together.
+  - name: every-15-minutes
+    description: Health (alerts, storage, power, cooling) of every iDRAC server block.
+    entrypoint: blt.flows.idrac:idrac_check_all
+    work_pool:
+      name: "{{ $BLT_WORK_POOL }}"
+    schedules:
+      - cron: "4,19,34,49 * * * *"
+        timezone: UTC
+
+  - name: by-hand
+    description: Checks the iDRAC servers named. Started by blt-idrac-check-all/every-15-minutes, and by Check now on the Infrastructure page.
+    entrypoint: blt.flows.idrac:idrac_check_servers
+    work_pool:
+      name: "{{ $BLT_WORK_POOL }}"
+
   # Started from blt's Administration pages, never on a schedule.
   - name: by-hand
     description: Checks one NetBackup primary's API key and each read blt makes. Started from Administration -> Sources.

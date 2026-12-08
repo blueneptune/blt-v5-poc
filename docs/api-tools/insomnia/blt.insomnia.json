@@ -894,6 +894,193 @@
       "body": {}
     },
     {
+      "_id": "req_aba3a4f0cf7c57629776",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Every server's block",
+      "description": "Each server's block - address, user, how its certificate is\ntrusted - never its password.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_db6337400ead5252b7fb",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Add a server",
+      "description": "Saves the server's block and starts its first check. Without a\nCA, that check fetches the certificate the iDRAC presents (no\nsign-in is sent) for an admin to approve on the Infrastructure\npage; nothing is read until then.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"address\": \"idrac-r750-db01.example.com\",\n  \"name\": \"r750-db01\",\n  \"password\": \"its-own-password\",\n  \"username\": \"blt-monitor\"\n}"
+      }
+    },
+    {
+      "_id": "req_99741206b41a5ebea00a",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Change a server's block",
+      "description": "Changes only the fields given: a new password, address, CA,\ncollector, or whether the schedule checks it. clear_pin forgets\nthe approved certificate, so the next check offers the one the\nserver presents for approval again.",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"password\": \"the-new-one\"\n}"
+      }
+    },
+    {
+      "_id": "req_beee8e36eed35c62a193",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Remove a server",
+      "description": "Removes its block and its health history: it is no longer\nchecked or shown.",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_f9fe75ad292352d1bdde",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Check a server now",
+      "description": "Starts blt-idrac-check-servers for this server, on the worker\nthat reaches it. Its result shows on the Infrastructure page when\nthe run ends, in a few seconds.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}/check",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_4679f2aa6c0c5a91812d",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Trust the certificate a server presented",
+      "description": "Pins the certificate the last check found, after you have\ncompared its fingerprint with the iDRAC's own (iDRAC Settings ->\nServices -> Web Server -> SSL certificate, or the server's records).\nThe fingerprint given must be the one on record, so what was\ncompared is what is pinned. Then checks the server again.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}/trust",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"sha256\": \"E9:75:57:6C:44:4D:9E:D0:AD:64:C7:62:AC:8A:1E:D0:EF:73:20:9E:49:2F:B2:DE:EF:17:58:A8:AD:04:23:D7\"\n}"
+      }
+    },
+    {
+      "_id": "fld_c80f446549ff5b2da308",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "infrastructure"
+    },
+    {
+      "_id": "req_b92e991905c55c3fb1be",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "Every server, with its latest health",
+      "description": "Each server with its latest health and problems - worst\nfirst: critical, then those the last check could not read, then\nwarning, not checked yet, OK.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_f76aa3268ca150238c35",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "One server: its latest report and recent checks",
+      "description": "The server as on the list, with the whole report its last\nsuccessful check read - storage controllers with each drive and\nvirtual disk, power supplies, fans, temperatures, active alerts and\nthe event log - and its last day of checks.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_26b374baef575951ab62",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "Record one check of a server (the check flow posts here)",
+      "description": "Stores the check: the server's latest state, and a history\nrow (one per checked_at; posting the same check again changes\nnothing more). A server not known yet is added.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers/{{ _.server_name }}/checks",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"address\": \"https://idrac-r750-db01.example.com\",\n  \"check_state\": \"ok\",\n  \"checked_at\": \"2026-12-08T14:04:00Z\",\n  \"default_credentials\": false,\n  \"health\": \"Critical\",\n  \"identity\": {\n    \"firmware\": \"7.00.00.181\",\n    \"generation\": \"iDRAC9\",\n    \"model\": \"PowerEdge R750\",\n    \"power_state\": \"On\",\n    \"service_tag\": \"ABC1234\"\n  },\n  \"problems\": [\n    {\n      \"area\": \"storage\",\n      \"severity\": \"Critical\",\n      \"text\": \"Drive Physical Disk 0:1:2 (Failed) is Critical\"\n    }\n  ],\n  \"storage_health\": \"Critical\",\n  \"trust\": \"pinned\"\n}"
+      }
+    },
+    {
       "_id": "fld_0f140f71ebb95dbb977d",
       "_type": "request_group",
       "parentId": "wrk_d3fe89c14ab8586fa586",

@@ -12,6 +12,7 @@
 import { createServer, type ServerResponse } from 'node:http';
 import type { components } from '../src/lib/api/schema';
 import { admin } from './fake-admin.ts';
+import { infrastructure } from './fake-infrastructure.ts';
 import { API_KEY, ASSETS, FLOWS, FLOWS_NBU_A, JOBS, SAMPLES, SOURCES, STORAGE, type Job } from './fixtures.ts';
 
 type JobDetail = components['schemas']['CommonJobDetail'];
@@ -74,7 +75,8 @@ createServer(async (req, res) => {
 
 	let text = '';
 	for await (const chunk of req) text += chunk;
-	const answer = admin(req.method ?? 'GET', path, q, text ? JSON.parse(text) : null);
+	const parsed = text ? JSON.parse(text) : null;
+	const answer = infrastructure(req.method ?? 'GET', path, parsed) ?? admin(req.method ?? 'GET', path, q, parsed);
 	if (answer) {
 		if (answer[0] === 204) {
 			res.writeHead(204);

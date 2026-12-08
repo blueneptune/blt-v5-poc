@@ -26,6 +26,7 @@ api = [
 collector = [
     "commvault-sdk",
     "netbackup-sdk",
+    "redfish-sdk",
     "rubrik-sdk",
     "sdk-primer",
 ]
@@ -78,6 +79,8 @@ commvault-sdk = { git = "https://github.com/blueneptune/yoki-py-commvault-sdk.gi
 netbackup-sdk = { git = "https://github.com/blueneptune/yoki-py-netbackup-sdk.git", tag = "v0.2.2" }
 # The Rubrik SDK (yoki-py-rubrik-sdk), pinned to a tag like the others.
 rubrik-sdk = { git = "https://github.com/blueneptune/yoki-py-rubrik-sdk.git", tag = "v0.3.1" }
+# The Redfish SDK (blueneptune-yoki-py-redfish-sdk): server health from iDRACs.
+redfish-sdk = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git", tag = "v0.1.0" }
 
 [build-system]
 requires = ["hatchling"]

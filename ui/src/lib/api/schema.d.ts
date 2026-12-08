@@ -669,6 +669,175 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/infrastructure/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every server, with its latest health
+         * @description Each server with its latest health and problems - worst
+         *     first: critical, then those the last check could not read, then
+         *     warning, not checked yet, OK.
+         */
+        get: operations["list_servers_v1_infrastructure_servers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/servers/{server_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One server: its latest report and recent checks
+         * @description The server as on the list, with the whole report its last
+         *     successful check read - storage controllers with each drive and
+         *     virtual disk, power supplies, fans, temperatures, active alerts and
+         *     the event log - and its last day of checks.
+         */
+        get: operations["get_server_v1_infrastructure_servers__server_name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/servers/{server_name}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record one check of a server (the check flow posts here)
+         * @description Stores the check: the server's latest state, and a history
+         *     row (one per checked_at; posting the same check again changes
+         *     nothing more). A server not known yet is added.
+         */
+        post: operations["post_check_v1_infrastructure_servers__server_name__checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every server's block
+         * @description Each server's block - address, user, how its certificate is
+         *     trusted - never its password.
+         */
+        get: operations["list_blocks_v1_admin_infrastructure_servers_get"];
+        put?: never;
+        /**
+         * Add a server
+         * @description Saves the server's block and starts its first check. Without a
+         *     CA, that check fetches the certificate the iDRAC presents (no
+         *     sign-in is sent) for an admin to approve on the Infrastructure
+         *     page; nothing is read until then.
+         */
+        post: operations["add_server_v1_admin_infrastructure_servers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a server
+         * @description Removes its block and its health history: it is no longer
+         *     checked or shown.
+         */
+        delete: operations["remove_server_v1_admin_infrastructure_servers__server_name__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a server's block
+         * @description Changes only the fields given: a new password, address, CA,
+         *     collector, or whether the schedule checks it. clear_pin forgets
+         *     the approved certificate, so the next check offers the one the
+         *     server presents for approval again.
+         */
+        patch: operations["change_server_v1_admin_infrastructure_servers__server_name__patch"];
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a server now
+         * @description Starts blt-idrac-check-servers for this server, on the worker
+         *     that reaches it. Its result shows on the Infrastructure page when
+         *     the run ends, in a few seconds.
+         */
+        post: operations["check_server_v1_admin_infrastructure_servers__server_name__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}/trust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trust the certificate a server presented
+         * @description Pins the certificate the last check found, after you have
+         *     compared its fingerprint with the iDRAC's own (iDRAC Settings ->
+         *     Services -> Web Server -> SSL certificate, or the server's records).
+         *     The fingerprint given must be the one on record, so what was
+         *     compared is what is pinned. Then checks the server again.
+         */
+        post: operations["trust_server_v1_admin_infrastructure_servers__server_name__trust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sources/commvault/{source_name}/last-run": {
         parameters: {
             query?: never;
@@ -1242,6 +1411,16 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AddedOut
+         * @description A server's block, and the check started for it.
+         */
+        AddedOut: {
+            /** @description Its block, without its password. */
+            server: components["schemas"]["IdracOut"];
+            /** @description Its first check, if it could start. */
+            run: components["schemas"]["FlowRunOut"] | null;
+        };
+        /**
          * Asset
          * @description One thing one source says exists.
          */
@@ -1461,6 +1640,48 @@ export interface components {
              * @description Fetch it from this remote collector; none: blt's own worker.
              */
             collector?: string | null;
+        };
+        /**
+         * CheckOut
+         * @description One check of a server.
+         */
+        CheckOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             * @description When it ran.
+             */
+            checked_at: string;
+            /**
+             * Check State
+             * @description ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup, when read.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's, when read.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems found.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings found.
+             */
+            warning_count: number;
+            /**
+             * Error
+             * @description Why it did not read the server.
+             */
+            error: string | null;
         };
         /**
          * ClearStuckIn
@@ -2235,6 +2456,164 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * IdracIn
+         * @description A server to check, by its iDRAC. Its certificate: give the CA that
+         *     issued it, or leave that empty and approve the certificate the first
+         *     check finds (Infrastructure page).
+         * @example {
+         *       "address": "idrac-r750-db01.example.com",
+         *       "name": "r750-db01",
+         *       "password": "its-own-password",
+         *       "username": "blt-monitor"
+         *     }
+         */
+        IdracIn: {
+            /**
+             * Name
+             * @description blt's name for it: lower case letters, digits, dashes.
+             */
+            name: string;
+            /**
+             * Address
+             * @description The iDRAC: host name, IP, or https://host[:port].
+             */
+            address: string;
+            /**
+             * Username
+             * @description An iDRAC user; read-only is enough.
+             */
+            username: string;
+            /**
+             * Password
+             * Format: password
+             * @description That user's password. Stored in the block.
+             */
+            password: string;
+            /**
+             * Ca Certificate
+             * @description The CA that issued the iDRAC's certificate, PEM. Optional.
+             */
+            ca_certificate?: string | null;
+            /**
+             * Collector
+             * @description The remote collector that reaches it. Empty: blt's own worker.
+             */
+            collector?: string | null;
+            /**
+             * Collect
+             * @description Checked by the schedule.
+             * @default true
+             */
+            collect: boolean;
+        };
+        /**
+         * IdracOut
+         * @description One server's block, without its password.
+         */
+        IdracOut: {
+            /**
+             * Name
+             * @description blt's name for the server.
+             */
+            name: string;
+            /**
+             * Address
+             * @description https://host[:port] of its iDRAC.
+             */
+            address: string;
+            /**
+             * Username
+             * @description The iDRAC user blt signs in as.
+             */
+            username: string | null;
+            /**
+             * Has Password
+             * @description A password is set.
+             */
+            has_password: boolean;
+            /**
+             * Trust
+             * @description pinned (an approved certificate), ca (a CA), or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's.
+             */
+            pinned_sha256: string | null;
+            /**
+             * Ca Sha256
+             * @description The CA's.
+             */
+            ca_sha256: string | null;
+            /**
+             * Collector
+             * @description The remote collector that reaches it; none: blt's own worker.
+             */
+            collector: string | null;
+            /**
+             * Collect
+             * @description Checked every 15 minutes.
+             */
+            collect: boolean;
+            /**
+             * Updated
+             * @description When the block last changed.
+             */
+            updated: string | null;
+        };
+        /**
+         * IdracPatch
+         * @description What to change; anything left out stays. An empty ca_certificate
+         *     removes it, an empty collector means blt's own worker, and clear_pin
+         *     forgets the approved certificate.
+         * @example {
+         *       "password": "the-new-one"
+         *     }
+         * @example {
+         *       "collect": false
+         *     }
+         */
+        IdracPatch: {
+            /**
+             * Address
+             * @description A new address.
+             */
+            address?: string | null;
+            /**
+             * Username
+             * @description A new iDRAC user.
+             */
+            username?: string | null;
+            /**
+             * Password
+             * @description A new password.
+             */
+            password?: string | null;
+            /**
+             * Ca Certificate
+             * @description A CA certificate (PEM); empty removes it.
+             */
+            ca_certificate?: string | null;
+            /**
+             * Collector
+             * @description A remote collector; empty: blt's own worker.
+             */
+            collector?: string | null;
+            /**
+             * Collect
+             * @description Checked by the schedule.
+             */
+            collect?: boolean | null;
+            /**
+             * Clear Pin
+             * @description Forget the approved certificate.
+             * @default false
+             */
+            clear_pin: boolean;
         };
         /**
          * InstanceReportRow
@@ -3885,6 +4264,54 @@ export interface components {
             };
         };
         /**
+         * PresentedCertificate
+         * @description The certificate a server presented that is not trusted yet: an
+         *     admin compares the fingerprint and approves it, or not.
+         */
+        PresentedCertificate: {
+            /**
+             * Pem
+             * @description The certificate, PEM.
+             */
+            pem: string;
+            /**
+             * Sha256
+             * @description Its SHA-256 fingerprint, colon-separated hex.
+             */
+            sha256: string;
+            /**
+             * Subject
+             * @description Its subject's common name.
+             */
+            subject: string;
+            /**
+             * Not After
+             * @description When it expires.
+             */
+            not_after?: string | null;
+        };
+        /**
+         * PresentedOut
+         * @description A certificate a server presented that is not trusted yet.
+         */
+        PresentedOut: {
+            /**
+             * Sha256
+             * @description SHA-256 fingerprint, colon-separated hex.
+             */
+            sha256: string;
+            /**
+             * Subject
+             * @description Its subject's common name.
+             */
+            subject: string | null;
+            /**
+             * Not After
+             * @description When it expires.
+             */
+            not_after: string | null;
+        };
+        /**
          * Problem
          * @description An error: what went wrong, in words.
          */
@@ -5203,6 +5630,431 @@ export interface components {
             active: boolean;
         };
         /**
+         * ServerCheckIn
+         * @description One check of one server, as the check flow posts it.
+         * @example {
+         *       "address": "https://idrac-r750-db01.example.com",
+         *       "check_state": "ok",
+         *       "checked_at": "2026-12-08T14:04:00Z",
+         *       "default_credentials": false,
+         *       "health": "Critical",
+         *       "identity": {
+         *         "firmware": "7.00.00.181",
+         *         "generation": "iDRAC9",
+         *         "model": "PowerEdge R750",
+         *         "power_state": "On",
+         *         "service_tag": "ABC1234"
+         *       },
+         *       "problems": [
+         *         {
+         *           "area": "storage",
+         *           "severity": "Critical",
+         *           "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+         *         }
+         *       ],
+         *       "storage_health": "Critical",
+         *       "trust": "pinned"
+         *     }
+         */
+        ServerCheckIn: {
+            /**
+             * Checked At
+             * Format: date-time
+             * @description When the check ran.
+             */
+            checked_at: string;
+            /**
+             * Address
+             * @description The management controller's address.
+             */
+            address: string;
+            /**
+             * Check State
+             * @description How the check went.
+             * @enum {string}
+             */
+            check_state: "ok" | "untrusted" | "sign_in_failed" | "unreachable" | "error";
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health?: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description The worst of the storage controllers, drives and volumes.
+             */
+            storage_health?: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Problems
+             * @description Everything not OK.
+             * @default []
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /** @description Set when read. */
+            identity?: components["schemas"]["ServerIdentity"] | null;
+            /**
+             * Report
+             * @description The whole health report (redfish_sdk.HealthReport), as JSON.
+             */
+            report?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Default Credentials
+             * @description It is signed in to with the factory credentials.
+             * @default false
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The pinned certificate's.
+             */
+            pinned_sha256?: string | null;
+            /** @description An untrusted certificate it presented, for an admin to approve. */
+            presented?: components["schemas"]["PresentedCertificate"] | null;
+            /**
+             * Error
+             * @description Why the check did not read it.
+             */
+            error?: string | null;
+        };
+        /**
+         * ServerDetail
+         * @description One server, with its whole latest report and its recent checks.
+         */
+        ServerDetail: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Kind
+             * @description idrac.
+             */
+            kind: string;
+            /**
+             * Address
+             * @description Its management controller's address.
+             */
+            address: string;
+            /**
+             * Status
+             * @description One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet).
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Check State
+             * @description pending, ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems at the last read.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings at the last read.
+             */
+            warning_count: number;
+            /**
+             * Problems
+             * @description Everything not OK, worst first.
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if the iDRAC knows it.
+             */
+            host_name: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation: string | null;
+            /**
+             * Firmware
+             * @description The iDRAC's firmware version.
+             */
+            firmware: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state: string | null;
+            /**
+             * Default Credentials
+             * @description Signed in to with the factory credentials: change them.
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted: pinned (approved), ca, or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's SHA-256.
+             */
+            pinned_sha256: string | null;
+            /** @description A certificate it presented that is not trusted, waiting for approval. */
+            presented: components["schemas"]["PresentedOut"] | null;
+            /**
+             * Error
+             * @description Why the last check did not read it.
+             */
+            error: string | null;
+            /**
+             * Checked At
+             * @description The last check.
+             */
+            checked_at: string | null;
+            /**
+             * Last Read At
+             * @description The last check that read it.
+             */
+            last_read_at: string | null;
+            /**
+             * Report
+             * @description The latest health report (redfish_sdk.HealthReport): identity, subsystems, storage controllers with drives and volumes, power and cooling, active alerts, event log.
+             */
+            report: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Checks
+             * @description Recent checks, newest first.
+             */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * ServerIdentity
+         * @description Which server it is, as its management controller says.
+         */
+        ServerIdentity: {
+            /**
+             * Manufacturer
+             * @description e.g. Dell Inc.
+             */
+            manufacturer?: string | null;
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model?: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag?: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number?: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if known.
+             */
+            host_name?: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation?: string | null;
+            /**
+             * Firmware
+             * @description The controller's firmware.
+             */
+            firmware?: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state?: string | null;
+        };
+        /**
+         * ServerOut
+         * @description One server: its latest health, for the Infrastructure page.
+         */
+        ServerOut: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Kind
+             * @description idrac.
+             */
+            kind: string;
+            /**
+             * Address
+             * @description Its management controller's address.
+             */
+            address: string;
+            /**
+             * Status
+             * @description One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet).
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Check State
+             * @description pending, ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems at the last read.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings at the last read.
+             */
+            warning_count: number;
+            /**
+             * Problems
+             * @description Everything not OK, worst first.
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if the iDRAC knows it.
+             */
+            host_name: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation: string | null;
+            /**
+             * Firmware
+             * @description The iDRAC's firmware version.
+             */
+            firmware: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state: string | null;
+            /**
+             * Default Credentials
+             * @description Signed in to with the factory credentials: change them.
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted: pinned (approved), ca, or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's SHA-256.
+             */
+            pinned_sha256: string | null;
+            /** @description A certificate it presented that is not trusted, waiting for approval. */
+            presented: components["schemas"]["PresentedOut"] | null;
+            /**
+             * Error
+             * @description Why the last check did not read it.
+             */
+            error: string | null;
+            /**
+             * Checked At
+             * @description The last check.
+             */
+            checked_at: string | null;
+            /**
+             * Last Read At
+             * @description The last check that read it.
+             */
+            last_read_at: string | null;
+        };
+        /**
+         * ServerProblem
+         * @description One thing not OK on a server, in words.
+         */
+        ServerProblem: {
+            /**
+             * Severity
+             * @description Warning or Critical.
+             * @enum {string}
+             */
+            severity: "Warning" | "Critical";
+            /**
+             * Area
+             * @description system, storage, power, cooling or alert.
+             */
+            area: string;
+            /**
+             * Text
+             * @description What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'.
+             */
+            text: string;
+        };
+        /**
          * SlotsOut
          * @description The collection slots: how many per-source runs may collect at once,
          *     and how many Prefect counts as taken.
@@ -5967,6 +6819,20 @@ export interface components {
              * @description When that would be.
              */
             full_at?: string | null;
+        };
+        /**
+         * TrustIn
+         * @description Which certificate to trust: the one on record, by its fingerprint.
+         * @example {
+         *       "sha256": "E9:75:57:6C:44:4D:9E:D0:AD:64:C7:62:AC:8A:1E:D0:EF:73:20:9E:49:2F:B2:DE:EF:17:58:A8:AD:04:23:D7"
+         *     }
+         */
+        TrustIn: {
+            /**
+             * Sha256
+             * @description The fingerprint of the certificate the server presented, as shown: it must still be the one on record.
+             */
+            sha256: string;
         };
         /**
          * UpsertResult
@@ -7586,6 +8452,444 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Problem"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_servers_v1_infrastructure_servers_get: {
+        parameters: {
+            query?: {
+                /** @description Only servers in this state. */
+                status?: ("critical" | "warning" | "ok" | "attention" | "pending") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_server_v1_infrastructure_servers__server_name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerDetail"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_check_v1_infrastructure_servers__server_name__checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServerCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blocks_v1_admin_infrastructure_servers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdracOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_server_v1_admin_infrastructure_servers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdracIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A server by that name exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_server_v1_admin_infrastructure_servers__server_name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_server_v1_admin_infrastructure_servers__server_name__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdracPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdracOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_server_v1_admin_infrastructure_servers__server_name__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The check's deployment is not registered yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trust_server_v1_admin_infrastructure_servers__server_name__trust_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrustIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such certificate on record, or it changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

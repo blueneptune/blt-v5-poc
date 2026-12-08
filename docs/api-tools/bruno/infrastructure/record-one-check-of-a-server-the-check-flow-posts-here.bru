@@ -1,0 +1,43 @@
+meta {
+  name: Record one check of a server (the check flow posts here)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/infrastructure/servers/{{server_name}}/checks
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "address": "https://idrac-r750-db01.example.com",
+    "check_state": "ok",
+    "checked_at": "2026-12-08T14:04:00Z",
+    "default_credentials": false,
+    "health": "Critical",
+    "identity": {
+      "firmware": "7.00.00.181",
+      "generation": "iDRAC9",
+      "model": "PowerEdge R750",
+      "power_state": "On",
+      "service_tag": "ABC1234"
+    },
+    "problems": [
+      {
+        "area": "storage",
+        "severity": "Critical",
+        "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+      }
+    ],
+    "storage_health": "Critical",
+    "trust": "pinned"
+  }
+}
+
+docs {
+  Stores the check: the server's latest state, and a history
+  row (one per checked_at; posting the same check again changes
+  nothing more). A server not known yet is added.
+}
