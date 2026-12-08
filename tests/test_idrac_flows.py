@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import socket
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,7 @@ from blt.flows.idrac import IdracServerBlock, checkable_servers, idrac_check_ser
 
 @pytest.fixture(scope="module")
 def prefect_server() -> Iterator[None]:
-    with prefect_test_harness():
+    with prefect_test_harness(server_startup_timeout=300):
         yield
 
 
@@ -66,8 +67,10 @@ def test_a_check_run_reads_each_server_and_records_it(
         ).save(name, overwrite=True)
 
     class Settings:
-        def client(self) -> APIClient:
-            return blt_api
+        # The run's `with` must not close the test's own client.
+        @contextmanager
+        def client(self) -> Iterator[APIClient]:
+            yield blt_api
 
     monkeypatch.setattr(idrac, "BltApiSettings", Settings)
     try:
