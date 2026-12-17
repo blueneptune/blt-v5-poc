@@ -1,0 +1,38 @@
+meta {
+  name: Record a mirror run (the mirror posts here as it ends)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/snowflake/runs
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "asset_count": 2210,
+    "finished_at": "2026-12-17T06:31:40Z",
+    "flow_run_id": "6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11",
+    "full": false,
+    "started_at": "2026-12-17T06:30:02Z",
+    "state": "completed",
+    "tables": [
+      {
+        "rows": 1520,
+        "since": "2026-12-16T05:30:41Z",
+        "table": "NETBACKUP_JOB"
+      },
+      {
+        "rows": 12,
+        "table": "NETBACKUP_SLP"
+      }
+    ],
+    "target": "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+  }
+}
+
+docs {
+  Stores the run and a line for each table it copied.
+}

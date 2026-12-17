@@ -54,18 +54,18 @@ def check(target: SnowflakeTarget) -> int:
 
 
 def run(target: SnowflakeTarget, full: bool) -> int:
+    """One run, recorded in blt like the flow's."""
     from blt.flows.rubrik import BltApiSettings
 
-    from .mirror import BltApi, mirror
+    from .mirror import BltApi
+    from .mirror import run as mirror_run
 
     settings = BltApiSettings()  # type: ignore[call-arg]
     api = BltApi.connect(settings.blt_api_url, settings.blt_api_key.get_secret_value())
     print(f"Mirroring {settings.blt_api_url} to {target.where()}")
-    connection = connect(target)
-    try:
-        tables, assets = mirror(connection, api, prefix=target.table_prefix, full=full)
-    finally:
-        connection.close()
+    tables, assets = mirror_run(
+        lambda: connect(target), api, target=target.where(), prefix=target.table_prefix, full=full
+    )
     print(f"Done: {len(tables)} tables, {sum(t.rows for t in tables)} rows; {assets} assets.")
     return 0
 

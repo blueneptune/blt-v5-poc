@@ -64,7 +64,16 @@ def test_blt_tables_are_in_their_schema(database_url: str) -> None:
         tables = set(inspect(engine).get_table_names(schema=blt.api.sources.SCHEMA))
     finally:
         engine.dispose()
-    assert tables == {"source", "job", "storage", "storage_sample", "server", "server_check"}
+    assert tables == {
+        "source",
+        "job",
+        "storage",
+        "storage_sample",
+        "server",
+        "server_check",
+        "mirror_run",
+        "mirror_run_table",
+    }
 
 
 def test_an_upgrade_past_a_mapping_change_projects_that_product_again() -> None:

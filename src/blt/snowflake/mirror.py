@@ -16,10 +16,14 @@ other reader, never from Postgres directly. For each table:
 
 Then the assets as /v1/assets gives them, verdicts included: ASSET holds
 them as they stand now, ASSET_DAILY one row per asset per day.
+
+`run` does all that and tells blt how it went (POST /v1/snowflake/runs),
+a line per table, failed or not, for Administration -> Snowflake.
 """
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -30,6 +34,7 @@ import httpx
 from .load import Table, ident, load
 
 OVERLAP = timedelta(hours=1)
+ERROR_LENGTH = 2000
 STATE = "BLT_MIRROR_STATE"
 PAGE = 5000
 
@@ -89,6 +94,10 @@ class BltApi:
             if cursor is None:
                 return
 
+    def post_run(self, report: dict[str, Any]) -> None:
+        response = self._client.post("/v1/snowflake/runs", json=report)
+        response.raise_for_status()
+
     def assets(self) -> Iterator[dict[str, Any]]:
         offset = 0
         while True:
@@ -138,11 +147,19 @@ def _save_state(cursor: Any, name: str, watermark: datetime | None, rows: int) -
 
 
 def mirror_tables(
-    cursor: Any, api: BltApi, *, prefix: str = "", full: bool = False, log: Log = print
+    cursor: Any,
+    api: BltApi,
+    *,
+    prefix: str = "",
+    full: bool = False,
+    log: Log = print,
+    results: list[TableResult] | None = None,
 ) -> list[TableResult]:
-    """Every table blt's API lists, each from its watermark."""
+    """Every table blt's API lists, each from its watermark. Each table
+    done goes on `results` as it is, so a run that fails part way still
+    says what it copied."""
     marks = _ensure_state(cursor)
-    results = []
+    results = [] if results is None else results
     for meta in api.tables():
         table = _table(meta, prefix)
         mark = None if full or table.full else marks.get(table.target)
@@ -198,4 +215,60 @@ def mirror(
         assets = mirror_assets(cursor, api, prefix=prefix, log=log)
     finally:
         cursor.close()
+    return tables, assets
+
+
+def run(
+    open_connection: Callable[[], Any],
+    api: BltApi,
+    *,
+    target: str,
+    prefix: str = "",
+    full: bool = False,
+    flow_run_id: uuid.UUID | str | None = None,
+    log: Log = print,
+) -> tuple[list[TableResult], int]:
+    """One whole run, signing in with `open_connection`, then telling
+    blt how it went - a failed run too, with the tables it got through,
+    before its error goes on up. If blt cannot be told, that is logged:
+    the copy itself stands."""
+    started = datetime.now(UTC)
+    tables: list[TableResult] = []
+    assets: int | None = None
+
+    def report(state: str, error: str | None = None) -> None:
+        body = {
+            "flow_run_id": str(flow_run_id) if flow_run_id else None,
+            "started_at": started.isoformat(),
+            "finished_at": datetime.now(UTC).isoformat(),
+            "state": state,
+            "full": full,
+            "target": target,
+            "tables": [
+                {"table": t.name, "rows": t.rows, "since": t.since.isoformat() if t.since else None}
+                for t in tables
+            ],
+            "asset_count": assets,
+            "error": error[:ERROR_LENGTH] if error else None,
+        }
+        try:
+            api.post_run(body)
+        except httpx.HTTPError as e:
+            log(f"Could not record the run in blt: {type(e).__name__}: {e}")
+
+    try:
+        connection = open_connection()
+        try:
+            cursor = connection.cursor()
+            try:
+                mirror_tables(cursor, api, prefix=prefix, full=full, log=log, results=tables)
+                assets = mirror_assets(cursor, api, prefix=prefix, log=log)
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+    except Exception as e:
+        report("failed", f"{type(e).__name__}: {e}")
+        raise
+    report("completed")
     return tables, assets

@@ -41,6 +41,7 @@ no data.
 | sources | `/v1/sources` | every source of any product, with its id, when it was last collected, and whether that is overdue (`overdue_hours`, default 12) |
 | infrastructure | `/v1/infrastructure/servers`, `/v1/infrastructure/servers/{name}`, `.../{name}/checks`, `/v1/infrastructure/power` | servers' health from their iDRACs: alerts, storage and enclosures, power and cooling, power drawn by server and rack; the check flow posts each check (docs/infrastructure.md) |
 | mirror | `/v1/mirror/tables`, `/v1/mirror/tables/{schema}/{table}/rows` | every table, its columns and key, and its rows changed since a time: the Snowflake mirror (docs/snowflake.md) |
+| snowflake | `/v1/snowflake/runs`, `/v1/admin/snowflake` | the Snowflake mirror's runs, a line per table (the mirror posts each as it ends), and where it copies to (docs/snowflake.md) |
 | health | `/healthz` | probes |
 
 Paths are `/v1/sources/{source type}/{source name}/...`: the source type

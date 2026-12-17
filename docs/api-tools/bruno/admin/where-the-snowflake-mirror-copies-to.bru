@@ -1,0 +1,17 @@
+meta {
+  name: Where the Snowflake mirror copies to
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/v1/admin/snowflake
+  body: none
+  auth: inherit
+}
+
+docs {
+  The "blt Snowflake target" block named default: account,
+  user, role, warehouse, database and schema - never the key.
+  `configured` is false until `deploy/snowflake.sh setup` saves it.
+}

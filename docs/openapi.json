@@ -3435,6 +3435,168 @@
         }
       }
     },
+    "/v1/snowflake/runs": {
+      "get": {
+        "tags": [
+          "snowflake"
+        ],
+        "summary": "The mirror's latest runs, each table's line",
+        "description": "Newest first. Each run's tables most rows first: what it\ncopied, and whether it read the table whole or only what changed.",
+        "operationId": "get_runs_v1_snowflake_runs_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "How many runs.",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "How many runs."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MirrorRunOut"
+                  },
+                  "title": "Response Get Runs V1 Snowflake Runs Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "snowflake"
+        ],
+        "summary": "Record a mirror run (the mirror posts here as it ends)",
+        "description": "Stores the run and a line for each table it copied.",
+        "operationId": "post_run_v1_snowflake_runs_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MirrorRunIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MirrorRunOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/snowflake": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Where the Snowflake mirror copies to",
+        "description": "The \"blt Snowflake target\" block named default: account,\nuser, role, warehouse, database and schema - never the key.\n`configured` is false until `deploy/snowflake.sh setup` saves it.",
+        "operationId": "get_target_v1_admin_snowflake_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnowflakeTargetOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/v1/sources/commvault/{source_name}/last-run": {
       "get": {
         "tags": [
@@ -9849,6 +10011,248 @@
         "title": "MirrorPage",
         "description": "A page of a table's rows, oldest change first."
       },
+      "MirrorRunIn": {
+        "properties": {
+          "flow_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Run Id",
+            "description": "The Prefect flow run, if a flow ran it."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At",
+            "description": "When it started."
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At",
+            "description": "When it ended."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ],
+            "title": "State",
+            "description": "completed, or failed."
+          },
+          "full": {
+            "type": "boolean",
+            "title": "Full",
+            "description": "Asked to read every table whole.",
+            "default": false
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "description": "Where it copied to: account, database.schema and user.",
+            "examples": [
+              "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+            ]
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/MirrorTableLine"
+            },
+            "type": "array",
+            "title": "Tables",
+            "description": "The tables it copied: a failed run's, up to where it stopped."
+          },
+          "asset_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Count",
+            "description": "Assets copied into ASSET; null if it did not get there."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why it failed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "started_at",
+          "finished_at",
+          "state"
+        ],
+        "title": "MirrorRunIn",
+        "description": "One mirror run, as it ended.",
+        "examples": [
+          {
+            "asset_count": 2210,
+            "finished_at": "2026-12-17T06:31:40Z",
+            "flow_run_id": "6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11",
+            "full": false,
+            "started_at": "2026-12-17T06:30:02Z",
+            "state": "completed",
+            "tables": [
+              {
+                "rows": 1520,
+                "since": "2026-12-16T05:30:41Z",
+                "table": "NETBACKUP_JOB"
+              },
+              {
+                "rows": 12,
+                "table": "NETBACKUP_SLP"
+              }
+            ],
+            "target": "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+          }
+        ]
+      },
+      "MirrorRunOut": {
+        "properties": {
+          "flow_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Run Id",
+            "description": "The Prefect flow run, if a flow ran it."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At",
+            "description": "When it started."
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At",
+            "description": "When it ended."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ],
+            "title": "State",
+            "description": "completed, or failed."
+          },
+          "full": {
+            "type": "boolean",
+            "title": "Full",
+            "description": "Asked to read every table whole.",
+            "default": false
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "description": "Where it copied to: account, database.schema and user.",
+            "examples": [
+              "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+            ]
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/MirrorTableLine"
+            },
+            "type": "array",
+            "title": "Tables",
+            "description": "The tables it copied, most rows first: a failed run's, up to where it stopped."
+          },
+          "asset_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Count",
+            "description": "Assets copied into ASSET; null if it did not get there."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why it failed."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "blt's id for the run."
+          },
+          "table_count": {
+            "type": "integer",
+            "title": "Table Count",
+            "description": "Tables copied."
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count",
+            "description": "Rows copied, all tables together."
+          }
+        },
+        "type": "object",
+        "required": [
+          "started_at",
+          "finished_at",
+          "state",
+          "tables",
+          "id",
+          "table_count",
+          "row_count"
+        ],
+        "title": "MirrorRunOut",
+        "description": "One mirror run, with its totals."
+      },
       "MirrorTable": {
         "properties": {
           "schema": {
@@ -9905,6 +10309,44 @@
         ],
         "title": "MirrorTable",
         "description": "A table that can be read out."
+      },
+      "MirrorTableLine": {
+        "properties": {
+          "table": {
+            "type": "string",
+            "title": "Table",
+            "description": "The Snowflake table.",
+            "examples": [
+              "NETBACKUP_JOB"
+            ]
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows",
+            "description": "Rows copied into it."
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since",
+            "description": "Rows written since this were read (the last run's watermark less an hour); null: the table was read whole."
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "rows"
+        ],
+        "title": "MirrorTableLine",
+        "description": "One table of a run."
       },
       "NetBackupJobBatch": {
         "properties": {
@@ -16036,6 +16478,129 @@
         "title": "SlotsOut",
         "description": "The collection slots: how many per-source runs may collect at once,\nand how many Prefect counts as taken."
       },
+      "SnowflakeTargetOut": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "False: no block yet, so scheduled runs do nothing (deploy/snowflake.sh setup)."
+          },
+          "block": {
+            "type": "string",
+            "title": "Block",
+            "description": "The block's name.",
+            "examples": [
+              "default"
+            ]
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account",
+            "description": "The account identifier.",
+            "examples": [
+              "myorg-myaccount"
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User",
+            "description": "The user it signs in as.",
+            "examples": [
+              "BLT_MIRROR"
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "The role it uses, if set."
+          },
+          "warehouse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warehouse",
+            "description": "The warehouse the loads run on.",
+            "examples": [
+              "COMPUTE_WH"
+            ]
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database",
+            "description": "The database the tables go in.",
+            "examples": [
+              "ANALYTICS"
+            ]
+          },
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema",
+            "description": "The schema the tables go in.",
+            "examples": [
+              "BLT"
+            ]
+          },
+          "table_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Prefix",
+            "description": "Put before every table."
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "block"
+        ],
+        "title": "SnowflakeTargetOut",
+        "description": "Where the mirror copies to: the Prefect block's names, never its key."
+      },
       "SourceBlockOut": {
         "properties": {
           "type": {
@@ -17706,6 +18271,10 @@
     {
       "name": "mirror",
       "description": "Every table, read out as rows changed since a time: what copies blt's database elsewhere reads. See docs/snowflake.md."
+    },
+    {
+      "name": "snowflake",
+      "description": "The Snowflake mirror's runs: when each ran, whether it went in, and the rows it copied into each table. See docs/snowflake.md."
     },
     {
       "name": "commvault: collection",

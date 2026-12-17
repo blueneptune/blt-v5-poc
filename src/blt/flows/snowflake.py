@@ -14,11 +14,12 @@ from typing import cast
 
 from prefect import flow
 from prefect.blocks.core import Block
+from prefect.runtime import flow_run
 from pydantic import Field, SecretStr
 
 from blt.flows.flows import logs_to_prefect
 from blt.flows.rubrik import BltApiSettings
-from blt.snowflake.mirror import BltApi, mirror
+from blt.snowflake.mirror import BltApi, run
 from blt.snowflake.settings import SnowflakeTarget, connect
 
 BLOCK_TYPE_SLUG = "blt-snowflake-target"
@@ -95,12 +96,14 @@ def snowflake_mirror(full: bool = False, target: str = DEFAULT_BLOCK) -> str:
     api = BltApi.connect(api_settings.blt_api_url, api_settings.blt_api_key.get_secret_value())
     with logs_to_prefect():
         print(f"Mirroring to {settings.where()}")
-        connection = connect(settings)
-        try:
-            tables, assets = mirror(
-                connection, api, prefix=settings.table_prefix, full=full, log=print
-            )
-        finally:
-            connection.close()
+        tables, assets = run(
+            lambda: connect(settings),
+            api,
+            target=settings.where(),
+            prefix=settings.table_prefix,
+            full=full,
+            flow_run_id=flow_run.get_id(),
+            log=print,
+        )
     rows = sum(t.rows for t in tables)
     return f"{len(tables)} tables, {rows} rows; {assets} assets"
