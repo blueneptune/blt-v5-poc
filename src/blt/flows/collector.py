@@ -160,9 +160,9 @@ def check(pool: str) -> list[str]:
     if anything: for install.ps1 to show before it starts the service.
 
     Prefect: an answer to a call that needs its password. blt's API: its
-    /healthz, which needs no key - the collector's key is only checked
-    when it first sends what it collected. Both over the same TLS
-    settings as the collector's own calls."""
+    /healthz, then a call that needs the key, so a mistyped key is found
+    now rather than when the collector first sends what it collected.
+    Both over the same TLS settings as the collector's own calls."""
     import httpx
     from prefect.client.orchestration import get_client
     from prefect.exceptions import ObjectNotFound
@@ -187,6 +187,18 @@ def check(pool: str) -> list[str]:
     try:
         # httpx's own verification: certifi's CAs, or SSL_CERT_FILE's.
         httpx.get(f"{api_url}/healthz", timeout=15).raise_for_status()
+        answer = httpx.get(
+            f"{api_url}/v1/sources",
+            headers={"X-API-Key": os.environ.get("BLT_API_KEY", "")},
+            timeout=15,
+        )
+        if answer.status_code in (401, 403):
+            problems.append(
+                f"blt's API at {api_url} answers, but refuses this API key: "
+                "check BLT_API_KEY in blt's config/blt.env."
+            )
+        else:
+            answer.raise_for_status()
     except Exception as error:
         problems.append(f"blt's API at {api_url}: {_reason(error)}")
     return problems

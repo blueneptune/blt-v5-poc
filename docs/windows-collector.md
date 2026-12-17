@@ -85,9 +85,13 @@ Windows Server 2019 or later, as an Administrator.
    - It asks for **Prefect's `user:password`** (`PREFECT_AUTH` in blt's
      config/blt.env) and **blt's API key** (`BLT_API_KEY`). Neither is
      shown as you type, nor taken from the command line, nor logged.
-   - It checks that Prefect and blt's API answer, then starts the
-     service. If they do not answer yet, it says why and installs the
-     service anyway; the service keeps trying.
+   - It checks that Prefect answers and takes the password, and that
+     blt's API answers and takes the key. **If not, it says why and
+     installs nothing**: no service, no settings left behind. On an
+     upgrade it changes nothing and starts the running collector
+     again. Fix what it says and run it again (`-Reconfigure` asks for
+     the password and key again). Only on a server that knowingly
+     cannot reach blt yet, `-SkipCheck` installs without checking.
 
 4. **In blt**: Administration -> Sources. `uk` appears under Collectors,
    online. Point the sources it should collect at it.
@@ -170,6 +174,7 @@ five minutes:
 - `ConnectError ... getaddrinfo failed` or `timed out`: the name, or
   port 443, is not reachable from this server.
 - `401 Unauthorized`: Prefect's password is wrong. `-Reconfigure`.
+- `refuses this API key`: blt's API key is wrong. `-Reconfigure`.
 
 Check again by hand, as Administrator, without touching the service:
 

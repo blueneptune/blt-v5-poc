@@ -86,7 +86,7 @@ jobs:
           $folder = Get-ChildItem unpacked -Directory | Select-Object -First 1
           "BUNDLE=$($folder.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "VERSION=$((Get-Content (Join-Path $folder.FullName 'VERSION') -Raw).Trim())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Install a collector against a server that is not there
+      - name: A collector that cannot reach blt is not installed, and nothing is left
         env:
           # Not secrets: nothing is listening at blt.invalid.
           BLT_COLLECTOR_PREFECT_AUTH: ci:not-a-password
@@ -95,7 +95,19 @@ jobs:
           # A certificate to trust, as -CertificateFile takes one (DER).
           $cert = New-SelfSignedCertificate -DnsName blt.invalid -CertStoreLocation Cert:\CurrentUser\My
           Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\blt.cer" | Out-Null
-          & "$env:BUNDLE\install.ps1" -Name ci -Url https://blt.invalid -CertificateFile "$env:RUNNER_TEMP\blt.cer"
+          powershell -NonInteractive -ExecutionPolicy Bypass -File "$env:BUNDLE\install.ps1" -Name ci -Url https://blt.invalid -CertificateFile "$env:RUNNER_TEMP\blt.cer"
+          if ($LASTEXITCODE -ne 1) { throw "install.ps1 ended $LASTEXITCODE, not 1." }
+          if (Get-Service blt-collector-ci -ErrorAction SilentlyContinue) { throw 'The service was registered.' }
+          foreach ($path in 'C:\ProgramData\blt-collector', 'C:\Program Files\blt-collector') {
+            if (Test-Path $path) { throw "$path was left behind." }
+          }
+          $global:LASTEXITCODE = 0
+      - name: Install it anyway, with -SkipCheck
+        env:
+          BLT_COLLECTOR_PREFECT_AUTH: ci:not-a-password
+          BLT_COLLECTOR_API_KEY: not-a-key
+        run: |
+          & "$env:BUNDLE\install.ps1" -Name ci -Url https://blt.invalid -CertificateFile "$env:RUNNER_TEMP\blt.cer" -SkipCheck
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: The service is registered, starts at boot and is running
         run: |
@@ -158,6 +170,15 @@ jobs:
           if ((Get-Service blt-collector-ci).Status -ne 'Running') { throw 'The service was stopped.' }
           $settings = Get-Content 'C:\ProgramData\blt-collector\ci\collector.json' -Raw | ConvertFrom-Json
           if ($settings.BLT_COLLECTOR_SERVER -ne 'https://blt.invalid') { throw 'The settings changed.' }
+          $global:LASTEXITCODE = 0
+      - name: An upgrade that cannot reach blt is refused, and the collector keeps running as it was
+        run: |
+          $before = Get-Content 'C:\ProgramData\blt-collector\ci\collector.json' -Raw
+          powershell -NonInteractive -ExecutionPolicy Bypass -File "$env:BUNDLE\install.ps1"
+          if ($LASTEXITCODE -ne 1) { throw "install.ps1 ended $LASTEXITCODE, not 1." }
+          (Get-Service blt-collector-ci).WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
+          if ((Get-Content 'C:\ProgramData\blt-collector\ci\collector.json' -Raw) -ne $before) { throw 'The settings changed.' }
+          if (Get-ChildItem 'C:\ProgramData\blt-collector\ci' -Filter '*.new') { throw 'Staged files were left behind.' }
           $global:LASTEXITCODE = 0
       - name: Upgrading in place keeps the settings, asking for nothing
         run: |

@@ -95,8 +95,23 @@ def test_the_collector_never_turns_certificate_checks_off() -> None:
         assert "TLS_INSECURE_SKIP_VERIFY" not in text
         assert "verify=False" not in text
     settings = (WINDOWS / "install.ps1").read_text()
-    assert "$settings['SSL_CERT_FILE'] = $CaBundle" in settings
-    assert "$settings['PREFECT_API_SSL_CERT_FILE'] = $CaBundle" in settings
+    assert "$settings['SSL_CERT_FILE'] = $Bundle" in settings
+    assert "$settings['PREFECT_API_SSL_CERT_FILE'] = $Bundle" in settings
+    # The real settings point at the real CA bundle, not the staged one.
+    assert "Write-Settings $SettingsFile $CaBundle" in settings
+
+
+def test_install_refuses_a_collector_that_cannot_reach_blt() -> None:
+    install = (WINDOWS / "install.ps1").read_text()
+    check = install.index("--settings $stagedSettings --check")
+    refused = install.index("Undo-Staged", check)
+    service = install.index("Invoke-Wrapper $Wrapper 'install'")
+    real = install.index("Write-Settings $SettingsFile $CaBundle")
+    # Checked from the staged settings; refused before anything is
+    # registered or the real settings are written.
+    assert check < refused < real < service
+    undo = install.split("function Undo-Staged", 1)[1].split("\n}\n", 1)[0]
+    assert "Start-Service -Name $Id" in undo and "Fail $Why" in undo
 
 
 def test_up_serves_the_bundle_only_over_https() -> None:

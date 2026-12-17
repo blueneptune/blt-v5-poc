@@ -191,3 +191,51 @@ def test_a_flow_run_starts_in_app_where_there_is_one(
     assert steps.app_directory(str(app)) == {"directory": str(app)}
     # A Windows collector has no /app: the run stays where the worker put it.
     assert steps.app_directory(str(tmp_path / "missing")) == {"directory": str(app)}
+
+
+class _Prefect:
+    """A Prefect client that answers, with the work pool there."""
+
+    def __enter__(self) -> _Prefect:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        pass
+
+    def api_healthcheck(self) -> None:
+        return None
+
+    def read_work_pool(self, pool: str) -> dict[str, str]:
+        return {"name": pool}
+
+
+@pytest.mark.parametrize(
+    ("status", "problem"),
+    [
+        (200, None),
+        (401, "refuses this API key"),
+        (500, "500"),
+    ],
+)
+def test_check_tries_the_api_key(
+    monkeypatch: pytest.MonkeyPatch, status: int, problem: str | None
+) -> None:
+    import httpx
+    import prefect.client.orchestration
+    import respx
+
+    monkeypatch.setattr(prefect.client.orchestration, "get_client", lambda **kw: _Prefect())
+    monkeypatch.setenv("BLT_API_URL", "https://blt.example.test/api")
+    monkeypatch.setenv("BLT_API_KEY", "the-key")
+    with respx.mock:
+        respx.get("https://blt.example.test/api/healthz").mock(return_value=httpx.Response(200))
+        sources = respx.get("https://blt.example.test/api/v1/sources").mock(
+            return_value=httpx.Response(status, json=[])
+        )
+        problems = collector.check("blt")
+    assert sources.calls.last.request.headers["X-API-Key"] == "the-key"
+    if problem is None:
+        assert problems == []
+    else:
+        assert len(problems) == 1 and problem in problems[0]
+        assert "the-key" not in problems[0]

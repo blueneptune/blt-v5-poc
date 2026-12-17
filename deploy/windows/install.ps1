@@ -52,7 +52,10 @@ Ask for Prefect's password and blt's API key again (an upgrade keeps them).
 Prefect's work pool (blt). Only for a blt that set BLT_WORK_POOL.
 
 .PARAMETER SkipCheck
-Do not see whether Prefect and the API answer before starting the service.
+Install without first checking that Prefect and blt's API answer and take
+the password and key. Without it, a collector that cannot reach blt is
+not installed (and an upgrade that cannot leaves the old one as it was).
+Only for a server that knowingly cannot reach blt yet.
 
 .PARAMETER Uninstall
 Stop and remove the service, its settings and logs; and blt from Program
@@ -305,7 +308,9 @@ $Target = Join-Path $ProgramRoot $Version
 $Python = Join-Path $Target 'python\python.exe'
 $payload = Join-Path $PSScriptRoot 'payload.zip'
 
-# The service runs from these files: stop it before replacing them.
+# The service runs from these files: stop it before replacing them. If
+# the check below fails, it is started again as it was.
+$wasRunning = [bool](Get-Service -Name $Id -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Running' })
 $service = Stop-Collector $Id
 if (Test-Path -LiteralPath (Join-Path $Target 'VERSION')) {
     # This version is installed already (re-run, -Reconfigure, or a second
@@ -331,12 +336,24 @@ else {
     Fail "No payload.zip beside this script, and no blt $Version in $Target. Run install.ps1 from the unpacked bundle."
 }
 
-# --- Its settings ----------------------------------------------------------
+# --- Its settings, staged until it reaches blt ----------------------------
+# Written beside the real files first (.new) and checked from there: a
+# collector that cannot reach blt is not installed, and an upgrade that
+# cannot leaves the one before it as it was.
+$freshData = -not (Test-Path -LiteralPath $Data)
 Protect-Folder $DataRoot
 Protect-Folder $Data
 if (-not (Test-Path -LiteralPath $Logs)) { New-Item -ItemType Directory -Path $Logs | Out-Null }
 
-if ($trusted) { Write-Text $ServerCertificate $trusted }
+$stagedCertificate = "$ServerCertificate.new"
+$stagedBundle = "$CaBundle.new"
+$stagedSettings = "$SettingsFile.new"
+$certificateSource = $null
+if ($trusted) {
+    Write-Text $stagedCertificate $trusted
+    $certificateSource = $stagedCertificate
+}
+elseif (Test-Path -LiteralPath $ServerCertificate) { $certificateSource = $ServerCertificate }
 
 $settings = [ordered]@{
     BLT_COLLECTOR                     = $Name
@@ -352,31 +369,70 @@ $settings = [ordered]@{
     DO_NOT_TRACK                      = '1'
     PREFECT_FLOWS_HEARTBEAT_FREQUENCY = '30'
 }
-if (Test-Path -LiteralPath $ServerCertificate) {
+function Write-Settings([string]$Path, [string]$Bundle) {
+    if ($Bundle) {
+        $settings['SSL_CERT_FILE'] = $Bundle
+        $settings['PREFECT_API_SSL_CERT_FILE'] = $Bundle
+    }
+    Write-Text $Path ($settings | ConvertTo-Json)
+}
+if ($certificateSource) {
     # Python's usual CAs (certifi's, as without this) and blt's certificate:
     # the collector also talks to Rubrik, NetBackup and Commvault, whose
     # certificates must still be checked as before. Made again on every
     # install, so an upgrade brings certifi's newer list along.
     $certifi = Join-Path $Target 'python\Lib\site-packages\certifi\cacert.pem'
     $bundle = [System.IO.File]::ReadAllText($certifi).Replace("`r`n", "`n").TrimEnd() + "`n`n# blt's server`n" +
-        [System.IO.File]::ReadAllText($ServerCertificate)
-    Write-Text $CaBundle $bundle
-    $settings['SSL_CERT_FILE'] = $CaBundle
-    $settings['PREFECT_API_SSL_CERT_FILE'] = $CaBundle
+        [System.IO.File]::ReadAllText($certificateSource)
+    Write-Text $stagedBundle $bundle
+    Write-Settings $stagedSettings $stagedBundle
 }
-Write-Text $SettingsFile ($settings | ConvertTo-Json)
+else { Write-Settings $stagedSettings $null }
+
+# --- Can it reach blt? Not installed if not ----------------------------------
+function Undo-Staged([string]$Why) {
+    foreach ($file in @($stagedCertificate, $stagedBundle, $stagedSettings)) {
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
+    }
+    if ($freshData) { Remove-Item -LiteralPath $Data -Recurse -Force }
+    Remove-UnusedVersions ''
+    if (-not (Get-ChildItem -LiteralPath $DataRoot -ErrorAction SilentlyContinue)) {
+        Remove-Item -LiteralPath $DataRoot -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $ProgramRoot) {
+            if (-not (Get-ChildItem -LiteralPath $ProgramRoot -ErrorAction SilentlyContinue)) {
+                Remove-Item -LiteralPath $ProgramRoot -Force
+            }
+        }
+    }
+    if ($wasRunning) {
+        Write-Host "Starting $Id again, as it was."
+        Start-Service -Name $Id
+    }
+    Fail $Why
+}
+if ($SkipCheck) {
+    Write-Host 'Not checking that Prefect and blt''s API answer (-SkipCheck).' -ForegroundColor Yellow
+}
+else {
+    Write-Host "Checking that Prefect and blt's API answer at $Url, and take its password and key..."
+    & $Python -m blt.flows.collector --settings $stagedSettings --check
+    if ($LASTEXITCODE -ne 0) {
+        if ($freshData) { $what = "Collector $Name is not installed" } else { $what = "Collector $Name is not changed" }
+        Undo-Staged "$what (above). Fix that, then run this again; -Reconfigure asks for the password and key again."
+    }
+}
+
+# Checked: the staged files become the real ones.
+if ($trusted) { Move-Item -LiteralPath $stagedCertificate -Destination $ServerCertificate -Force }
+if ($certificateSource) {
+    Move-Item -LiteralPath $stagedBundle -Destination $CaBundle -Force
+    Write-Settings $SettingsFile $CaBundle
+}
+else { Write-Settings $SettingsFile $null }
+Remove-Item -LiteralPath $stagedSettings -Force
 $auth = $null
 $key = $null
 $settings = $null
-
-# --- Can it reach blt? -----------------------------------------------------
-if (-not $SkipCheck) {
-    Write-Host "Checking that Prefect and blt's API answer at $Url..."
-    & $Python -m blt.flows.collector --settings $SettingsFile --check
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'Not yet (above). The service is installed anyway, and keeps trying until they do.' -ForegroundColor Yellow
-    }
-}
 
 # --- The service -----------------------------------------------------------
 Copy-Item -LiteralPath (Join-Path $Target 'blt-collector-service.exe') -Destination $Wrapper -Force
