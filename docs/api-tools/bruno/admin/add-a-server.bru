@@ -1,0 +1,27 @@
+meta {
+  name: Add a server
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/v1/admin/infrastructure/servers
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "address": "idrac-r750-db01.example.com",
+    "name": "r750-db01",
+    "password": "its-own-password",
+    "username": "blt-monitor"
+  }
+}
+
+docs {
+  Saves the server's block and starts its first check. Without a
+  CA, that check fetches the certificate the iDRAC presents (no
+  sign-in is sent) for an admin to approve on the Infrastructure
+  page; nothing is read until then.
+}

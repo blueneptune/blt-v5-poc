@@ -51,11 +51,15 @@ def test_every_deployment_points_at_a_flow_that_exists() -> None:
         "collect_jobs/hourly",
         "collect_storage/hourly",
         "commvault_check/by-hand",
+        "idrac_check_all/every-15-minutes",
+        "idrac_check_servers/by-hand",
         "inventory_commcell/per-commcell",
         "netbackup_check/by-hand",
+        "netbackup_collect_inventory/twice-daily",
         "netbackup_collect_jobs/every-15-minutes",
         "netbackup_collect_storage/hourly",
         "netbackup_fetch_ca/by-hand",
+        "netbackup_inventory_primary/per-primary",
         "netbackup_jobs_primary/per-primary",
         "netbackup_storage_primary/per-primary",
         "rubrik_check/by-hand",
@@ -63,6 +67,7 @@ def test_every_deployment_points_at_a_flow_that_exists() -> None:
         "rubrik_collect_inventory/twice-daily",
         "rubrik_collect_jobs/hourly",
         "rubrik_inventory_account/per-account",
+        "snowflake_mirror/daily",
         "storage_commcell/per-commcell",
     ]
     for deployment in deployments:

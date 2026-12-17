@@ -79,6 +79,12 @@ test('jobs: asset search', async ({ page }) => {
 	await expect(page.locator('tbody tr')).toHaveCount(expected);
 });
 
+test('jobs: one that names no asset says what it is', async ({ page }) => {
+	await page.goto(`${everyJob}&kind=maintenance`);
+	const cleanup = JOBS.find((j) => j.kind === 'maintenance' && j.asset_name === null);
+	await expect(page.getByRole('link', { name: `Maintenance job ${cleanup?.product_job_key}` })).toBeVisible();
+});
+
 test('jobs: pinned, the filters and column headings stay while the table scrolls', async ({ page }) => {
 	await page.setViewportSize({ width: 1400, height: 700 });
 	await page.goto(everyJob);
@@ -225,6 +231,46 @@ test('sources: each source with its week', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'rsc-work' })).toBeVisible();
 });
 
+test('sources: late collection is called out and marked, job collection apart from inventory', async ({ page }) => {
+	await page.goto('/sources');
+	const banner = page.getByRole('alert');
+	await expect(banner).toContainText('rsc-work (rubrik) has not been collected in over 12 h (last 26 h ago).');
+	await expect(banner).toContainText(
+		'Source nbu-bob (netbackup): job collection is failing while inventory is succeeding (jobs last collected 30 h ago). Please investigate.'
+	);
+	await expect(banner.getByRole('link', { name: /cv-toaster/ })).toHaveCount(0);
+
+	const late = page.locator('[data-overdue]');
+	await expect(late).toHaveCount(2);
+	await expect(late.filter({ hasText: 'rsc-work' })).toContainText('Overdue: last collected 26 h ago');
+	await expect(late.filter({ hasText: 'nbu-bob' })).toContainText(
+		'Job collection failing: jobs last collected 30 h ago; inventory OK'
+	);
+	await expect(page.locator('a[href*="source=cv-toaster"]')).toContainText('Last collected 1 h ago');
+});
+
+test('assets: the gaps first, then any verdict and kind', async ({ page }) => {
+	await page.goto('/assets');
+	await expect(page.getByRole('heading', { name: 'Assets', exact: true })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Assets' }).first()).toHaveAttribute('aria-current', 'page');
+	// By default: what nothing protects, from every source.
+	await expect(page.getByRole('row', { name: /test-vm/ })).toContainText('Not protected');
+	await expect(page.getByRole('row', { name: /crm/ })).toContainText('rsc-work');
+	await expect(page.getByRole('row', { name: /sales/ })).toHaveCount(0);
+	// A NetBackup client only in a deactivated policy says which.
+	await expect(page.getByRole('row', { name: /app02/ })).toContainText('In deactivated policy: fs-old');
+	await expect(page.getByRole('link', { name: /Not protected\s*4/ })).toBeVisible();
+	await expect(page.getByText('4 assets')).toBeVisible();
+
+	await page.getByRole('group', { name: 'Kind' }).getByRole('link', { name: 'VMs' }).click();
+	await expect(page.getByRole('row', { name: /hr/ })).toHaveCount(0);
+	await expect(page.getByRole('row', { name: /test-vm/ })).toBeVisible();
+
+	await page.goto('/assets?verdict=stale');
+	await expect(page.getByRole('row', { name: /sales/ })).toContainText('Gold');
+	await expect(page.getByRole('row', { name: /sales/ })).toContainText('Stale');
+});
+
 test('storage: totals, each target with how full it is', async ({ page }) => {
 	await page.goto('/storage');
 	await expect(page.getByRole('heading', { name: 'Storage', exact: true })).toBeVisible();
@@ -233,6 +279,51 @@ test('storage: totals, each target with how full it is', async ({ page }) => {
 	await expect(page.getByRole('meter', { name: /97% used, Nearly full/ })).toBeVisible();
 	await expect(page.getByRole('meter', { name: /capacity unknown/ })).toBeVisible();
 	await expect(page.getByRole('row', { name: /pool-steady/ })).toContainText('26 days');
+});
+
+test("storage: where NetBackup's data goes, and how full each pool is", async ({ page }) => {
+	await page.goto('/storage');
+	const flows = page.getByRole('region', { name: "Where NetBackup's data goes" });
+	await expect(flows.getByRole('group', { name: /2 flows into 1 pools/ })).toBeVisible();
+	await expect(flows.getByRole('list', { name: 'Legend' })).toContainText('Replicated to another primary');
+	await expect(flows.getByText(/msdp-a/).first()).toBeVisible();
+	await expect(flows.getByText('Nearly full').first()).toBeVisible();
+	await expect(flows.getByText(/2 replication jobs/)).toBeVisible();
+	await expect(flows.getByText(/Nothing written in this window: .*idle-pool/)).toBeVisible();
+	await flows.getByText('Show as a table').click();
+	await expect(flows.getByRole('row', { name: /Backups on nbu-a msdp-a Backups 12 TiB 40/ })).toBeVisible();
+	await flows.getByRole('button', { name: /^Copies from msdp-b → msdp-a/ }).click();
+	await expect(flows.getByText('1 path, 5.0 TiB')).toBeVisible();
+	await flows.getByRole('link', { name: '30 days' }).click();
+	await expect(page).toHaveURL(/flow=30/);
+});
+
+test('storage: one primary, from pool through each SLP to pool', async ({ page }) => {
+	await page.goto('/storage?flow=30');
+	const flows = page.getByRole('region', { name: "Where NetBackup's data goes" });
+	await flows.getByRole('link', { name: 'nbu-a' }).click();
+	await expect(page).toHaveURL(/primary=nbu-a/);
+	await expect(page).toHaveURL(/flow=30/);
+	await expect(flows.getByRole('group', { name: /nbu-a's copies: from 2 pools through 2 SLPs into 2 pools/ })).toBeVisible();
+	await expect(flows.getByText('SLP_Gold_DR').first()).toBeVisible();
+	// Click the band from msdp-a2: its one path lights, end to end.
+	await flows.getByRole('button', { name: /^msdp-a2 → SLP_Gold_DR/ }).click();
+	await expect(flows.getByText('1 path, 2.0 TiB')).toBeVisible();
+	await expect(flows.getByText('msdp-a2 → SLP_Gold_DR → msdp-b')).toBeVisible();
+	// The SLP: both pools feeding it.
+	await flows.getByRole('button', { name: /^SLP SLP_Gold_DR/ }).click();
+	await expect(flows.getByText('2 paths, 10 TiB')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(flows.getByText(/paths?, .* TiB/)).toHaveCount(0);
+	await flows.getByText('Show as a table').click();
+	await expect(flows.getByRole('row', { name: /msdp-a SLP_Gold_DR msdp-b Replicated to another primary 8.0 TiB 30/ })).toBeVisible();
+	await flows.getByRole('row', { name: /msdp-a SLP_Tape_Monthly/ }).getByRole('button', { name: 'Highlight' }).click();
+	await expect(flows.getByText('1 path, 3.0 TiB')).toBeVisible();
+	// The window keeps the primary; "All" goes back.
+	await flows.getByRole('link', { name: '7 days' }).click();
+	await expect(page).toHaveURL(/primary=nbu-a/);
+	await flows.getByRole('link', { name: 'All', exact: true }).click();
+	await expect(page).not.toHaveURL(/primary=/);
 });
 
 test('storage: by MediaAgent, a shared pool is under each', async ({ page }) => {

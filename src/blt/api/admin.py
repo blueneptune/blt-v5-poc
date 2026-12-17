@@ -55,6 +55,15 @@ BLOCK_TYPES: dict[str, tuple[SourceKind, str]] = {
 }
 SLUG_OF: dict[str, str] = {kind: slug for slug, (kind, _) in BLOCK_TYPES.items()}
 
+# The parameter that names some sources of one product, for each flow
+# that works on several (blt-collect-jobs' `commcells`, ...): the plural
+# of SOURCE_PARAMETERS' own.
+SOURCE_LIST_PARAMETERS: dict[str, str] = {
+    "commcells": "commcell",
+    "accounts": "account",
+    "primaries": "primary",
+}
+
 # The flows that reach a NetBackup primary for these pages
 # (blt.flows.netbackup).
 NETBACKUP_CHECK = ("blt-netbackup-check", "by-hand")
@@ -614,6 +623,15 @@ class RunBrief(BaseModel):
     end_time: datetime | None = Field(default=None, description="When it ended.")
 
 
+class SourceParameter(BaseModel):
+    """The parameter of a deployment's flow that names a source, so a
+    form can offer that product's sources rather than a text box."""
+
+    name: str = Field(description="The parameter, e.g. commcell or primaries.")
+    source_type: SourceKind = Field(description="The product whose sources it names.")
+    many: bool = Field(description="True: a list of sources; false: exactly one.")
+
+
 class DeploymentOut(BaseModel):
     """Something Prefect runs: a flow, how it is started, and when."""
 
@@ -626,6 +644,10 @@ class DeploymentOut(BaseModel):
     parameters: dict[str, Any] = Field(description="The parameters it runs with by default.")
     parameter_schema: dict[str, Any] = Field(
         description="JSON schema of its parameters, for a run-now form."
+    )
+    source_parameter: SourceParameter | None = Field(
+        default=None,
+        description="The parameter that names one source, or several, if its flow takes one.",
     )
     last_run: RunBrief | None = Field(default=None, description="Its latest run that started.")
     next_run: RunBrief | None = Field(default=None, description="Its next scheduled run.")
@@ -822,6 +844,18 @@ def _brief(run: dict[str, Any] | None) -> RunBrief | None:
         start_time=run.get("start_time"),
         end_time=run.get("end_time"),
     )
+
+
+def source_parameter(schema: dict[str, Any]) -> SourceParameter | None:
+    """The parameter in a deployment's parameter schema that names a
+    source (SOURCE_PARAMETERS) or a list of them (SOURCE_LIST_PARAMETERS),
+    if it has one."""
+    for name in schema.get("properties") or {}:
+        single = SOURCE_LIST_PARAMETERS.get(name, name)
+        slug = SOURCE_PARAMETERS.get(single)
+        if slug in BLOCK_TYPES:
+            return SourceParameter(name=name, source_type=BLOCK_TYPES[slug][0], many=single != name)
+    return None
 
 
 def _schedules(deployment: dict[str, Any]) -> list[Schedule]:
@@ -1200,6 +1234,7 @@ def admin_router(
                 schedules=_schedules(d),
                 parameters=d.get("parameters") or {},
                 parameter_schema=d.get("parameter_openapi_schema") or {},
+                source_parameter=source_parameter(d.get("parameter_openapi_schema") or {}),
                 last_run=_brief(last.get(str(d["id"]))),
                 next_run=_brief(upcoming.get(str(d["id"]))),
             )

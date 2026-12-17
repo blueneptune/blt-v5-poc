@@ -34,9 +34,10 @@ export interface paths {
         };
         /**
          * Every source blt collects from
-         * @description Every CommCell and RSC account blt has collected from, of any
-         *     product, with the id that stands for it everywhere. A source
-         *     appears the first time a run is started for it.
+         * @description Every CommCell, RSC account and NetBackup primary blt has
+         *     collected from, with the id that stands for it everywhere, when it
+         *     was last collected, and whether that is overdue. A source appears
+         *     the first time a run is started for it.
          */
         get: operations["list_sources_v1_sources_get"];
         put?: never;
@@ -133,6 +134,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/storage/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where NetBackup's data goes: backups and copies per pool
+         * @description For the Storage page's Sankey: what each NetBackup primary's
+         *     backups wrote into each disk pool, and what was copied from one
+         *     pool to another - duplicated on one primary, or replicated to
+         *     another (matched to that primary's import of the same image) -
+         *     with every pool's use and trend. Bytes as the jobs report them,
+         *     before deduplication.
+         *
+         *     With `primary`, that primary's copies only, in three columns: the
+         *     pool each is read from, the SLP that made it, and the pool it
+         *     lands in (on that primary or the one it replicates to).
+         */
+        get: operations["get_flows_v1_storage_flows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/storage/{storage_id}": {
         parameters: {
             query?: never;
@@ -166,6 +196,90 @@ export interface paths {
          *     it), for long ranges.
          */
         get: operations["list_samples_v1_storage__storage_id__samples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every asset every source knows of, with its verdict
+         * @description By source, kind, then name. The `X-Total-Count` header holds
+         *     how many match, for paging.
+         */
+        get: operations["list_assets_v1_assets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many assets of each kind, by source and verdict
+         * @description Counts of what the latest inventories list (present rows only).
+         */
+        get: operations["summary_v1_assets_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mirror/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every table that can be read out
+         * @description The common, commvault, rubrik and netbackup schemas' tables,
+         *     each with its columns and primary key.
+         */
+        get: operations["list_tables_v1_mirror_tables_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mirror/tables/{schema}/{table}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A table's rows, changed since a time
+         * @description Oldest change first. Read on with `next_cursor` until it is
+         *     null. A row written again while a reader pages moves to the end,
+         *     so it is read again there, never missed.
+         */
+        get: operations["list_rows_v1_mirror_tables__schema___table__rows_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -549,6 +663,247 @@ export interface paths {
          *     CANCELLED once the worker has stopped it.
          */
         post: operations["cancel_run_v1_admin_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every server, with its latest health
+         * @description Each server with its latest health and problems - worst
+         *     first: critical, then those the last check could not read, then
+         *     warning, not checked yet, OK.
+         */
+        get: operations["list_servers_v1_infrastructure_servers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/servers/{server_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One server: its latest report and recent checks
+         * @description The server as on the list, with the whole report its last
+         *     successful check read - storage controllers with each drive and
+         *     virtual disk, power supplies, fans, temperatures, active alerts and
+         *     the event log - and its last day of checks.
+         */
+        get: operations["get_server_v1_infrastructure_servers__server_name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/power": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the fleet draws: over time, by server, by rack
+         * @description The total every server draws now (those read in the last
+         *     hour), what their supplies can deliver, and over the window: the
+         *     fleet's draw in steps (15 minutes up to two days, hourly up to
+         *     two weeks, then six-hourly), each server's average, peak and
+         *     energy, and what each rack draws now. A server's iDRAC that
+         *     gives no reading is counted in `servers_without`.
+         */
+        get: operations["get_power_v1_infrastructure_power_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/infrastructure/servers/{server_name}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record one check of a server (the check flow posts here)
+         * @description Stores the check: the server's latest state, and a history
+         *     row (one per checked_at; posting the same check again changes
+         *     nothing more). A server not known yet is added.
+         */
+        post: operations["post_check_v1_infrastructure_servers__server_name__checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every server's block
+         * @description Each server's block - address, user, how its certificate is
+         *     trusted - never its password.
+         */
+        get: operations["list_blocks_v1_admin_infrastructure_servers_get"];
+        put?: never;
+        /**
+         * Add a server
+         * @description Saves the server's block and starts its first check. Without a
+         *     CA, that check fetches the certificate the iDRAC presents (no
+         *     sign-in is sent) for an admin to approve on the Infrastructure
+         *     page; nothing is read until then.
+         */
+        post: operations["add_server_v1_admin_infrastructure_servers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a server
+         * @description Removes its block and its health history: it is no longer
+         *     checked or shown.
+         */
+        delete: operations["remove_server_v1_admin_infrastructure_servers__server_name__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a server's block
+         * @description Changes only the fields given: a new password, address, CA,
+         *     collector, or whether the schedule checks it. clear_pin forgets
+         *     the approved certificate, so the next check offers the one the
+         *     server presents for approval again.
+         */
+        patch: operations["change_server_v1_admin_infrastructure_servers__server_name__patch"];
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a server now
+         * @description Starts blt-idrac-check-servers for this server, on the worker
+         *     that reaches it. Its result shows on the Infrastructure page when
+         *     the run ends, in a few seconds.
+         */
+        post: operations["check_server_v1_admin_infrastructure_servers__server_name__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/infrastructure/servers/{server_name}/trust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trust the certificate a server presented
+         * @description Pins the certificate the last check found, after you have
+         *     compared its fingerprint with the iDRAC's own (iDRAC Settings ->
+         *     Services -> Web Server -> SSL certificate, or the server's records).
+         *     The fingerprint given must be the one on record, so what was
+         *     compared is what is pinned. Then checks the server again.
+         */
+        post: operations["trust_server_v1_admin_infrastructure_servers__server_name__trust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/snowflake/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The mirror's latest runs, each table's line
+         * @description Newest first. Each run's tables most rows first: what it
+         *     copied, and whether it read the table whole or only what changed.
+         */
+        get: operations["get_runs_v1_snowflake_runs_get"];
+        put?: never;
+        /**
+         * Record a mirror run (the mirror posts here as it ends)
+         * @description Stores the run and a line for each table it copied.
+         */
+        post: operations["post_run_v1_snowflake_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/snowflake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where the Snowflake mirror copies to
+         * @description The "blt Snowflake target" block named default: account,
+         *     user, role, warehouse, database and schema - never the key.
+         *     `configured` is false until `deploy/snowflake.sh setup` saves it.
+         */
+        get: operations["get_target_v1_admin_snowflake_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -945,6 +1300,7 @@ export interface paths {
          * Where the last job collection got to
          * @description The primary's watermark and its most recent job run. An unknown
          *     primary is not an error: no watermark means do an initial run.
+         *     Inventory runs do not count.
          */
         get: operations["last_run_v1_sources_netbackup__source_name__last_run_get"];
         put?: never;
@@ -987,8 +1343,9 @@ export interface paths {
         put?: never;
         /**
          * Close a job collection run
-         * @description Records how the run went. A succeeded run becomes the new
-         *     watermark.
+         * @description Records how the run went. A succeeded job run becomes the new
+         *     watermark; a succeeded inventory run marks every object it did not
+         *     list as no longer present.
          */
         post: operations["finish_run_v1_sources_netbackup__source_name__runs__run_id__finish_post"];
         delete?: never;
@@ -1016,6 +1373,61 @@ export interface paths {
          *     collected earlier than what is stored is left alone.
          */
         post: operations["upsert_jobs_v1_sources_netbackup__source_name__jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sources/netbackup/{source_name}/slps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the primary's SLPs
+         * @description Its storage lifecycle policies as last collected, by name.
+         */
+        get: operations["list_slps_v1_sources_netbackup__source_name__slps_get"];
+        put?: never;
+        /**
+         * Store every SLP of the primary
+         * @description The primary's storage lifecycle policies, all of them: each is
+         *     stored as sent, and SLPs not in the batch are removed. A batch
+         *     older than what is stored is left alone.
+         */
+        post: operations["replace_slps_v1_sources_netbackup__source_name__slps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sources/netbackup/{source_name}/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List inventory
+         * @description What the primary says exists, by kind then name. A host's or
+         *     VM's last backup is NetBackup's own where its asset service gives
+         *     one, else the newest successful backup job blt has for it
+         *     (`last_backup_from`).
+         */
+        get: operations["list_objects_v1_sources_netbackup__source_name__objects_get"];
+        put?: never;
+        /**
+         * Store a batch of inventory
+         * @description Hosts, VMs, instances and databases as the primary lists them,
+         *     during an inventory run, keyed by (kind, source_key). Parents go
+         *     before their children: hosts, then instances, then databases.
+         */
+        post: operations["upsert_objects_v1_sources_netbackup__source_name__objects_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1070,6 +1482,164 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddedOut
+         * @description A server's block, and the check started for it.
+         */
+        AddedOut: {
+            /** @description Its block, without its password. */
+            server: components["schemas"]["IdracOut"];
+            /** @description Its first check, if it could start. */
+            run: components["schemas"]["FlowRunOut"] | null;
+        };
+        /**
+         * Asset
+         * @description One thing one source says exists.
+         */
+        Asset: {
+            /**
+             * Id
+             * @description blt's id for the row, in its product's inventory.
+             */
+            id: string;
+            /**
+             * Source Type
+             * @description The product: commvault, rubrik or netbackup.
+             * @enum {string}
+             */
+            source_type: "commvault" | "rubrik" | "netbackup";
+            /**
+             * Source Name
+             * @description The CommCell, RSC account or primary.
+             */
+            source_name: string;
+            /**
+             * Kind
+             * @description What it is: host, vm, database, instance, file_system, m365 or other.
+             * @enum {string}
+             */
+            kind: "host" | "vm" | "database" | "instance" | "file_system" | "m365" | "other";
+            /**
+             * Source Kind
+             * @description What the product calls it: client, VmwareVirtualMachine, Mssql, ...
+             */
+            source_kind: string | null;
+            /**
+             * Name
+             * @description Its name, as the source shows it.
+             */
+            name: string;
+            /**
+             * Location
+             * @description Where it is: a database's instance and host, a VM's hypervisor, ...
+             */
+            location: string | null;
+            /**
+             * App Type
+             * @description Its engine or platform: "SQL Server", "Oracle", "VMW", ...
+             */
+            app_type: string | null;
+            /**
+             * Plan
+             * @description The plan or SLA domain protecting it.
+             */
+            plan: string | null;
+            /**
+             * Protection
+             * @description protected, unprotected or excluded, as the source sees it.
+             */
+            protection: string | null;
+            /**
+             * Verdict
+             * @description See the tag's description.
+             * @enum {string}
+             */
+            verdict: "protected" | "stale" | "unprotected" | "excluded" | "unknown";
+            /**
+             * Deactivated Policies
+             * @description Unprotected, but named in these deactivated policies (NetBackup): turning one back on would protect it.
+             */
+            deactivated_policies?: string[] | null;
+            /**
+             * Last Backup At
+             * @description Its latest backup.
+             */
+            last_backup_at: string | null;
+            /**
+             * Present
+             * @description Listed by the source's latest inventory.
+             */
+            present: boolean;
+            /**
+             * First Seen At
+             * Format: date-time
+             * @description When an inventory first listed it.
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When an inventory last listed it.
+             */
+            last_seen_at: string;
+        };
+        /**
+         * AssetCount
+         * @description How many of one source's assets of one kind have one verdict.
+         */
+        AssetCount: {
+            /**
+             * Source Type
+             * @description The product.
+             * @enum {string}
+             */
+            source_type: "commvault" | "rubrik" | "netbackup";
+            /**
+             * Source Name
+             * @description The CommCell, RSC account or primary.
+             */
+            source_name: string;
+            /**
+             * Kind
+             * @description What they are.
+             * @enum {string}
+             */
+            kind: "host" | "vm" | "database" | "instance" | "file_system" | "m365" | "other";
+            /**
+             * Verdict
+             * @description Their verdict.
+             * @enum {string}
+             */
+            verdict: "protected" | "stale" | "unprotected" | "excluded" | "unknown";
+            /**
+             * Count
+             * @description How many.
+             */
+            count: number;
+        };
+        /**
+         * AssetSummary
+         * @description How many assets each source has of each kind, by verdict.
+         */
+        AssetSummary: {
+            /**
+             * Stale Days
+             * @description The window the verdicts used.
+             */
+            stale_days: number;
+            /**
+             * Counts
+             * @description One row per source, kind and verdict.
+             */
+            counts: components["schemas"]["AssetCount"][];
+            /**
+             * Last Inventory
+             * @description Each source (type/name) and when its inventory last listed anything.
+             */
+            last_inventory: {
+                [key: string]: string | null;
+            };
+        };
         /**
          * BackfillState
          * @description How far back a CommCell's history has been collected.
@@ -1142,6 +1712,53 @@ export interface components {
              * @description Fetch it from this remote collector; none: blt's own worker.
              */
             collector?: string | null;
+        };
+        /**
+         * CheckOut
+         * @description One check of a server.
+         */
+        CheckOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             * @description When it ran.
+             */
+            checked_at: string;
+            /**
+             * Check State
+             * @description ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup, when read.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's, when read.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems found.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings found.
+             */
+            warning_count: number;
+            /**
+             * Error
+             * @description Why it did not read the server.
+             */
+            error: string | null;
+            /**
+             * Power Watts
+             * @description What it drew, when read.
+             */
+            power_watts: number | null;
         };
         /**
          * ClearStuckIn
@@ -1643,10 +2260,106 @@ export interface components {
             parameter_schema: {
                 [key: string]: unknown;
             };
+            /** @description The parameter that names one source, or several, if its flow takes one. */
+            source_parameter?: components["schemas"]["SourceParameter"] | null;
             /** @description Its latest run that started. */
             last_run?: components["schemas"]["RunBrief"] | null;
             /** @description Its next scheduled run. */
             next_run?: components["schemas"]["RunBrief"] | null;
+        };
+        /**
+         * FlowLink
+         * @description Data that went from one node to another, summed over the window.
+         */
+        FlowLink: {
+            /**
+             * Source
+             * @description The node data comes from.
+             */
+            source: string;
+            /**
+             * Target
+             * @description The node it lands in.
+             */
+            target: string;
+            /**
+             * Kind
+             * @description backup, duplicate (same primary) or replicate (AIR).
+             * @enum {string}
+             */
+            kind: "backup" | "duplicate" | "replicate";
+            /**
+             * Bytes
+             * @description What the jobs wrote, before deduplication.
+             */
+            bytes: number;
+            /**
+             * Jobs
+             * @description How many jobs.
+             */
+            jobs: number;
+        };
+        /**
+         * FlowNode
+         * @description One end of a flow: where data comes from (column 0), or the pool or
+         *     storage unit it goes to (column 1). For one primary: the pool copies
+         *     are read from (0), the SLP that made them (1), where they land (2).
+         */
+        FlowNode: {
+            /**
+             * Id
+             * @description The node's id within this answer.
+             */
+            id: string;
+            /**
+             * Column
+             * @description 0: where data comes from; the last column: where it lands; for one primary, 1 is the SLP between.
+             * @enum {integer}
+             */
+            column: 0 | 1 | 2;
+            /**
+             * Label
+             * @description What to call it.
+             */
+            label: string;
+            /**
+             * Source Name
+             * @description The NetBackup primary it is on.
+             */
+            source_name: string;
+            /**
+             * Storage Id
+             * @description The storage target (`targets`), when it is a known pool.
+             */
+            storage_id?: string | null;
+        };
+        /**
+         * FlowPath
+         * @description One way data went, end to end: for one primary pool -> SLP -> pool,
+         *     otherwise one link. What clicking a band or a pool highlights.
+         */
+        FlowPath: {
+            /**
+             * Nodes
+             * @description The nodes it goes through, left to right.
+             */
+            nodes: string[];
+            /**
+             * Kind
+             * @description backup, duplicate (same primary) or replicate (AIR).
+             * @enum {string}
+             */
+            kind: "backup" | "duplicate" | "replicate";
+            /**
+             * Bytes
+             * @description What the jobs wrote, before deduplication.
+             */
+            bytes: number;
+            /**
+             * Jobs
+             * @description How many jobs.
+             */
+            jobs: number;
         };
         /**
          * FlowRunDetail
@@ -1820,6 +2533,164 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * IdracIn
+         * @description A server to check, by its iDRAC. Its certificate: give the CA that
+         *     issued it, or leave that empty and approve the certificate the first
+         *     check finds (Infrastructure page).
+         * @example {
+         *       "address": "idrac-r750-db01.example.com",
+         *       "name": "r750-db01",
+         *       "password": "its-own-password",
+         *       "username": "blt-monitor"
+         *     }
+         */
+        IdracIn: {
+            /**
+             * Name
+             * @description blt's name for it: lower case letters, digits, dashes.
+             */
+            name: string;
+            /**
+             * Address
+             * @description The iDRAC: host name, IP, or https://host[:port].
+             */
+            address: string;
+            /**
+             * Username
+             * @description An iDRAC user; read-only is enough.
+             */
+            username: string;
+            /**
+             * Password
+             * Format: password
+             * @description That user's password. Stored in the block.
+             */
+            password: string;
+            /**
+             * Ca Certificate
+             * @description The CA that issued the iDRAC's certificate, PEM. Optional.
+             */
+            ca_certificate?: string | null;
+            /**
+             * Collector
+             * @description The remote collector that reaches it. Empty: blt's own worker.
+             */
+            collector?: string | null;
+            /**
+             * Collect
+             * @description Checked by the schedule.
+             * @default true
+             */
+            collect: boolean;
+        };
+        /**
+         * IdracOut
+         * @description One server's block, without its password.
+         */
+        IdracOut: {
+            /**
+             * Name
+             * @description blt's name for the server.
+             */
+            name: string;
+            /**
+             * Address
+             * @description https://host[:port] of its iDRAC.
+             */
+            address: string;
+            /**
+             * Username
+             * @description The iDRAC user blt signs in as.
+             */
+            username: string | null;
+            /**
+             * Has Password
+             * @description A password is set.
+             */
+            has_password: boolean;
+            /**
+             * Trust
+             * @description pinned (an approved certificate), ca (a CA), or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's.
+             */
+            pinned_sha256: string | null;
+            /**
+             * Ca Sha256
+             * @description The CA's.
+             */
+            ca_sha256: string | null;
+            /**
+             * Collector
+             * @description The remote collector that reaches it; none: blt's own worker.
+             */
+            collector: string | null;
+            /**
+             * Collect
+             * @description Checked every 15 minutes.
+             */
+            collect: boolean;
+            /**
+             * Updated
+             * @description When the block last changed.
+             */
+            updated: string | null;
+        };
+        /**
+         * IdracPatch
+         * @description What to change; anything left out stays. An empty ca_certificate
+         *     removes it, an empty collector means blt's own worker, and clear_pin
+         *     forgets the approved certificate.
+         * @example {
+         *       "password": "the-new-one"
+         *     }
+         * @example {
+         *       "collect": false
+         *     }
+         */
+        IdracPatch: {
+            /**
+             * Address
+             * @description A new address.
+             */
+            address?: string | null;
+            /**
+             * Username
+             * @description A new iDRAC user.
+             */
+            username?: string | null;
+            /**
+             * Password
+             * @description A new password.
+             */
+            password?: string | null;
+            /**
+             * Ca Certificate
+             * @description A CA certificate (PEM); empty removes it.
+             */
+            ca_certificate?: string | null;
+            /**
+             * Collector
+             * @description A remote collector; empty: blt's own worker.
+             */
+            collector?: string | null;
+            /**
+             * Collect
+             * @description Checked by the schedule.
+             */
+            collect?: boolean | null;
+            /**
+             * Clear Pin
+             * @description Forget the approved certificate.
+             * @default false
+             */
+            clear_pin: boolean;
         };
         /**
          * InstanceReportRow
@@ -2312,6 +3183,255 @@ export interface components {
             message: string;
         };
         /**
+         * MirrorColumn
+         * @description One column of a table.
+         */
+        MirrorColumn: {
+            /**
+             * Name
+             * @description Its name.
+             * @example job_id
+             */
+            name: string;
+            /**
+             * Type
+             * @description Postgres's name for its type (udt_name): int8, varchar, timestamptz, jsonb, uuid, bool, float8; a leading _ is an array of it.
+             * @example int8
+             */
+            type: string;
+        };
+        /**
+         * MirrorPage
+         * @description A page of a table's rows, oldest change first.
+         */
+        MirrorPage: {
+            /**
+             * Rows
+             * @description The rows, each its columns by name, as Postgres turns them into JSON (timestamps ISO 8601 with offset, jsonb as itself).
+             */
+            rows: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page; null on the last.
+             */
+            next_cursor: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             * @description When this page was read.
+             */
+            read_at: string;
+        };
+        /**
+         * MirrorRunIn
+         * @description One mirror run, as it ended.
+         * @example {
+         *       "asset_count": 2210,
+         *       "finished_at": "2026-12-17T06:31:40Z",
+         *       "flow_run_id": "6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11",
+         *       "full": false,
+         *       "started_at": "2026-12-17T06:30:02Z",
+         *       "state": "completed",
+         *       "tables": [
+         *         {
+         *           "rows": 1520,
+         *           "since": "2026-12-16T05:30:41Z",
+         *           "table": "NETBACKUP_JOB"
+         *         },
+         *         {
+         *           "rows": 12,
+         *           "table": "NETBACKUP_SLP"
+         *         }
+         *       ],
+         *       "target": "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+         *     }
+         */
+        MirrorRunIn: {
+            /**
+             * Flow Run Id
+             * @description The Prefect flow run, if a flow ran it.
+             */
+            flow_run_id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When it started.
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             * @description When it ended.
+             */
+            finished_at: string;
+            /**
+             * State
+             * @description completed, or failed.
+             * @enum {string}
+             */
+            state: "completed" | "failed";
+            /**
+             * Full
+             * @description Asked to read every table whole.
+             * @default false
+             */
+            full: boolean;
+            /**
+             * Target
+             * @description Where it copied to: account, database.schema and user.
+             * @example myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)
+             */
+            target?: string | null;
+            /**
+             * Tables
+             * @description The tables it copied: a failed run's, up to where it stopped.
+             */
+            tables?: components["schemas"]["MirrorTableLine"][];
+            /**
+             * Asset Count
+             * @description Assets copied into ASSET; null if it did not get there.
+             */
+            asset_count?: number | null;
+            /**
+             * Error
+             * @description Why it failed.
+             */
+            error?: string | null;
+        };
+        /**
+         * MirrorRunOut
+         * @description One mirror run, with its totals.
+         */
+        MirrorRunOut: {
+            /**
+             * Flow Run Id
+             * @description The Prefect flow run, if a flow ran it.
+             */
+            flow_run_id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When it started.
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             * @description When it ended.
+             */
+            finished_at: string;
+            /**
+             * State
+             * @description completed, or failed.
+             * @enum {string}
+             */
+            state: "completed" | "failed";
+            /**
+             * Full
+             * @description Asked to read every table whole.
+             * @default false
+             */
+            full: boolean;
+            /**
+             * Target
+             * @description Where it copied to: account, database.schema and user.
+             * @example myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)
+             */
+            target?: string | null;
+            /**
+             * Tables
+             * @description The tables it copied, most rows first: a failed run's, up to where it stopped.
+             */
+            tables: components["schemas"]["MirrorTableLine"][];
+            /**
+             * Asset Count
+             * @description Assets copied into ASSET; null if it did not get there.
+             */
+            asset_count?: number | null;
+            /**
+             * Error
+             * @description Why it failed.
+             */
+            error?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description blt's id for the run.
+             */
+            id: string;
+            /**
+             * Table Count
+             * @description Tables copied.
+             */
+            table_count: number;
+            /**
+             * Row Count
+             * @description Rows copied, all tables together.
+             */
+            row_count: number;
+        };
+        /**
+         * MirrorTable
+         * @description A table that can be read out.
+         */
+        MirrorTable: {
+            /**
+             * Schema
+             * @description Its schema.
+             * @example netbackup
+             */
+            schema: string;
+            /**
+             * Table
+             * @description Its name.
+             * @example job
+             */
+            table: string;
+            /**
+             * Primary Key
+             * @description The columns that tell its rows apart.
+             * @example [
+             *       "primary_id",
+             *       "job_id"
+             *     ]
+             */
+            primary_key: string[];
+            /**
+             * Columns
+             * @description Every column, in table order.
+             */
+            columns: components["schemas"]["MirrorColumn"][];
+            /**
+             * Full
+             * @description Rows are deleted from it, so copy it whole each time: rows changed since a time never show what went.
+             */
+            full: boolean;
+        };
+        /**
+         * MirrorTableLine
+         * @description One table of a run.
+         */
+        MirrorTableLine: {
+            /**
+             * Table
+             * @description The Snowflake table.
+             * @example NETBACKUP_JOB
+             */
+            table: string;
+            /**
+             * Rows
+             * @description Rows copied into it.
+             */
+            rows: number;
+            /**
+             * Since
+             * @description Rows written since this were read (the last run's watermark less an hour); null: the table was read whole.
+             */
+            since?: string | null;
+        };
+        /**
          * NetBackupJobBatch
          * @description Jobs collected in one go, sent during a run.
          * @example {
@@ -2665,6 +3785,215 @@ export interface components {
             last_run?: components["schemas"]["NetBackupRunOut"] | null;
         };
         /**
+         * NetBackupObjectBatch
+         * @description Inventory sent during an inventory run, parents first.
+         * @example {
+         *       "collected_at": "2026-11-20T05:57:00Z",
+         *       "objects": [
+         *         {
+         *           "app_type": "Standard",
+         *           "kind": "host",
+         *           "name": "sql01.example.com",
+         *           "plan": "fs-daily",
+         *           "protection": "protected",
+         *           "source_key": "sql01.example.com"
+         *         },
+         *         {
+         *           "app_type": "SQL Server",
+         *           "kind": "instance",
+         *           "name": "MSSQLSERVER",
+         *           "parent_key": "sql01.example.com",
+         *           "parent_kind": "host",
+         *           "source_key": "6f1c0e5a-0d5e-4c7e-9a41-2b7f0e1d9c11"
+         *         }
+         *       ],
+         *       "run_id": 812
+         *     }
+         */
+        NetBackupObjectBatch: {
+            /**
+             * Run Id
+             * @description The inventory run it belongs to.
+             */
+            run_id: number;
+            /**
+             * Collected At
+             * Format: date-time
+             * @description When it was read.
+             */
+            collected_at: string;
+            /**
+             * Objects
+             * @description Parents before their children.
+             */
+            objects: components["schemas"]["NetBackupObjectIn"][];
+        };
+        /**
+         * NetBackupObjectIn
+         * @description One thing a primary says exists, as blt.netbackup.assets reads it.
+         *
+         *     `source_key` is NetBackup's own id for it: an asset's id in the asset
+         *     service, or a host's name (NetBackup names a client by its host name
+         *     everywhere - policies, jobs, images). A parent is named by its own
+         *     (kind, source_key) and must already have been sent.
+         */
+        NetBackupObjectIn: {
+            /**
+             * Kind
+             * @description host, vm, instance or database.
+             * @enum {string}
+             */
+            kind: "host" | "vm" | "instance" | "database";
+            /**
+             * Source Key
+             * @description NetBackup's own id for it, unique per kind.
+             */
+            source_key: string;
+            /**
+             * Name
+             * @description Its name, as NetBackup shows it.
+             */
+            name: string;
+            /**
+             * Parent Kind
+             * @description The parent's kind. The parent must already have been sent.
+             */
+            parent_kind?: ("host" | "vm" | "instance" | "database") | null;
+            /**
+             * Parent Key
+             * @description The parent's source_key.
+             */
+            parent_key?: string | null;
+            /**
+             * App Type
+             * @description Its workload: "VMware", "SQL Server", "Standard", ...
+             */
+            app_type?: string | null;
+            /**
+             * Location
+             * @description Where it is: a VM's vCenter and cluster, a database's host.
+             */
+            location?: string | null;
+            /**
+             * Plan
+             * @description The protection plans or policies protecting it.
+             */
+            plan?: string | null;
+            /**
+             * Protection
+             * @description protected, unprotected or excluded, as NetBackup sees it (blt.netbackup.assets). Null where it does not say.
+             */
+            protection?: ("protected" | "unprotected" | "excluded") | null;
+            /**
+             * Last Backup At
+             * @description Its last successful backup, where NetBackup says per asset.
+             */
+            last_backup_at?: string | null;
+            /**
+             * Last Backup Job Id
+             * @description The job that took it.
+             */
+            last_backup_job_id?: number | null;
+            /**
+             * Attributes
+             * @description The rest, and `identifiers`: instance and BIOS UUIDs, host and DNS names, instance name - what another source would match it by.
+             */
+            attributes?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * NetBackupObjectOut
+         * @description Something a primary says exists, as of its latest inventory.
+         */
+        NetBackupObjectOut: {
+            /**
+             * Id
+             * @description blt's id for it (a UUID).
+             */
+            id: string;
+            /**
+             * Kind
+             * @description host, vm, instance or database.
+             * @enum {string}
+             */
+            kind: "host" | "vm" | "instance" | "database";
+            /**
+             * Source Key
+             * @description NetBackup's own id for it, unique per kind.
+             */
+            source_key: string;
+            /**
+             * Name
+             * @description Its name, as NetBackup shows it.
+             */
+            name: string;
+            /**
+             * Parent Id
+             * @description blt's id for its parent.
+             */
+            parent_id?: string | null;
+            /**
+             * App Type
+             * @description Its workload.
+             */
+            app_type?: string | null;
+            /**
+             * Location
+             * @description Where it is.
+             */
+            location?: string | null;
+            /**
+             * Plan
+             * @description The plans or policies protecting it.
+             */
+            plan?: string | null;
+            /**
+             * Protection
+             * @description protected, unprotected or excluded, as NetBackup sees it.
+             */
+            protection?: ("protected" | "unprotected" | "excluded") | null;
+            /**
+             * Last Backup At
+             * @description Its last successful backup: NetBackup's own, else the newest successful backup job blt has for it (`last_backup_from`).
+             */
+            last_backup_at?: string | null;
+            /**
+             * Last Backup From
+             * @description Where last_backup_at came from.
+             */
+            last_backup_from?: ("netbackup" | "jobs") | null;
+            /**
+             * Last Backup Job Id
+             * @description The job that took it.
+             */
+            last_backup_job_id?: number | null;
+            /**
+             * Present
+             * @description Listed by the latest inventory.
+             */
+            present: boolean;
+            /**
+             * First Seen At
+             * Format: date-time
+             * @description When an inventory first listed it.
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When an inventory last listed it.
+             */
+            last_seen_at: string;
+            /**
+             * Attributes
+             * @description The rest.
+             */
+            attributes?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * NetBackupPrimaryIn
          * @description A NetBackup primary to add. It starts with collection off, so it
          *     can be checked first.
@@ -2769,10 +4098,10 @@ export interface components {
             id: number;
             /**
              * Mode
-             * @description initial, delta or full.
+             * @description initial, delta, full or inventory.
              * @enum {string}
              */
-            mode: "initial" | "delta" | "full";
+            mode: "initial" | "delta" | "full" | "inventory";
             /**
              * Status
              * @description running, succeeded or failed.
@@ -2818,10 +4147,10 @@ export interface components {
         NetBackupRunStart: {
             /**
              * Mode
-             * @description initial, delta or full.
+             * @description initial, delta, full or inventory.
              * @enum {string}
              */
-            mode: "initial" | "delta" | "full";
+            mode: "initial" | "delta" | "full" | "inventory";
             /**
              * Started At
              * Format: date-time
@@ -2833,6 +4162,148 @@ export interface components {
              * @description How far before `started_at` it looked for changes.
              */
             lookup_seconds: number;
+        };
+        /**
+         * NetBackupSlpBatch
+         * @description Every SLP of one primary, collected in one go: SLPs not in it are
+         *     removed.
+         * @example {
+         *       "collected_at": "2026-11-14T10:00:00Z",
+         *       "slps": [
+         *         {
+         *           "active": true,
+         *           "name": "slp-gold",
+         *           "operations": [
+         *             {
+         *               "index": 1,
+         *               "storage": "msdp-stu-01",
+         *               "type": "BACKUP"
+         *             },
+         *             {
+         *               "index": 2,
+         *               "source_index": 1,
+         *               "storage": "tape-stu",
+         *               "type": "DUPLICATION"
+         *             },
+         *             {
+         *               "index": 3,
+         *               "source_index": 1,
+         *               "target_import_slp": "slp-import",
+         *               "target_primary": "nbu-dr.example.com",
+         *               "type": "REPLICATE_TO_REMOTE_MASTER"
+         *             }
+         *           ],
+         *           "version": 3
+         *         }
+         *       ]
+         *     }
+         */
+        NetBackupSlpBatch: {
+            /**
+             * Collected At
+             * Format: date-time
+             * @description When the SLPs were read.
+             */
+            collected_at: string;
+            /**
+             * Slps
+             * @description Every SLP on the primary.
+             */
+            slps: components["schemas"]["NetBackupSlpIn"][];
+        };
+        /**
+         * NetBackupSlpIn
+         * @description One SLP as collected from GET /config/slps.
+         */
+        NetBackupSlpIn: {
+            /**
+             * Name
+             * @description The SLP's name.
+             */
+            name: string;
+            /**
+             * Version
+             * @description Its versionNumber.
+             */
+            version?: number | null;
+            /**
+             * Active
+             * @description Whether it is active.
+             */
+            active?: boolean | null;
+            /**
+             * Operations
+             * @description Its steps, in order.
+             */
+            operations?: components["schemas"]["NetBackupSlpOperation"][];
+        };
+        /**
+         * NetBackupSlpOperation
+         * @description One step of a storage lifecycle policy (SLP).
+         */
+        NetBackupSlpOperation: {
+            /**
+             * Index
+             * @description Its operationIndex: the order the steps run in, from 1.
+             */
+            index: number;
+            /**
+             * Type
+             * @description BACKUP, DUPLICATION, REPLICATION, REPLICATE_TO_REMOTE_MASTER, IMPORT, ...
+             */
+            type: string;
+            /**
+             * Storage
+             * @description The storage unit (or storage unit group) it writes to; none for a replication to another primary.
+             */
+            storage?: string | null;
+            /**
+             * Source Index
+             * @description The step whose copy it reads (sourceOperationIndex).
+             */
+            source_index?: number | null;
+            /**
+             * Target Primary
+             * @description For a replication: the primary it replicates to.
+             */
+            target_primary?: string | null;
+            /**
+             * Target Import Slp
+             * @description For a replication: the SLP that imports it there.
+             */
+            target_import_slp?: string | null;
+        };
+        /**
+         * NetBackupSlpOut
+         * @description One SLP as blt holds it.
+         */
+        NetBackupSlpOut: {
+            /**
+             * Name
+             * @description The SLP's name.
+             */
+            name: string;
+            /**
+             * Version
+             * @description Its versionNumber.
+             */
+            version?: number | null;
+            /**
+             * Active
+             * @description Whether it is active.
+             */
+            active?: boolean | null;
+            /**
+             * Operations
+             * @description Its steps, in order.
+             */
+            operations?: components["schemas"]["NetBackupSlpOperation"][];
+            /**
+             * Collected At
+             * Format: date-time
+             * @description When it was last read.
+             */
+            collected_at: string;
         };
         /**
          * ObjectBatch
@@ -2896,10 +4367,10 @@ export interface components {
         ObjectIn: {
             /**
              * Kind
-             * @description client, instance or database.
+             * @description client, instance, database or vm.
              * @enum {string}
              */
-            kind: "client" | "instance" | "database";
+            kind: "client" | "instance" | "database" | "vm";
             /**
              * Source Key
              * @description The source's own stable id for it, unique per kind.
@@ -2914,7 +4385,7 @@ export interface components {
              * Parent Kind
              * @description The parent's kind. The parent must already have been sent.
              */
-            parent_kind?: ("client" | "instance" | "database") | null;
+            parent_kind?: ("client" | "instance" | "database" | "vm") | null;
             /**
              * Parent Key
              * @description The parent's source_key.
@@ -2941,6 +4412,16 @@ export interface components {
              */
             last_full_job_id?: number | null;
             /**
+             * Plan
+             * @description The plan (or policy, SLA) the source protects it under.
+             */
+            plan?: string | null;
+            /**
+             * Protection
+             * @description protected, unprotected or excluded, as the source sees it. Null where the source does not say (an instance).
+             */
+            protection?: ("protected" | "unprotected" | "excluded") | null;
+            /**
              * Attributes
              * @description Anything else the source says about it.
              */
@@ -2960,10 +4441,10 @@ export interface components {
             id: string;
             /**
              * Kind
-             * @description client, instance or database.
+             * @description client, instance, database or vm.
              * @enum {string}
              */
-            kind: "client" | "instance" | "database";
+            kind: "client" | "instance" | "database" | "vm";
             /**
              * Source Key
              * @description The source's own stable id for it, unique per kind.
@@ -2995,6 +4476,16 @@ export interface components {
              */
             last_backup_job_id?: number | null;
             /**
+             * Plan
+             * @description The plan (or policy, SLA) the source protects it under.
+             */
+            plan?: string | null;
+            /**
+             * Protection
+             * @description protected, unprotected or excluded, as the source sees it.
+             */
+            protection?: ("protected" | "unprotected" | "excluded") | null;
+            /**
              * Present
              * @description Listed by the latest inventory. False: it was known, and is gone.
              */
@@ -3020,6 +4511,132 @@ export interface components {
             };
         };
         /**
+         * PowerOut
+         * @description What the fleet draws: now, over a window, by server and by rack.
+         */
+        PowerOut: {
+            /**
+             * Hours
+             * @description The window.
+             */
+            hours: number;
+            /**
+             * Step Minutes
+             * @description The series' step.
+             */
+            step_minutes: number;
+            /**
+             * Total Watts
+             * @description Every current server's draw now.
+             */
+            total_watts: number;
+            /**
+             * Capacity Watts
+             * @description What the current servers' power supplies can deliver.
+             */
+            capacity_watts: number;
+            /**
+             * Servers Reporting
+             * @description Servers counted in the total now.
+             */
+            servers_reporting: number;
+            /**
+             * Servers Without
+             * @description Servers with no recent draw: not read in the last hour, or not reporting.
+             */
+            servers_without: number;
+            /**
+             * Energy Kwh
+             * @description Energy over the window.
+             */
+            energy_kwh: number;
+            /**
+             * Series
+             * @description The fleet's draw over the window.
+             */
+            series: components["schemas"]["PowerPoint"][];
+            /**
+             * Servers
+             * @description Each server, highest draw first.
+             */
+            servers: components["schemas"]["ServerPowerOut"][];
+            /**
+             * Racks
+             * @description By rack, located ones by room, row and rack; then those not located.
+             */
+            racks: components["schemas"]["RackPowerOut"][];
+        };
+        /**
+         * PowerPoint
+         * @description The fleet's draw in one step of time.
+         */
+        PowerPoint: {
+            /**
+             * At
+             * Format: date-time
+             * @description The step's start.
+             */
+            at: string;
+            /**
+             * Watts
+             * @description The sum of each server's average draw in the step.
+             */
+            watts: number;
+            /**
+             * Servers
+             * @description Servers read in the step.
+             */
+            servers: number;
+        };
+        /**
+         * PresentedCertificate
+         * @description The certificate a server presented that is not trusted yet: an
+         *     admin compares the fingerprint and approves it, or not.
+         */
+        PresentedCertificate: {
+            /**
+             * Pem
+             * @description The certificate, PEM.
+             */
+            pem: string;
+            /**
+             * Sha256
+             * @description Its SHA-256 fingerprint, colon-separated hex.
+             */
+            sha256: string;
+            /**
+             * Subject
+             * @description Its subject's common name.
+             */
+            subject: string;
+            /**
+             * Not After
+             * @description When it expires.
+             */
+            not_after?: string | null;
+        };
+        /**
+         * PresentedOut
+         * @description A certificate a server presented that is not trusted yet.
+         */
+        PresentedOut: {
+            /**
+             * Sha256
+             * @description SHA-256 fingerprint, colon-separated hex.
+             */
+            sha256: string;
+            /**
+             * Subject
+             * @description Its subject's common name.
+             */
+            subject: string | null;
+            /**
+             * Not After
+             * @description When it expires.
+             */
+            not_after: string | null;
+        };
+        /**
          * Problem
          * @description An error: what went wrong, in words.
          */
@@ -3030,6 +4647,37 @@ export interface components {
              * @example Unknown commcell 'cv-nope'
              */
             detail: string;
+        };
+        /**
+         * RackPowerOut
+         * @description What one rack's servers draw now.
+         */
+        RackPowerOut: {
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row: string | null;
+            /**
+             * Rack
+             * @description The rack; null for servers not located.
+             */
+            rack: string | null;
+            /**
+             * Watts
+             * @description Its servers' draw now.
+             */
+            watts: number;
+            /**
+             * Servers
+             * @description Its servers, top of the rack first.
+             */
+            servers: string[];
         };
         /**
          * RubrikAccountIn
@@ -4338,6 +5986,658 @@ export interface components {
             active: boolean;
         };
         /**
+         * ServerCheckIn
+         * @description One check of one server, as the check flow posts it.
+         * @example {
+         *       "address": "https://idrac-r750-db01.example.com",
+         *       "check_state": "ok",
+         *       "checked_at": "2026-12-08T14:04:00Z",
+         *       "default_credentials": false,
+         *       "enclosure_count": 1,
+         *       "health": "Critical",
+         *       "identity": {
+         *         "firmware": "7.00.00.181",
+         *         "generation": "iDRAC9",
+         *         "model": "PowerEdge R750",
+         *         "power_state": "On",
+         *         "service_tag": "ABC1234"
+         *       },
+         *       "location": {
+         *         "rack": "R12",
+         *         "rack_unit": 20,
+         *         "room": "DC1 Hall 2",
+         *         "row": "3"
+         *       },
+         *       "power": {
+         *         "average_watts": 527,
+         *         "capacity_watts": 1100,
+         *         "peak_watts": 570,
+         *         "watts": 533
+         *       },
+         *       "problems": [
+         *         {
+         *           "area": "storage",
+         *           "severity": "Critical",
+         *           "text": "Drive Physical Disk 0:1:2 (Failed) is Critical"
+         *         }
+         *       ],
+         *       "storage_health": "Critical",
+         *       "trust": "pinned"
+         *     }
+         */
+        ServerCheckIn: {
+            /**
+             * Checked At
+             * Format: date-time
+             * @description When the check ran.
+             */
+            checked_at: string;
+            /**
+             * Address
+             * @description The management controller's address.
+             */
+            address: string;
+            /**
+             * Check State
+             * @description How the check went.
+             * @enum {string}
+             */
+            check_state: "ok" | "untrusted" | "sign_in_failed" | "unreachable" | "error";
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health?: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description The worst of the storage controllers, drives and volumes.
+             */
+            storage_health?: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Problems
+             * @description Everything not OK.
+             * @default []
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /** @description Set when read. */
+            identity?: components["schemas"]["ServerIdentity"] | null;
+            /**
+             * Report
+             * @description The whole health report (redfish_sdk.HealthReport), as JSON.
+             */
+            report?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description What it draws, when read. */
+            power?: components["schemas"]["ServerPower"] | null;
+            /** @description Where it is, when known. */
+            location?: components["schemas"]["ServerLocation"] | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             * @default 0
+             */
+            enclosure_count: number;
+            /**
+             * Default Credentials
+             * @description It is signed in to with the factory credentials.
+             * @default false
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The pinned certificate's.
+             */
+            pinned_sha256?: string | null;
+            /** @description An untrusted certificate it presented, for an admin to approve. */
+            presented?: components["schemas"]["PresentedCertificate"] | null;
+            /**
+             * Error
+             * @description Why the check did not read it.
+             */
+            error?: string | null;
+        };
+        /**
+         * ServerDetail
+         * @description One server, with its whole latest report and its recent checks.
+         */
+        ServerDetail: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Kind
+             * @description idrac.
+             */
+            kind: string;
+            /**
+             * Address
+             * @description Its management controller's address.
+             */
+            address: string;
+            /**
+             * Status
+             * @description One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet).
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Check State
+             * @description pending, ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems at the last read.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings at the last read.
+             */
+            warning_count: number;
+            /**
+             * Problems
+             * @description Everything not OK, worst first.
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if the iDRAC knows it.
+             */
+            host_name: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation: string | null;
+            /**
+             * Firmware
+             * @description The iDRAC's firmware version.
+             */
+            firmware: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state: string | null;
+            /**
+             * Power Watts
+             * @description What it drew at the last read.
+             */
+            power_watts: number | null;
+            /**
+             * Power Average Watts
+             * @description Its iDRAC's average over its own window (iDRAC8, 9).
+             */
+            power_average_watts: number | null;
+            /**
+             * Power Peak Watts
+             * @description The peak over that window.
+             */
+            power_peak_watts: number | null;
+            /**
+             * Power Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            power_capacity_watts: number | null;
+            /**
+             * Location
+             * @description Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'.
+             */
+            location: string | null;
+            /**
+             * Rack
+             * @description Its rack, if its iDRAC was told.
+             */
+            rack: string | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             */
+            enclosure_count: number;
+            /**
+             * Default Credentials
+             * @description Signed in to with the factory credentials: change them.
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted: pinned (approved), ca, or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's SHA-256.
+             */
+            pinned_sha256: string | null;
+            /** @description A certificate it presented that is not trusted, waiting for approval. */
+            presented: components["schemas"]["PresentedOut"] | null;
+            /**
+             * Error
+             * @description Why the last check did not read it.
+             */
+            error: string | null;
+            /**
+             * Checked At
+             * @description The last check.
+             */
+            checked_at: string | null;
+            /**
+             * Last Read At
+             * @description The last check that read it.
+             */
+            last_read_at: string | null;
+            /**
+             * Report
+             * @description The latest health report (redfish_sdk.HealthReport): identity, location, subsystems, storage controllers with drives and volumes, power and cooling, power drawn, storage enclosures, active alerts, event log.
+             */
+            report: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Checks
+             * @description Recent checks, newest first.
+             */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * ServerIdentity
+         * @description Which server it is, as its management controller says.
+         */
+        ServerIdentity: {
+            /**
+             * Manufacturer
+             * @description e.g. Dell Inc.
+             */
+            manufacturer?: string | null;
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model?: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag?: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number?: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if known.
+             */
+            host_name?: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation?: string | null;
+            /**
+             * Firmware
+             * @description The controller's firmware.
+             */
+            firmware?: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state?: string | null;
+        };
+        /**
+         * ServerLocation
+         * @description Where a server is, if its controller was told.
+         */
+        ServerLocation: {
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room?: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row?: string | null;
+            /**
+             * Rack
+             * @description Rack.
+             */
+            rack?: string | null;
+            /**
+             * Rack Unit
+             * @description Its lowest U in the rack.
+             */
+            rack_unit?: number | null;
+        };
+        /**
+         * ServerOut
+         * @description One server: its latest health, for the Infrastructure page.
+         */
+        ServerOut: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Kind
+             * @description idrac.
+             */
+            kind: string;
+            /**
+             * Address
+             * @description Its management controller's address.
+             */
+            address: string;
+            /**
+             * Status
+             * @description One word for the page: critical or warning (its health, or any problem), ok, attention (the last check did not read it), pending (not checked yet).
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Check State
+             * @description pending, ok, untrusted, sign_in_failed, unreachable or error.
+             */
+            check_state: string;
+            /**
+             * Health
+             * @description The overall rollup.
+             */
+            health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Storage Health
+             * @description Storage's.
+             */
+            storage_health: ("OK" | "Warning" | "Critical") | null;
+            /**
+             * Critical Count
+             * @description Critical problems at the last read.
+             */
+            critical_count: number;
+            /**
+             * Warning Count
+             * @description Warnings at the last read.
+             */
+            warning_count: number;
+            /**
+             * Problems
+             * @description Everything not OK, worst first.
+             */
+            problems: components["schemas"]["ServerProblem"][];
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Service Tag
+             * @description Dell's service tag.
+             */
+            service_tag: string | null;
+            /**
+             * Serial Number
+             * @description The serial number.
+             */
+            serial_number: string | null;
+            /**
+             * Host Name
+             * @description The OS host name, if the iDRAC knows it.
+             */
+            host_name: string | null;
+            /**
+             * Generation
+             * @description iDRAC8, iDRAC9 or iDRAC10.
+             */
+            generation: string | null;
+            /**
+             * Firmware
+             * @description The iDRAC's firmware version.
+             */
+            firmware: string | null;
+            /**
+             * Power State
+             * @description On, Off, ...
+             */
+            power_state: string | null;
+            /**
+             * Power Watts
+             * @description What it drew at the last read.
+             */
+            power_watts: number | null;
+            /**
+             * Power Average Watts
+             * @description Its iDRAC's average over its own window (iDRAC8, 9).
+             */
+            power_average_watts: number | null;
+            /**
+             * Power Peak Watts
+             * @description The peak over that window.
+             */
+            power_peak_watts: number | null;
+            /**
+             * Power Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            power_capacity_watts: number | null;
+            /**
+             * Location
+             * @description Where it is, in words: 'DC1 Hall 2, row 3, rack R12, U20'.
+             */
+            location: string | null;
+            /**
+             * Rack
+             * @description Its rack, if its iDRAC was told.
+             */
+            rack: string | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures (MD1400, ...) cabled to it.
+             */
+            enclosure_count: number;
+            /**
+             * Default Credentials
+             * @description Signed in to with the factory credentials: change them.
+             */
+            default_credentials: boolean;
+            /**
+             * Trust
+             * @description How its certificate is trusted: pinned (approved), ca, or none yet.
+             * @enum {string}
+             */
+            trust: "pinned" | "ca" | "none";
+            /**
+             * Pinned Sha256
+             * @description The approved certificate's SHA-256.
+             */
+            pinned_sha256: string | null;
+            /** @description A certificate it presented that is not trusted, waiting for approval. */
+            presented: components["schemas"]["PresentedOut"] | null;
+            /**
+             * Error
+             * @description Why the last check did not read it.
+             */
+            error: string | null;
+            /**
+             * Checked At
+             * @description The last check.
+             */
+            checked_at: string | null;
+            /**
+             * Last Read At
+             * @description The last check that read it.
+             */
+            last_read_at: string | null;
+        };
+        /**
+         * ServerPower
+         * @description What a server draws, as its management controller reads it.
+         */
+        ServerPower: {
+            /**
+             * Watts
+             * @description Now.
+             */
+            watts?: number | null;
+            /**
+             * Average Watts
+             * @description The controller's own average over its window (iDRAC8, 9).
+             */
+            average_watts?: number | null;
+            /**
+             * Peak Watts
+             * @description The peak over that window.
+             */
+            peak_watts?: number | null;
+            /**
+             * Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            capacity_watts?: number | null;
+        };
+        /**
+         * ServerPowerOut
+         * @description One server's draw.
+         */
+        ServerPowerOut: {
+            /**
+             * Name
+             * @description blt's name for it.
+             */
+            name: string;
+            /**
+             * Status
+             * @description As on the server list.
+             * @enum {string}
+             */
+            status: "critical" | "warning" | "ok" | "attention" | "pending";
+            /**
+             * Model
+             * @description e.g. PowerEdge R750.
+             */
+            model: string | null;
+            /**
+             * Location
+             * @description Where it is, in words.
+             */
+            location: string | null;
+            /**
+             * Room
+             * @description Data centre and room.
+             */
+            room: string | null;
+            /**
+             * Row
+             * @description Row or aisle.
+             */
+            row: string | null;
+            /**
+             * Rack
+             * @description Rack.
+             */
+            rack: string | null;
+            /**
+             * Rack Unit
+             * @description Its lowest U.
+             */
+            rack_unit: number | null;
+            /**
+             * Watts
+             * @description What it drew at its last read.
+             */
+            watts: number | null;
+            /**
+             * Current
+             * @description Its last read is recent (the last hour): counted in the total now.
+             */
+            current: boolean;
+            /**
+             * Average Watts
+             * @description Its average over the window.
+             */
+            average_watts: number | null;
+            /**
+             * Peak Watts
+             * @description The highest read in the window.
+             */
+            peak_watts: number | null;
+            /**
+             * Capacity Watts
+             * @description What its power supplies can deliver.
+             */
+            capacity_watts: number | null;
+            /**
+             * Energy Kwh
+             * @description Energy over the window, from the checks that read it.
+             */
+            energy_kwh: number | null;
+            /**
+             * Enclosure Count
+             * @description Storage enclosures cabled to it.
+             */
+            enclosure_count: number;
+        };
+        /**
+         * ServerProblem
+         * @description One thing not OK on a server, in words.
+         */
+        ServerProblem: {
+            /**
+             * Severity
+             * @description Warning or Critical.
+             * @enum {string}
+             */
+            severity: "Warning" | "Critical";
+            /**
+             * Area
+             * @description system, storage, power, cooling, enclosure or alert.
+             */
+            area: string;
+            /**
+             * Text
+             * @description What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'.
+             */
+            text: string;
+        };
+        /**
          * SlotsOut
          * @description The collection slots: how many per-source runs may collect at once,
          *     and how many Prefect counts as taken.
@@ -4358,6 +6658,63 @@ export interface components {
              * @description Slots Prefect counts as taken.
              */
             active: number;
+        };
+        /**
+         * SnowflakeTargetOut
+         * @description Where the mirror copies to: the Prefect block's names, never its key.
+         */
+        SnowflakeTargetOut: {
+            /**
+             * Configured
+             * @description False: no block yet, so scheduled runs do nothing (deploy/snowflake.sh setup).
+             */
+            configured: boolean;
+            /**
+             * Block
+             * @description The block's name.
+             * @example default
+             */
+            block: string;
+            /**
+             * Account
+             * @description The account identifier.
+             * @example myorg-myaccount
+             */
+            account?: string | null;
+            /**
+             * User
+             * @description The user it signs in as.
+             * @example BLT_MIRROR
+             */
+            user?: string | null;
+            /**
+             * Role
+             * @description The role it uses, if set.
+             */
+            role?: string | null;
+            /**
+             * Warehouse
+             * @description The warehouse the loads run on.
+             * @example COMPUTE_WH
+             */
+            warehouse?: string | null;
+            /**
+             * Database
+             * @description The database the tables go in.
+             * @example ANALYTICS
+             */
+            database?: string | null;
+            /**
+             * Schema
+             * @description The schema the tables go in.
+             * @example BLT
+             */
+            schema?: string | null;
+            /**
+             * Table Prefix
+             * @description Put before every table.
+             */
+            table_prefix?: string | null;
         };
         /**
          * SourceBlockOut
@@ -4554,6 +6911,61 @@ export interface components {
              * @description When blt first collected from it.
              */
             created_at: string;
+            /**
+             * Last Collected At
+             * @description When its latest succeeded collection run (of any mode) finished; null if none has.
+             */
+            last_collected_at?: string | null;
+            /**
+             * Overdue
+             * @description No collection run has succeeded within `overdue_hours` - counting from when the source was first seen, if none ever has.
+             * @default false
+             */
+            overdue: boolean;
+            /**
+             * Last Jobs Collected At
+             * @description When its latest succeeded job-collection run (any mode but inventory) ended.
+             */
+            last_jobs_collected_at?: string | null;
+            /**
+             * Jobs Overdue
+             * @description No job-collection run has succeeded within `overdue_hours` (counting from when the source was first seen, if none ever has). With `overdue` false, its inventory runs are getting through while its job collection is not.
+             * @default false
+             */
+            jobs_overdue: boolean;
+            /**
+             * Last Jobs Status
+             * @description How its latest job-collection run went: running, succeeded, failed, ...
+             */
+            last_jobs_status?: string | null;
+            /**
+             * Last Inventory Status
+             * @description How its latest inventory run went; null if it never had one.
+             */
+            last_inventory_status?: string | null;
+        };
+        /**
+         * SourceParameter
+         * @description The parameter of a deployment's flow that names a source, so a
+         *     form can offer that product's sources rather than a text box.
+         */
+        SourceParameter: {
+            /**
+             * Name
+             * @description The parameter, e.g. commcell or primaries.
+             */
+            name: string;
+            /**
+             * Source Type
+             * @description The product whose sources it names.
+             * @enum {string}
+             */
+            source_type: "commvault" | "rubrik" | "netbackup";
+            /**
+             * Many
+             * @description True: a list of sources; false: exactly one.
+             */
+            many: boolean;
         };
         /**
          * SourceTiming
@@ -4631,6 +7043,64 @@ export interface components {
              * @description The targets, each as it was at collected_at.
              */
             targets: components["schemas"]["StorageIn"][];
+        };
+        /**
+         * StorageFlows
+         * @description Where NetBackup's data went in the window, and every pool's use.
+         */
+        StorageFlows: {
+            /**
+             * Primary
+             * @description The one primary shown, through its SLPs; none: all.
+             */
+            primary?: string | null;
+            /**
+             * Primaries
+             * @description The NetBackup primaries there are to pick from.
+             */
+            primaries: string[];
+            /**
+             * Since
+             * Format: date-time
+             * @description Jobs that ended from here...
+             */
+            since: string;
+            /**
+             * Until
+             * Format: date-time
+             * @description ...to here.
+             */
+            until: string;
+            /**
+             * Nodes
+             * @description Where data came from and where it landed.
+             */
+            nodes: components["schemas"]["FlowNode"][];
+            /**
+             * Links
+             * @description How much went from each to each.
+             */
+            links: components["schemas"]["FlowLink"][];
+            /**
+             * Paths
+             * @description Each way data went, end to end.
+             */
+            paths: components["schemas"]["FlowPath"][];
+            /**
+             * Targets
+             * @description Every NetBackup pool, with its use and trend - also those nothing wrote to in the window.
+             */
+            targets: components["schemas"]["StorageOut"][];
+            /**
+             * Unmatched Replications
+             * @description Replication jobs whose import on the other primary is not collected (yet): drawn to the storage unit the job names.
+             */
+            unmatched_replications: number;
+            /**
+             * Unknown Sources
+             * @description Copy jobs whose source neither the job, its SLP nor its backup job tells.
+             */
+            unknown_sources: number;
         };
         /**
          * StorageIn
@@ -4991,6 +7461,20 @@ export interface components {
             full_at?: string | null;
         };
         /**
+         * TrustIn
+         * @description Which certificate to trust: the one on record, by its fingerprint.
+         * @example {
+         *       "sha256": "E9:75:57:6C:44:4D:9E:D0:AD:64:C7:62:AC:8A:1E:D0:EF:73:20:9E:49:2F:B2:DE:EF:17:58:A8:AD:04:23:D7"
+         *     }
+         */
+        TrustIn: {
+            /**
+             * Sha256
+             * @description The fingerprint of the certificate the server presented, as shown: it must still be the one on record.
+             */
+            sha256: string;
+        };
+        /**
          * UpsertResult
          * @description What a batch did.
          */
@@ -5084,10 +7568,10 @@ export interface components {
             instance?: string | null;
             /**
              * Kind
-             * @description client, instance or database.
+             * @description client, instance, database or vm.
              * @enum {string}
              */
-            kind: "client" | "instance" | "database";
+            kind: "client" | "instance" | "database" | "vm";
             /**
              * Name
              * @description Its name, as the source shows it.
@@ -5161,6 +7645,8 @@ export interface operations {
             query?: {
                 /** @description Only this product's sources. */
                 type?: string | null;
+                /** @description A source with no succeeded collection run this recent is overdue. */
+                overdue_hours?: number;
             };
             header?: never;
             path?: never;
@@ -5414,6 +7900,49 @@ export interface operations {
             };
         };
     };
+    get_flows_v1_storage_flows_get: {
+        parameters: {
+            query?: {
+                /** @description Jobs that ended in the last so many days. */
+                days?: number;
+                /** @description One NetBackup primary, drawn pool -> SLP -> pool; leave out for all. */
+                primary?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageFlows"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_storage_v1_storage__storage_id__get: {
         parameters: {
             query?: never;
@@ -5507,6 +8036,190 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Problem"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assets_v1_assets_get: {
+        parameters: {
+            query?: {
+                /** @description A protected asset with no backup this recent is stale. */
+                stale_days?: number;
+                /** @description One product. */
+                source_type?: ("commvault" | "rubrik" | "netbackup") | null;
+                /** @description One CommCell or account. */
+                source?: string | null;
+                /** @description Repeat for several. */
+                kind?: ("host" | "vm" | "database" | "instance" | "file_system" | "m365" | "other")[] | null;
+                /** @description Repeat for several: `?verdict=unprotected`. */
+                verdict?: ("protected" | "stale" | "unprotected" | "excluded" | "unknown")[] | null;
+                /** @description Part of its name, any case. */
+                name?: string | null;
+                /** @description false: things the latest inventory no longer lists. */
+                present?: boolean;
+                /** @description Page size. */
+                limit?: number;
+                /** @description Rows to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_v1_assets_summary_get: {
+        parameters: {
+            query?: {
+                /** @description A protected asset with no backup this recent is stale. */
+                stale_days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSummary"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tables_v1_mirror_tables_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorTable"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_rows_v1_mirror_tables__schema___table__rows_get: {
+        parameters: {
+            query?: {
+                /** @description Only rows written at or after this; ignored for `full` tables. */
+                changed_since?: string | null;
+                /** @description The last page's `next_cursor`. */
+                cursor?: string | null;
+                /** @description Page size. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The table's schema, as `/tables` lists it. */
+                schema: string;
+                /** @description The table, as `/tables` lists it. */
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorPage"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such table. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -6398,6 +9111,604 @@ export interface operations {
             };
         };
     };
+    list_servers_v1_infrastructure_servers_get: {
+        parameters: {
+            query?: {
+                /** @description Only servers in this state. */
+                status?: ("critical" | "warning" | "ok" | "attention" | "pending") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_server_v1_infrastructure_servers__server_name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerDetail"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_power_v1_infrastructure_power_get: {
+        parameters: {
+            query?: {
+                /** @description The window, in hours (up to 90 days). */
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PowerOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_check_v1_infrastructure_servers__server_name__checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServerCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blocks_v1_admin_infrastructure_servers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdracOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_server_v1_admin_infrastructure_servers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdracIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A server by that name exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_server_v1_admin_infrastructure_servers__server_name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_server_v1_admin_infrastructure_servers__server_name__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdracPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdracOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_server_v1_admin_infrastructure_servers__server_name__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The check's deployment is not registered yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trust_server_v1_admin_infrastructure_servers__server_name__trust_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the server (its block's name). */
+                server_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrustIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such certificate on record, or it changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_runs_v1_snowflake_runs_get: {
+        parameters: {
+            query?: {
+                /** @description How many runs. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorRunOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_run_v1_snowflake_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MirrorRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorRunOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_target_v1_admin_snowflake_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowflakeTargetOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     last_run_v1_sources_commvault__source_name__last_run_get: {
         parameters: {
             query?: never;
@@ -6852,7 +10163,7 @@ export interface operations {
     list_objects_v1_sources_commvault__source_name__objects_get: {
         parameters: {
             query?: {
-                /** @description client, instance or database. */
+                /** @description client, instance, database or vm. */
                 kind?: string | null;
                 /** @description false: things the latest inventory no longer lists. */
                 present?: boolean | null;
@@ -7789,6 +11100,216 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_slps_v1_sources_netbackup__source_name__slps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the NetBackup primary - its Prefect block's name, not necessarily the primary's host name. Made the first time a run is started for it. */
+                source_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetBackupSlpOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown primary */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_slps_v1_sources_netbackup__source_name__slps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the NetBackup primary - its Prefect block's name, not necessarily the primary's host name. Made the first time a run is started for it. */
+                source_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetBackupSlpBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsertResult"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_objects_v1_sources_netbackup__source_name__objects_get: {
+        parameters: {
+            query?: {
+                /** @description host, vm, instance or database. */
+                kind?: ("host" | "vm" | "instance" | "database") | null;
+                /** @description protected, unprotected or excluded. */
+                protection?: string | null;
+                /** @description Part of its name, any case. */
+                name?: string | null;
+                /** @description false: things the latest inventory no longer lists. */
+                present?: boolean | null;
+                /** @description Page size. */
+                limit?: number;
+                /** @description Rows to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description blt's name for the NetBackup primary - its Prefect block's name, not necessarily the primary's host name. Made the first time a run is started for it. */
+                source_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetBackupObjectOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown primary */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upsert_objects_v1_sources_netbackup__source_name__objects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description blt's name for the NetBackup primary - its Prefect block's name, not necessarily the primary's host name. Made the first time a run is started for it. */
+                source_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetBackupObjectBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsertResult"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown primary or run */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A parent the batch names has not been sent yet */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

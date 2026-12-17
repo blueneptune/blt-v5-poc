@@ -16,7 +16,9 @@ export interface NavItem {
 export const NAV: NavItem[] = [
 	{ label: 'Overview', href: '/' },
 	{ label: 'Jobs', href: '/jobs' },
+	{ label: 'Assets', href: '/assets' },
 	{ label: 'Storage', href: '/storage' },
+	{ label: 'Infrastructure', short: 'Infra', href: '/infrastructure' },
 	{ label: 'Sources', href: '/sources' },
 	{
 		label: 'Administration',
@@ -25,7 +27,9 @@ export const NAV: NavItem[] = [
 		role: 'admin',
 		children: [
 			{ label: 'Sources', href: '/admin/sources', role: 'admin' },
+			{ label: 'Infrastructure', href: '/admin/infrastructure', role: 'admin' },
 			{ label: 'Schedules', href: '/admin/schedules', role: 'admin' },
+			{ label: 'Snowflake', href: '/admin/snowflake', role: 'admin' },
 			{ label: 'Runs', href: '/admin/runs', role: 'admin' }
 		]
 	}

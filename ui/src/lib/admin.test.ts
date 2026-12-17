@@ -53,7 +53,7 @@ describe('certificates in a log', () => {
 	});
 });
 
-import { parameterFields, parameterValues } from './admin';
+import { parameterFields, parameterValues, pickedText, pickerFallback, sourceNames } from './admin';
 
 describe('run-now parameters', () => {
 	const schema = {
@@ -90,6 +90,48 @@ describe('run-now parameters', () => {
 		form.set('param:commcell', 'x');
 		form.set('param:wait_minutes', 'soon');
 		expect(() => parameterValues(fields, form)).toThrow('must be a number');
+	});
+
+	it('reads a list from checked boxes, and none checked as the default', () => {
+		const fields = parameterFields(schema);
+		const form = new FormData();
+		form.set('param:commcell', 'cv-toaster');
+		expect(parameterValues(fields, form)).toEqual({ commcell: 'cv-toaster' });
+		form.append('param:commcells', 'cv-a');
+		form.append('param:commcells', 'cv-b');
+		expect(parameterValues(fields, form).commcells).toEqual(['cv-a', 'cv-b']);
+	});
+
+	it('needs a required list to have something checked', () => {
+		const fields = parameterFields({ properties: { primaries: { type: 'array', title: 'Primaries' } }, required: ['primaries'] });
+		const form = new FormData();
+		form.append('param:primaries', ' , ');
+		expect(() => parameterValues(fields, form)).toThrow('Primaries is needed.');
+	});
+});
+
+describe('source pickers', () => {
+	it('say what is picked, or what nothing picked means', () => {
+		expect(pickedText([], 'Every Commvault CommCell (the default)')).toBe('Every Commvault CommCell (the default)');
+		expect(pickedText(['a', 'b'], '-')).toBe('a, b');
+		expect(pickedText(['a', 'b', 'c', 'd'], '-')).toBe('a, b and 2 more');
+	});
+
+	it('offer one product’s sources, by name', () => {
+		const sources = [
+			{ type: 'netbackup', name: 'nbu-z' },
+			{ type: 'commvault', name: 'cv' },
+			{ type: 'netbackup', name: 'nbu-a' }
+		];
+		expect(sourceNames(sources, 'netbackup')).toEqual(['nbu-a', 'nbu-z']);
+		expect(sourceNames(sources, 'rubrik')).toEqual([]);
+	});
+
+	it('name the default for an optional parameter', () => {
+		expect(pickerFallback('netbackup', true, false)).toBe('Every NetBackup primary (the default)');
+		expect(pickerFallback('commvault', false, false)).toBe('The deployment’s default');
+		expect(pickerFallback('rubrik', false, true)).toBe('Choose one');
+		expect(pickerFallback('rubrik', true, true)).toBe('Choose one or more');
 	});
 });
 

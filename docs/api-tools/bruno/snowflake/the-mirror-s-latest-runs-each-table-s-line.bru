@@ -1,0 +1,16 @@
+meta {
+  name: The mirror's latest runs, each table's line
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/snowflake/runs
+  body: none
+  auth: inherit
+}
+
+docs {
+  Newest first. Each run's tables most rows first: what it
+  copied, and whether it read the table whole or only what changed.
+}

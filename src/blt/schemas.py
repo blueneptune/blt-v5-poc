@@ -310,7 +310,10 @@ class RunOut(BaseModel):
     error: str | None = Field(default=None, description="Why a failed run failed.")
 
 
-ObjectKind = Literal["client", "instance", "database"]
+ObjectKind = Literal["client", "instance", "database", "vm"]
+# The source's own view of whether something is protected; how recent
+# its backups are is judged separately.
+Protection = Literal["protected", "unprotected", "excluded"]
 
 
 class ObjectIn(BaseModel):
@@ -323,7 +326,7 @@ class ObjectIn(BaseModel):
     sent - clients before instances before databases.
     """
 
-    kind: ObjectKind = Field(description="client, instance or database.")
+    kind: ObjectKind = Field(description="client, instance, database or vm.")
     source_key: str = Field(description="The source's own stable id for it, unique per kind.")
     name: str = Field(description="Its name, as the source shows it.")
     parent_kind: ObjectKind | None = Field(
@@ -343,6 +346,14 @@ class ObjectIn(BaseModel):
     last_full_job_id: int | None = Field(
         default=None,
         description="The last full backup job that included it, where the source says.",
+    )
+    plan: str | None = Field(
+        default=None, description="The plan (or policy, SLA) the source protects it under."
+    )
+    protection: Protection | None = Field(
+        default=None,
+        description="protected, unprotected or excluded, as the source sees it. "
+        "Null where the source does not say (an instance).",
     )
     attributes: dict[str, Any] = Field(
         default_factory=dict, description="Anything else the source says about it."
@@ -395,7 +406,7 @@ class ObjectOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str = Field(description="blt's id for the object (a UUID).")
-    kind: ObjectKind = Field(description="client, instance or database.")
+    kind: ObjectKind = Field(description="client, instance, database or vm.")
     source_key: str = Field(description="The source's own stable id for it, unique per kind.")
     name: str = Field(description="Its name, as the source shows it.")
     parent_id: str | None = Field(
@@ -411,6 +422,12 @@ class ObjectOut(BaseModel):
     )
     last_backup_job_id: int | None = Field(
         default=None, description="The job that took that backup."
+    )
+    plan: str | None = Field(
+        default=None, description="The plan (or policy, SLA) the source protects it under."
+    )
+    protection: Protection | None = Field(
+        default=None, description="protected, unprotected or excluded, as the source sees it."
     )
     present: bool = Field(
         description="Listed by the latest inventory. False: it was known, and is gone."
@@ -487,7 +504,7 @@ class ValidationRow(BaseModel):
     instance: str | None = Field(
         default=None, description="The instance, for instances and databases."
     )
-    kind: ObjectKind = Field(description="client, instance or database.")
+    kind: ObjectKind = Field(description="client, instance, database or vm.")
     name: str = Field(description="Its name, as the source shows it.")
     app_type: str | None = Field(
         default=None,
@@ -671,3 +688,135 @@ class StorageBatch(BaseModel):
         ),
     )
     targets: list[StorageIn] = Field(description="The targets, each as it was at collected_at.")
+
+
+# --- infrastructure health (docs/infrastructure.md) -----------------------
+
+# How a server's last check went: read; its certificate not trusted (an
+# admin approves the one it presented); sign-in refused; not reached; or
+# anything else.
+CheckState = Literal["ok", "untrusted", "sign_in_failed", "unreachable", "error"]
+ServerHealth = Literal["OK", "Warning", "Critical"]
+ServerTrust = Literal["pinned", "ca", "none"]
+
+
+class ServerProblem(BaseModel):
+    """One thing not OK on a server, in words."""
+
+    severity: Literal["Warning", "Critical"] = Field(description="Warning or Critical.")
+    area: str = Field(description="system, storage, power, cooling, enclosure or alert.")
+    text: str = Field(description="What is wrong, e.g. 'Drive Physical Disk 0:1:2 (Failed)'.")
+
+
+class ServerIdentity(BaseModel):
+    """Which server it is, as its management controller says."""
+
+    manufacturer: str | None = Field(default=None, description="e.g. Dell Inc.")
+    model: str | None = Field(default=None, description="e.g. PowerEdge R750.")
+    service_tag: str | None = Field(default=None, description="Dell's service tag.")
+    serial_number: str | None = Field(default=None, description="The serial number.")
+    host_name: str | None = Field(default=None, description="The OS host name, if known.")
+    generation: str | None = Field(default=None, description="iDRAC8, iDRAC9 or iDRAC10.")
+    firmware: str | None = Field(default=None, description="The controller's firmware.")
+    power_state: str | None = Field(default=None, description="On, Off, ...")
+
+
+class ServerPower(BaseModel):
+    """What a server draws, as its management controller reads it."""
+
+    watts: float | None = Field(default=None, description="Now.")
+    average_watts: float | None = Field(
+        default=None, description="The controller's own average over its window (iDRAC8, 9)."
+    )
+    peak_watts: float | None = Field(default=None, description="The peak over that window.")
+    capacity_watts: float | None = Field(
+        default=None, description="What its power supplies can deliver."
+    )
+
+
+class ServerLocation(BaseModel):
+    """Where a server is, if its controller was told."""
+
+    room: str | None = Field(default=None, description="Data centre and room.")
+    row: str | None = Field(default=None, description="Row or aisle.")
+    rack: str | None = Field(default=None, description="Rack.")
+    rack_unit: int | None = Field(default=None, description="Its lowest U in the rack.")
+
+
+class PresentedCertificate(BaseModel):
+    """The certificate a server presented that is not trusted yet: an
+    admin compares the fingerprint and approves it, or not."""
+
+    pem: str = Field(description="The certificate, PEM.")
+    sha256: str = Field(description="Its SHA-256 fingerprint, colon-separated hex.")
+    subject: str = Field(description="Its subject's common name.")
+    not_after: AwareDatetime | None = Field(default=None, description="When it expires.")
+
+
+class ServerCheckIn(BaseModel):
+    """One check of one server, as the check flow posts it."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "checked_at": "2026-12-08T14:04:00Z",
+                    "address": "https://idrac-r750-db01.example.com",
+                    "check_state": "ok",
+                    "health": "Critical",
+                    "storage_health": "Critical",
+                    "problems": [
+                        {
+                            "severity": "Critical",
+                            "area": "storage",
+                            "text": "Drive Physical Disk 0:1:2 (Failed) is Critical",
+                        }
+                    ],
+                    "identity": {
+                        "model": "PowerEdge R750",
+                        "service_tag": "ABC1234",
+                        "generation": "iDRAC9",
+                        "firmware": "7.00.00.181",
+                        "power_state": "On",
+                    },
+                    "power": {
+                        "watts": 533,
+                        "average_watts": 527,
+                        "peak_watts": 570,
+                        "capacity_watts": 1100,
+                    },
+                    "location": {"room": "DC1 Hall 2", "row": "3", "rack": "R12", "rack_unit": 20},
+                    "enclosure_count": 1,
+                    "default_credentials": False,
+                    "trust": "pinned",
+                }
+            ]
+        }
+    )
+
+    checked_at: AwareDatetime = Field(description="When the check ran.")
+    address: str = Field(description="The management controller's address.")
+    check_state: CheckState = Field(description="How the check went.")
+    health: ServerHealth | None = Field(default=None, description="The overall rollup.")
+    storage_health: ServerHealth | None = Field(
+        default=None, description="The worst of the storage controllers, drives and volumes."
+    )
+    problems: list[ServerProblem] = Field(default=[], description="Everything not OK.")
+    identity: ServerIdentity | None = Field(default=None, description="Set when read.")
+    report: dict[str, Any] | None = Field(
+        default=None, description="The whole health report (redfish_sdk.HealthReport), as JSON."
+    )
+    power: ServerPower | None = Field(default=None, description="What it draws, when read.")
+    location: ServerLocation | None = Field(default=None, description="Where it is, when known.")
+    enclosure_count: int = Field(
+        default=0, description="Storage enclosures (MD1400, ...) cabled to it."
+    )
+    default_credentials: bool = Field(
+        default=False, description="It is signed in to with the factory credentials."
+    )
+    trust: ServerTrust = Field(description="How its certificate is trusted.")
+    pinned_sha256: str | None = Field(default=None, description="The pinned certificate's.")
+    presented: PresentedCertificate | None = Field(
+        default=None, description="An untrusted certificate it presented, for an admin to approve."
+    )
+    error: str | None = Field(default=None, description="Why the check did not read it.")

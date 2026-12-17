@@ -4,15 +4,18 @@ import { reason, refused, requireAdmin } from '$lib/server/admin';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const [result, health] = await Promise.all([
+	const [result, health, sources] = await Promise.all([
 		locals.api.GET('/v1/admin/deployments'),
-		locals.api.GET('/v1/admin/runs/health')
+		locals.api.GET('/v1/admin/runs/health'),
+		locals.api.GET('/v1/admin/sources')
 	]);
 	return {
 		deployments: result.data ?? [],
 		problem: result.data ? null : reason(result.error, result.response),
 		// Only a panel: the page works without it.
-		health: health.data ?? null
+		health: health.data ?? null,
+		// For the run-now form's source pickers; without them, text boxes.
+		sources: (sources.data ?? []).map((s) => ({ type: s.type, name: s.name }))
 	};
 };
 

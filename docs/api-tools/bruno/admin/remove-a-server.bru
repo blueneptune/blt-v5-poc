@@ -1,0 +1,16 @@
+meta {
+  name: Remove a server
+  type: http
+  seq: 22
+}
+
+delete {
+  url: {{baseUrl}}/v1/admin/infrastructure/servers/{{server_name}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  Removes its block and its health history: it is no longer
+  checked or shown.
+}

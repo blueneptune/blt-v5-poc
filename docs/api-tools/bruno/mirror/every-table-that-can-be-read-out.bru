@@ -1,0 +1,16 @@
+meta {
+  name: Every table that can be read out
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/mirror/tables
+  body: none
+  auth: inherit
+}
+
+docs {
+  The common, commvault, rubrik and netbackup schemas' tables,
+  each with its columns and primary key.
+}

@@ -1,6 +1,6 @@
 [project]
 name = "blt"
-version = "2026.11.13.1"
+version = "2026.12.08"
 description = "Commvault job-history collector: per-CommCell collection script, FastAPI ingest API, Postgres store."
 requires-python = ">=3.12"
 # Only what both halves share (the API schemas in blt.schemas). Everything
@@ -26,6 +26,7 @@ api = [
 collector = [
     "commvault-sdk",
     "netbackup-sdk",
+    "redfish-sdk",
     "rubrik-sdk",
     "sdk-primer",
 ]
@@ -33,7 +34,13 @@ collector = [
 # Installed in the worker image; builds on the collector.
 prefect = [
     "blt[collector]",
+    "blt[snowflake]",
     "prefect>=3.4",
+]
+# Copying blt's database to Snowflake (docs/snowflake.md): key-pair sign-in,
+# PUT and COPY. Comes with "prefect", since the mirror is a flow.
+snowflake = [
+    "snowflake-connector-python>=3.12",
 ]
 # A Kubernetes work pool: each flow run its own pod (docs/kubernetes.md).
 # Installed in the worker image beside "prefect"; unused under podman.
@@ -50,6 +57,7 @@ blt-prefect-import = "blt.flows.importer:main"
 blt-prefect-block = "blt.flows.manage:main"
 blt-rubrik = "blt.rubrik.cli:main"
 blt-netbackup = "blt.netbackup.cli:main"
+blt-snowflake = "blt.snowflake.cli:main"
 blt-openapi = "blt.api.openapi:main"
 blt-api-collections = "blt.api.collections:main"
 
@@ -71,6 +79,8 @@ commvault-sdk = { git = "https://github.com/blueneptune/yoki-py-commvault-sdk.gi
 netbackup-sdk = { git = "https://github.com/blueneptune/yoki-py-netbackup-sdk.git", tag = "v0.2.2" }
 # The Rubrik SDK (yoki-py-rubrik-sdk), pinned to a tag like the others.
 rubrik-sdk = { git = "https://github.com/blueneptune/yoki-py-rubrik-sdk.git", tag = "v0.3.1" }
+# The Redfish SDK (blueneptune-yoki-py-redfish-sdk): server health from iDRACs.
+redfish-sdk = { git = "https://github.com/blueneptune/blueneptune-yoki-py-redfish-sdk.git", tag = "v0.2.0" }
 
 [build-system]
 requires = ["hatchling"]

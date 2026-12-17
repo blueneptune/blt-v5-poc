@@ -261,7 +261,7 @@
       "_type": "request",
       "parentId": "fld_4ba30cbac7a159f0b7ae",
       "name": "Every source blt collects from",
-      "description": "Every CommCell and RSC account blt has collected from, of any\nproduct, with the id that stands for it everywhere. A source\nappears the first time a run is started for it.",
+      "description": "Every CommCell, RSC account and NetBackup primary blt has\ncollected from, with the id that stands for it everywhere, when it\nwas last collected, and whether that is overdue. A source appears\nthe first time a run is started for it.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sources",
       "parameters": [],
@@ -354,6 +354,23 @@
       "body": {}
     },
     {
+      "_id": "req_babd6354bc7e53309c3a",
+      "_type": "request",
+      "parentId": "fld_aeeb07d4af0450a0ba33",
+      "name": "Where NetBackup's data goes: backups and copies per pool",
+      "description": "For the Storage page's Sankey: what each NetBackup primary's\nbackups wrote into each disk pool, and what was copied from one\npool to another - duplicated on one primary, or replicated to\nanother (matched to that primary's import of the same image) -\nwith every pool's use and trend. Bytes as the jobs report them,\nbefore deduplication.\n\nWith `primary`, that primary's copies only, in three columns: the\npool each is read from, the SLP that made it, and the pool it\nlands in (on that primary or the one it replicates to).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/storage/flows",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
       "_id": "req_3d89c09b87c85fb9bf42",
       "_type": "request",
       "parentId": "fld_aeeb07d4af0450a0ba33",
@@ -434,6 +451,86 @@
         "mimeType": "application/json",
         "text": "{\n  \"collected_at\": \"2026-11-05T14:27:00Z\",\n  \"targets\": [\n    {\n      \"capacity_bytes\": 1099509530624,\n      \"free_bytes\": 1075347718144,\n      \"hosts\": [\n        \"ma01\"\n      ],\n      \"kind\": \"dedupe\",\n      \"name\": \"pool-01\",\n      \"product_key\": \"2\",\n      \"product_type\": \"DEDUPLICATION\",\n      \"status\": \"Online\"\n    }\n  ]\n}"
       }
+    },
+    {
+      "_id": "fld_0af63ae8e2da5edc9186",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "assets"
+    },
+    {
+      "_id": "req_42141c5c95335c0e8d79",
+      "_type": "request",
+      "parentId": "fld_0af63ae8e2da5edc9186",
+      "name": "Every asset every source knows of, with its verdict",
+      "description": "By source, kind, then name. The `X-Total-Count` header holds\nhow many match, for paging.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/assets",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_c353fa8890055dbcafde",
+      "_type": "request",
+      "parentId": "fld_0af63ae8e2da5edc9186",
+      "name": "How many assets of each kind, by source and verdict",
+      "description": "Counts of what the latest inventories list (present rows only).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/assets/summary",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "fld_df3e281ae33251c8b0a4",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "mirror"
+    },
+    {
+      "_id": "req_0c57307a132b5fb0b95f",
+      "_type": "request",
+      "parentId": "fld_df3e281ae33251c8b0a4",
+      "name": "Every table that can be read out",
+      "description": "The common, commvault, rubrik and netbackup schemas' tables,\neach with its columns and primary key.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/mirror/tables",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_ad45f100cb7157b3828e",
+      "_type": "request",
+      "parentId": "fld_df3e281ae33251c8b0a4",
+      "name": "A table's rows, changed since a time",
+      "description": "Oldest change first. Read on with `next_cursor` until it is\nnull. A row written again while a reader pages moves to the end,\nso it is read again there, never missed.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/mirror/tables/{{ _.schema }}/{{ _.table }}/rows",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
     },
     {
       "_id": "fld_666d521f53055df38c19",
@@ -795,6 +892,274 @@
         }
       ],
       "body": {}
+    },
+    {
+      "_id": "req_aba3a4f0cf7c57629776",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Every server's block",
+      "description": "Each server's block - address, user, how its certificate is\ntrusted - never its password.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_db6337400ead5252b7fb",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Add a server",
+      "description": "Saves the server's block and starts its first check. Without a\nCA, that check fetches the certificate the iDRAC presents (no\nsign-in is sent) for an admin to approve on the Infrastructure\npage; nothing is read until then.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"address\": \"idrac-r750-db01.example.com\",\n  \"name\": \"r750-db01\",\n  \"password\": \"its-own-password\",\n  \"username\": \"blt-monitor\"\n}"
+      }
+    },
+    {
+      "_id": "req_99741206b41a5ebea00a",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Change a server's block",
+      "description": "Changes only the fields given: a new password, address, CA,\ncollector, or whether the schedule checks it. clear_pin forgets\nthe approved certificate, so the next check offers the one the\nserver presents for approval again.",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"password\": \"the-new-one\"\n}"
+      }
+    },
+    {
+      "_id": "req_beee8e36eed35c62a193",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Remove a server",
+      "description": "Removes its block and its health history: it is no longer\nchecked or shown.",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_f9fe75ad292352d1bdde",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Check a server now",
+      "description": "Starts blt-idrac-check-servers for this server, on the worker\nthat reaches it. Its result shows on the Infrastructure page when\nthe run ends, in a few seconds.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}/check",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_4679f2aa6c0c5a91812d",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Trust the certificate a server presented",
+      "description": "Pins the certificate the last check found, after you have\ncompared its fingerprint with the iDRAC's own (iDRAC Settings ->\nServices -> Web Server -> SSL certificate, or the server's records).\nThe fingerprint given must be the one on record, so what was\ncompared is what is pinned. Then checks the server again.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/admin/infrastructure/servers/{{ _.server_name }}/trust",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"sha256\": \"E9:75:57:6C:44:4D:9E:D0:AD:64:C7:62:AC:8A:1E:D0:EF:73:20:9E:49:2F:B2:DE:EF:17:58:A8:AD:04:23:D7\"\n}"
+      }
+    },
+    {
+      "_id": "req_4b16413314b25e39a667",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Where the Snowflake mirror copies to",
+      "description": "The \"blt Snowflake target\" block named default: account,\nuser, role, warehouse, database and schema - never the key.\n`configured` is false until `deploy/snowflake.sh setup` saves it.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/admin/snowflake",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "fld_c80f446549ff5b2da308",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "infrastructure"
+    },
+    {
+      "_id": "req_b92e991905c55c3fb1be",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "Every server, with its latest health",
+      "description": "Each server with its latest health and problems - worst\nfirst: critical, then those the last check could not read, then\nwarning, not checked yet, OK.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_f76aa3268ca150238c35",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "One server: its latest report and recent checks",
+      "description": "The server as on the list, with the whole report its last\nsuccessful check read - storage controllers with each drive and\nvirtual disk, power supplies, fans, temperatures, active alerts and\nthe event log - and its last day of checks.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers/{{ _.server_name }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_24b38411b6ac52098f52",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "What the fleet draws: over time, by server, by rack",
+      "description": "The total every server draws now (those read in the last\nhour), what their supplies can deliver, and over the window: the\nfleet's draw in steps (15 minutes up to two days, hourly up to\ntwo weeks, then six-hourly), each server's average, peak and\nenergy, and what each rack draws now. A server's iDRAC that\ngives no reading is counted in `servers_without`.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/power",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_26b374baef575951ab62",
+      "_type": "request",
+      "parentId": "fld_c80f446549ff5b2da308",
+      "name": "Record one check of a server (the check flow posts here)",
+      "description": "Stores the check: the server's latest state, and a history\nrow (one per checked_at; posting the same check again changes\nnothing more). A server not known yet is added.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/infrastructure/servers/{{ _.server_name }}/checks",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"address\": \"https://idrac-r750-db01.example.com\",\n  \"check_state\": \"ok\",\n  \"checked_at\": \"2026-12-08T14:04:00Z\",\n  \"default_credentials\": false,\n  \"enclosure_count\": 1,\n  \"health\": \"Critical\",\n  \"identity\": {\n    \"firmware\": \"7.00.00.181\",\n    \"generation\": \"iDRAC9\",\n    \"model\": \"PowerEdge R750\",\n    \"power_state\": \"On\",\n    \"service_tag\": \"ABC1234\"\n  },\n  \"location\": {\n    \"rack\": \"R12\",\n    \"rack_unit\": 20,\n    \"room\": \"DC1 Hall 2\",\n    \"row\": \"3\"\n  },\n  \"power\": {\n    \"average_watts\": 527,\n    \"capacity_watts\": 1100,\n    \"peak_watts\": 570,\n    \"watts\": 533\n  },\n  \"problems\": [\n    {\n      \"area\": \"storage\",\n      \"severity\": \"Critical\",\n      \"text\": \"Drive Physical Disk 0:1:2 (Failed) is Critical\"\n    }\n  ],\n  \"storage_health\": \"Critical\",\n  \"trust\": \"pinned\"\n}"
+      }
+    },
+    {
+      "_id": "fld_4c03c390c05f54bfbbc6",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "snowflake"
+    },
+    {
+      "_id": "req_d5f3b82fea78546f8a64",
+      "_type": "request",
+      "parentId": "fld_4c03c390c05f54bfbbc6",
+      "name": "The mirror's latest runs, each table's line",
+      "description": "Newest first. Each run's tables most rows first: what it\ncopied, and whether it read the table whole or only what changed.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/snowflake/runs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_4cf7b1b685bd593a80e6",
+      "_type": "request",
+      "parentId": "fld_4c03c390c05f54bfbbc6",
+      "name": "Record a mirror run (the mirror posts here as it ends)",
+      "description": "Stores the run and a line for each table it copied.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/snowflake/runs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"asset_count\": 2210,\n  \"finished_at\": \"2026-12-17T06:31:40Z\",\n  \"flow_run_id\": \"6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11\",\n  \"full\": false,\n  \"started_at\": \"2026-12-17T06:30:02Z\",\n  \"state\": \"completed\",\n  \"tables\": [\n    {\n      \"rows\": 1520,\n      \"since\": \"2026-12-16T05:30:41Z\",\n      \"table\": \"NETBACKUP_JOB\"\n    },\n    {\n      \"rows\": 12,\n      \"table\": \"NETBACKUP_SLP\"\n    }\n  ],\n  \"target\": \"myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)\"\n}"
+      }
     },
     {
       "_id": "fld_0f140f71ebb95dbb977d",
@@ -1252,7 +1617,7 @@
       "_type": "request",
       "parentId": "fld_5dea2e7090295767a817",
       "name": "Where the last job collection got to",
-      "description": "The primary's watermark and its most recent job run. An unknown\nprimary is not an error: no watermark means do an initial run.",
+      "description": "The primary's watermark and its most recent job run. An unknown\nprimary is not an error: no watermark means do an initial run.\nInventory runs do not count.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/last-run",
       "parameters": [],
@@ -1293,7 +1658,7 @@
       "_type": "request",
       "parentId": "fld_5dea2e7090295767a817",
       "name": "Close a job collection run",
-      "description": "Records how the run went. A succeeded run becomes the new\nwatermark.",
+      "description": "Records how the run went. A succeeded job run becomes the new\nwatermark; a succeeded inventory run marks every object it did not\nlist as no longer present.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/runs/{{ _.run_id }}/finish",
       "parameters": [],
@@ -1344,6 +1709,88 @@
       "description": "Jobs, most recently updated first.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/jobs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_dab7ccf75955578095cc",
+      "_type": "request",
+      "parentId": "fld_5dea2e7090295767a817",
+      "name": "Store every SLP of the primary",
+      "description": "The primary's storage lifecycle policies, all of them: each is\nstored as sent, and SLPs not in the batch are removed. A batch\nolder than what is stored is left alone.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/slps",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"collected_at\": \"2026-11-14T10:00:00Z\",\n  \"slps\": [\n    {\n      \"active\": true,\n      \"name\": \"slp-gold\",\n      \"operations\": [\n        {\n          \"index\": 1,\n          \"storage\": \"msdp-stu-01\",\n          \"type\": \"BACKUP\"\n        },\n        {\n          \"index\": 2,\n          \"source_index\": 1,\n          \"storage\": \"tape-stu\",\n          \"type\": \"DUPLICATION\"\n        },\n        {\n          \"index\": 3,\n          \"source_index\": 1,\n          \"target_import_slp\": \"slp-import\",\n          \"target_primary\": \"nbu-dr.example.com\",\n          \"type\": \"REPLICATE_TO_REMOTE_MASTER\"\n        }\n      ],\n      \"version\": 3\n    }\n  ]\n}"
+      }
+    },
+    {
+      "_id": "req_04f4ba0af7ae54db9a1e",
+      "_type": "request",
+      "parentId": "fld_5dea2e7090295767a817",
+      "name": "List the primary's SLPs",
+      "description": "Its storage lifecycle policies as last collected, by name.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/slps",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_56bca224d20358fab65e",
+      "_type": "request",
+      "parentId": "fld_5dea2e7090295767a817",
+      "name": "Store a batch of inventory",
+      "description": "Hosts, VMs, instances and databases as the primary lists them,\nduring an inventory run, keyed by (kind, source_key). Parents go\nbefore their children: hosts, then instances, then databases.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/objects",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"collected_at\": \"2026-11-20T05:57:00Z\",\n  \"objects\": [\n    {\n      \"app_type\": \"Standard\",\n      \"kind\": \"host\",\n      \"name\": \"sql01.example.com\",\n      \"plan\": \"fs-daily\",\n      \"protection\": \"protected\",\n      \"source_key\": \"sql01.example.com\"\n    },\n    {\n      \"app_type\": \"SQL Server\",\n      \"kind\": \"instance\",\n      \"name\": \"MSSQLSERVER\",\n      \"parent_key\": \"sql01.example.com\",\n      \"parent_kind\": \"host\",\n      \"source_key\": \"6f1c0e5a-0d5e-4c7e-9a41-2b7f0e1d9c11\"\n    }\n  ],\n  \"run_id\": 812\n}"
+      }
+    },
+    {
+      "_id": "req_0e008a5e554a5afe8a26",
+      "_type": "request",
+      "parentId": "fld_5dea2e7090295767a817",
+      "name": "List inventory",
+      "description": "What the primary says exists, by kind then name. A host's or\nVM's last backup is NetBackup's own where its asset service gives\none, else the newest successful backup job blt has for it\n(`last_backup_from`).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/sources/netbackup/{{ _.source_name }}/objects",
       "parameters": [],
       "headers": [
         {

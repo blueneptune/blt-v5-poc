@@ -158,8 +158,13 @@ export function parameterValues(fields: ParameterField[], form: FormData): Recor
 			if (form.has(`present:${field.name}`)) values[field.name] = raw === 'on';
 			continue;
 		}
-		const text = String(raw ?? '').trim();
-		if (!text) {
+		// A list comes typed, comma separated, or as one value per checked
+		// box (SourcePicker): both are read the same way.
+		const text = (
+			field.type === 'array' ? form.getAll(`param:${field.name}`).map(String).join(',') : String(raw ?? '')
+		).trim();
+		const items = text.split(',').map((s) => s.trim()).filter(Boolean);
+		if (!text || (field.type === 'array' && !items.length)) {
 			if (field.required) throw new Error(`${field.title} is needed.`);
 			continue;
 		}
@@ -169,7 +174,7 @@ export function parameterValues(fields: ParameterField[], form: FormData): Recor
 				throw new Error(`${field.title} must be a number.`);
 			values[field.name] = n;
 		} else if (field.type === 'array') {
-			values[field.name] = text.split(',').map((s) => s.trim()).filter(Boolean);
+			values[field.name] = items;
 		} else if (field.type === 'other') {
 			try {
 				values[field.name] = JSON.parse(text);
@@ -179,6 +184,30 @@ export function parameterValues(fields: ParameterField[], form: FormData): Recor
 		} else values[field.name] = text;
 	}
 	return values;
+}
+
+/** A source picker's summary: what is checked, or what nothing checked
+ * means. */
+export function pickedText(picked: string[], fallback: string): string {
+	if (!picked.length) return fallback;
+	if (picked.length <= 2) return picked.join(', ');
+	return `${picked.slice(0, 2).join(', ')} and ${picked.length - 2} more`;
+}
+
+/** The names of one product's sources (GET /v1/admin/sources), sorted,
+ * for a source picker. */
+export function sourceNames(sources: { type: string; name: string }[], type: string): string[] {
+	return sources
+		.filter((s) => s.type === type)
+		.map((s) => s.name)
+		.sort((a, b) => a.localeCompare(b));
+}
+
+/** What a source picker says while nothing is picked. */
+export function pickerFallback(type: string, many: boolean, required: boolean): string {
+	if (required) return many ? 'Choose one or more' : 'Choose one';
+	const label = SOURCE_LABELS[type] ?? `${type} source`;
+	return many ? `Every ${label} (the default)` : 'The deployment’s default';
 }
 
 /** A worker that collects (GET /v1/admin/collectors), as these pages use it. */

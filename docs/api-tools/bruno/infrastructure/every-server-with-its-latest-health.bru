@@ -1,0 +1,17 @@
+meta {
+  name: Every server, with its latest health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/infrastructure/servers
+  body: none
+  auth: inherit
+}
+
+docs {
+  Each server with its latest health and problems - worst
+  first: critical, then those the last check could not read, then
+  warning, not checked yet, OK.
+}

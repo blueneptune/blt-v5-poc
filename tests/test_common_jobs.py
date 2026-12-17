@@ -370,7 +370,11 @@ def test_reproject_rebuilds_common_job_from_the_product_tables(
         engine.dispose()
 
     after = common_jobs(database_url)
-    strip = lambda jobs: {k: {c: v for c, v in j.items() if c != "id"} for k, j in jobs.items()}  # noqa: E731
+    # Rewritten rows have new ids and, rightly, a new row_changed_at.
+    strip = lambda jobs: {  # noqa: E731
+        k: {c: v for c, v in j.items() if c not in ("id", "row_changed_at")}
+        for k, j in jobs.items()
+    }
     assert json.dumps(strip(after), default=str, sort_keys=True) == json.dumps(
         strip(before), default=str, sort_keys=True
     )

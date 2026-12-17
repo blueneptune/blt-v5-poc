@@ -6,6 +6,34 @@ a page per job and the sources page are built (`ui/`), against
 [ui/README.md](../ui/README.md). What it is for: [vision.md](vision.md)
 section 4.
 
+**Overdue sources (2026-11-23).** The sources page puts a banner over
+the cards naming every source with no succeeded collection run (of any
+mode) in the last `BLT_UI_COLLECTION_OVERDUE_HOURS` hours (default 12),
+and colors those cards amber. The API decides (`GET
+/v1/sources?overdue_hours=`): a source never collected counts from when
+it was first seen, so a new one is not flagged before its first run ends.
+Job collection (every run mode but inventory) is judged on its own: a
+source whose inventory runs get through while no job-collection run has
+succeeded in the window is named too ("job collection is failing while
+inventory is succeeding ... Please investigate"), with `failing` only
+when its latest job run did fail. Inventory is judged by its latest
+run's status, not the clock - it runs twice a day, so it is often near
+12 h old.
+
+**Run now from a source card (2026-12).** For an admin, each card on the
+sources page has a **Run now…** drop-down listing the runs that work on
+that one source: Jobs, Inventory, Storage, Check, Backfill history - the
+deployments whose flow takes exactly one source of that product. Choosing
+one starts it with that source as its parameter and the deployment's
+defaults for the rest; the page stays put, and the card says "Inventory
+run started: <run>" (linking to Administration -> Runs) or why it did not
+start. Which parameter names a source comes from the API
+(`source_parameter` on `GET /v1/admin/deployments`, from the flow's
+parameter names: `commcell(s)`, `account(s)`, `primary`/`primaries`); the
+card's labels and their order are in `ui/src/lib/sources.ts`
+(`runsFor`). The action checks the admin role again, as every
+Administration action does; anyone else sees no control.
+
 ## Decisions (2026-11-02)
 
 | | |

@@ -1,0 +1,20 @@
+meta {
+  name: What the fleet draws: over time, by server, by rack
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/infrastructure/power
+  body: none
+  auth: inherit
+}
+
+docs {
+  The total every server draws now (those read in the last
+  hour), what their supplies can deliver, and over the window: the
+  fleet's draw in steps (15 minutes up to two days, hourly up to
+  two weeks, then six-hourly), each server's average, peak and
+  energy, and what each rack draws now. A server's iDRAC that
+  gives no reading is counted in `servers_without`.
+}

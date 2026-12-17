@@ -4,7 +4,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import RunBadge from '$lib/components/RunBadge.svelte';
 	import RunHealth from '$lib/components/RunHealth.svelte';
-	import { cronText, parameterFields } from '$lib/admin';
+	import SourcePicker from '$lib/components/SourcePicker.svelte';
+	import { cronText, parameterFields, pickerFallback, sourceNames } from '$lib/admin';
 	import { ago, when } from '$lib/format';
 
 	let { data, form } = $props();
@@ -108,9 +109,11 @@
 					</tr>
 					{#if open === d.id || form?.id === d.id}
 						{@const fields = parameterFields(d.parameter_schema, d.parameters)}
+						{@const picker = d.source_parameter}
+						{@const choices = picker ? sourceNames(data.sources, picker.source_type) : []}
 						<tr class="bg-muted/40 border-b">
 							<td colspan="5" class="px-4 py-3">
-								<form method="POST" action="?/run" use:enhance class="grid max-w-3xl gap-3 sm:grid-cols-2">
+								<form method="POST" action="?/run" use:enhance class="grid max-w-[min(48rem,calc(100vw-4.5rem))] gap-3 sm:grid-cols-2">
 									<input type="hidden" name="id" value={d.id} />
 									{#each fields as field (field.name)}
 										<div>
@@ -120,6 +123,19 @@
 													<input type="checkbox" name="param:{field.name}" checked={field.default === true} />
 													{field.title}
 												</label>
+											{:else if picker && picker.name === field.name && choices.length}
+												<span class="text-sm font-medium">
+													{field.title}{field.required ? '' : ' (optional)'}
+												</span>
+												<SourcePicker
+													id="{d.id}-{field.name}"
+													name={field.name}
+													title={field.title}
+													many={picker.many}
+													required={field.required}
+													{choices}
+													fallback={pickerFallback(picker.source_type, picker.many, field.required)}
+												/>
 											{:else}
 												<label class="text-sm font-medium" for="{d.id}-{field.name}">
 													{field.title}{field.required ? '' : ' (optional)'}
@@ -133,7 +149,7 @@
 												/>
 											{/if}
 											{#if field.description}<p class="text-muted-foreground mt-0.5 text-xs">{field.description}</p>{/if}
-											{#if field.type === 'array'}<p class="text-muted-foreground mt-0.5 text-xs">Comma separated.</p>{/if}
+											{#if field.type === 'array' && !(picker?.name === field.name && choices.length)}<p class="text-muted-foreground mt-0.5 text-xs">Comma separated.</p>{/if}
 										</div>
 									{/each}
 									<div class="flex items-end gap-3 sm:col-span-2">

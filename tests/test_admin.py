@@ -74,6 +74,7 @@ class FakePrefect:
         name: str,
         cron: str | None = None,
         parameters: dict[str, Any] | None = None,
+        properties: dict[str, Any] | None = None,
     ) -> str:
         deployment_id = _id()
         self.deployments[deployment_id] = {
@@ -86,7 +87,11 @@ class FakePrefect:
             if cron
             else [],
             "parameters": {"wait_minutes": 30} if parameters is None else parameters,
-            "parameter_openapi_schema": {"properties": {"wait_minutes": {"type": "number"}}},
+            "parameter_openapi_schema": {
+                "properties": {"wait_minutes": {"type": "number"}}
+                if properties is None
+                else properties
+            },
         }
         return deployment_id
 
@@ -689,6 +694,38 @@ def test_deployments_with_their_last_and_next_runs(http: TestClient, prefect: Fa
     assert found["last_run"]["state_type"] == "FAILED"
     assert found["next_run"]["expected_start_time"] == "2026-11-05T12:07:00Z"
     assert listed["by-hand"]["last_run"] is None
+
+
+def test_deployments_say_which_parameter_names_a_source(
+    http: TestClient, prefect: FakePrefect
+) -> None:
+    prefect.flows["blt-netbackup-jobs-primary"] = _id()
+    prefect.flows["blt-rubrik-collect-inventory"] = _id()
+    prefect.add_deployment(
+        "blt-netbackup-jobs-primary",
+        "per-primary",
+        properties={"primary": {"type": "string"}, "full": {"type": "boolean"}},
+    )
+    prefect.add_deployment(
+        "blt-rubrik-collect-inventory",
+        "twice-daily",
+        properties={"accounts": {"anyOf": [{"type": "array"}, {"type": "null"}]}},
+    )
+    by_flow = {d["flow_name"]: d for d in http.get("/v1/admin/deployments").json()}
+    assert by_flow["blt-netbackup-jobs-primary"]["source_parameter"] == {
+        "name": "primary",
+        "source_type": "netbackup",
+        "many": False,
+    }
+    assert by_flow["blt-rubrik-collect-inventory"]["source_parameter"] == {
+        "name": "accounts",
+        "source_type": "rubrik",
+        "many": True,
+    }
+    # wait_minutes only: no source.
+    assert by_flow["blt-collect-jobs"]["source_parameter"] is None
+    # The fetch-ca flow takes an address, not a source.
+    assert by_flow["blt-netbackup-fetch-ca"]["source_parameter"] is None
 
 
 def test_pause_resume_and_run_now(http: TestClient, prefect: FakePrefect) -> None:
