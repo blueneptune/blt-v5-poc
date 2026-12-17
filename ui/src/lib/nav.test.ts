@@ -5,7 +5,7 @@ describe('navFor', () => {
 	it('gives an admin the Administration group with its pages', () => {
 		const nav = navFor(NAV, () => true);
 		const admin = nav.find((item) => item.href === '/admin');
-		expect(admin?.children?.map((c) => c.label)).toEqual(['Sources', 'Infrastructure', 'Schedules', 'Runs']);
+		expect(admin?.children?.map((c) => c.label)).toEqual(['Sources', 'Infrastructure', 'Schedules', 'Snowflake', 'Runs']);
 	});
 
 	it('leaves the group out for someone without the role', () => {

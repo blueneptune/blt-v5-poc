@@ -51,8 +51,9 @@ def test_every_path_but_the_health_check_is_versioned_and_named_by_source() -> N
     for path in openapi.spec()["paths"]:
         # /v1/sources itself lists every source, and /v1/jobs reads every
         # product's jobs, /v1/storage every product's storage, /v1/assets
-        # every product's inventory, /v1/mirror every table,
-        # /v1/infrastructure servers' health: blt's own resources, beside
+        # every product's inventory, /v1/mirror every table, /v1/snowflake
+        # the mirror's runs, /v1/infrastructure servers' health: blt's own
+        # resources, beside
         # the sources; /v1/admin is blt's own management.
         if path in ("/healthz", "/v1/sources") or path.startswith(
             (
@@ -60,6 +61,7 @@ def test_every_path_but_the_health_check_is_versioned_and_named_by_source() -> N
                 "/v1/storage",
                 "/v1/assets",
                 "/v1/mirror",
+                "/v1/snowflake",
                 "/v1/infrastructure",
                 "/v1/admin",
             )

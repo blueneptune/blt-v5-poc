@@ -9,6 +9,7 @@ import blt.api.infrastructure  # noqa: F401  (common.server, common.server_check
 import blt.api.jobs  # noqa: F401  (and the common tables)
 import blt.api.models  # noqa: F401  (registers Commvault's tables on SQLModel.metadata)
 import blt.api.rubrik  # noqa: F401  (and Rubrik's)
+import blt.api.snowflake  # noqa: F401  (common.mirror_run, common.mirror_run_table)
 import blt.api.sources  # noqa: F401
 from blt.api.mirror import not_in_models
 from blt.api.settings import ApiSettings

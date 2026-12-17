@@ -98,6 +98,24 @@ To rotate the key, register the new public key on the Snowflake user,
 point `SNOWFLAKE_PRIVATE_KEY_PATH` at the new private key, and run
 `deploy/snowflake.sh setup` again.
 
+## Watching it: Administration -> Snowflake
+
+The page shows where the mirror copies to (the block's account,
+database, schema, warehouse and user - never the key), its schedule
+with the next and last run, and buttons to pause it or run it now
+(optionally reading every table whole).
+
+Below that are its runs, newest first. Each run - the schedule's, Run
+now, or `deploy/snowflake.sh mirror` - posts what it did to blt as it
+ends (`POST /v1/snowflake/runs`): when, how long, completed or failed
+and why, and a line per table with the rows it copied and whether it
+read the table whole or only what changed since. A failed run lists
+the tables it got through before it stopped. blt keeps them in
+`common.mirror_run` and `common.mirror_run_table`, which are mirrored
+like every other table (`COMMON_MIRROR_RUN`, `COMMON_MIRROR_RUN_TABLE`).
+Open a run for its tables; Log opens the flow run's log (runs from
+`deploy/snowflake.sh` have none: they say "by hand").
+
 ## Querying it
 
 ```sql

@@ -355,6 +355,58 @@ test('run now: a list of sources is checked off, and none checked means the defa
 	await expect(page.getByText('Started with {"commcells":["cv-toaster"]}')).toBeVisible();
 });
 
+test('snowflake: where it copies to, its schedule, and each run table by table', async ({ page }) => {
+	await page.goto('/admin/snowflake');
+	await expect(page.getByRole('heading', { name: 'Snowflake mirror' })).toBeVisible();
+	const target = page.locator('[data-target]');
+	await expect(target.locator('[data-database]')).toHaveText('ANALYTICS');
+	await expect(target.locator('[data-schema]')).toHaveText('BLT');
+	await expect(target).toContainText('BLT_MIRROR, role BLT_LOADER');
+	await expect(page.locator('[data-cron]')).toHaveText('daily at 06:30 UTC');
+	await expect(page.locator('[data-next]')).toContainText(/\(in \d+ min\)/);
+
+	const runs = page.locator('tr[data-run]');
+	await expect(runs).toHaveCount(3);
+	// The newest is open: the tables that took rows, most first.
+	await expect(page.locator('tr[data-lines]')).toHaveCount(1);
+	const lines = page.locator('tr[data-line]');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.first()).toContainText('NETBACKUP_JOB');
+	await expect(lines.first()).toContainText('1,520');
+	await expect(lines.first()).toContainText('changed since');
+	await expect(page.locator('tr[data-line="NETBACKUP_SLP"]')).toContainText('whole');
+	await expect(runs.first().locator('[data-rows]')).toHaveText('3,332');
+	await page.getByRole('button', { name: 'Show 2 tables with no new rows' }).click();
+	await expect(page.locator('tr[data-line="RUBRIK_JOB"]')).toBeVisible();
+	await expect(lines).toHaveCount(6);
+
+	// A failed run says why, and how far it got.
+	await expect(runs.nth(2)).toContainText('Failed');
+	await expect(runs.nth(1)).toContainText('by hand');
+	await runs.nth(2).getByRole('button').click();
+	await expect(page.getByRole('alert')).toContainText('Insufficient privileges to operate on schema BLT');
+	await expect(page.locator('tr[data-line="COMMON_JOB"]').last()).toContainText('41,200');
+
+	// The newest run's log.
+	await runs.first().getByRole('link', { name: 'Log' }).click();
+	await expect(page.getByText('Mirroring to myorg-acct ANALYTICS.BLT (BLT_MIRROR)')).toBeVisible();
+});
+
+test('snowflake: paused, resumed, and run now reading every table whole', async ({ page }) => {
+	await page.goto('/admin/snowflake');
+	const schedule = page.locator('[data-schedule]');
+	await schedule.getByRole('button', { name: 'Pause' }).click();
+	await expect(schedule).toContainText('paused');
+	await expect(page.locator('[data-next]')).toHaveText('—');
+	await schedule.getByRole('button', { name: 'Resume' }).click();
+	await expect(schedule).not.toContainText('paused');
+
+	await schedule.getByLabel('Read every table whole').check();
+	await schedule.getByRole('button', { name: 'Run now' }).click();
+	await expect(page).toHaveURL(/\/admin\/runs\/[0-9a-f-]{36}$/);
+	await expect(page.getByText('Started with {"full":true}')).toBeVisible();
+});
+
 test('sources: a run started from a card says so in place', async ({ page }) => {
 	await page.goto('/sources');
 	// Gone if the page loads again.
@@ -401,6 +453,7 @@ test('on a phone nothing spills sideways', async ({ page }) => {
 		'/sources',
 		'/admin/sources',
 		'/admin/schedules',
+		'/admin/snowflake',
 		'/admin/runs',
 		'/admin/sources/netbackup/new',
 		'/admin/sources/commvault/new',

@@ -1017,6 +1017,23 @@
       }
     },
     {
+      "_id": "req_4b16413314b25e39a667",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "Where the Snowflake mirror copies to",
+      "description": "The \"blt Snowflake target\" block named default: account,\nuser, role, warehouse, database and schema - never the key.\n`configured` is false until `deploy/snowflake.sh setup` saves it.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/admin/snowflake",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
       "_id": "fld_c80f446549ff5b2da308",
       "_type": "request_group",
       "parentId": "wrk_d3fe89c14ab8586fa586",
@@ -1095,6 +1112,53 @@
       "body": {
         "mimeType": "application/json",
         "text": "{\n  \"address\": \"https://idrac-r750-db01.example.com\",\n  \"check_state\": \"ok\",\n  \"checked_at\": \"2026-12-08T14:04:00Z\",\n  \"default_credentials\": false,\n  \"enclosure_count\": 1,\n  \"health\": \"Critical\",\n  \"identity\": {\n    \"firmware\": \"7.00.00.181\",\n    \"generation\": \"iDRAC9\",\n    \"model\": \"PowerEdge R750\",\n    \"power_state\": \"On\",\n    \"service_tag\": \"ABC1234\"\n  },\n  \"location\": {\n    \"rack\": \"R12\",\n    \"rack_unit\": 20,\n    \"room\": \"DC1 Hall 2\",\n    \"row\": \"3\"\n  },\n  \"power\": {\n    \"average_watts\": 527,\n    \"capacity_watts\": 1100,\n    \"peak_watts\": 570,\n    \"watts\": 533\n  },\n  \"problems\": [\n    {\n      \"area\": \"storage\",\n      \"severity\": \"Critical\",\n      \"text\": \"Drive Physical Disk 0:1:2 (Failed) is Critical\"\n    }\n  ],\n  \"storage_health\": \"Critical\",\n  \"trust\": \"pinned\"\n}"
+      }
+    },
+    {
+      "_id": "fld_4c03c390c05f54bfbbc6",
+      "_type": "request_group",
+      "parentId": "wrk_d3fe89c14ab8586fa586",
+      "name": "snowflake"
+    },
+    {
+      "_id": "req_d5f3b82fea78546f8a64",
+      "_type": "request",
+      "parentId": "fld_4c03c390c05f54bfbbc6",
+      "name": "The mirror's latest runs, each table's line",
+      "description": "Newest first. Each run's tables most rows first: what it\ncopied, and whether it read the table whole or only what changed.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/snowflake/runs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
+      "_id": "req_4cf7b1b685bd593a80e6",
+      "_type": "request",
+      "parentId": "fld_4c03c390c05f54bfbbc6",
+      "name": "Record a mirror run (the mirror posts here as it ends)",
+      "description": "Stores the run and a line for each table it copied.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/v1/snowflake/runs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"asset_count\": 2210,\n  \"finished_at\": \"2026-12-17T06:31:40Z\",\n  \"flow_run_id\": \"6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11\",\n  \"full\": false,\n  \"started_at\": \"2026-12-17T06:30:02Z\",\n  \"state\": \"completed\",\n  \"tables\": [\n    {\n      \"rows\": 1520,\n      \"since\": \"2026-12-16T05:30:41Z\",\n      \"table\": \"NETBACKUP_JOB\"\n    },\n    {\n      \"rows\": 12,\n      \"table\": \"NETBACKUP_SLP\"\n    }\n  ],\n  \"target\": \"myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)\"\n}"
       }
     },
     {

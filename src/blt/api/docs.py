@@ -118,6 +118,11 @@ TAGS = [
         "blt's database elsewhere reads. See docs/snowflake.md.",
     },
     {
+        "name": "snowflake",
+        "description": "The Snowflake mirror's runs: when each ran, whether it went in, and "
+        "the rows it copied into each table. See docs/snowflake.md.",
+    },
+    {
         "name": COLLECTION,
         "description": "What the Commvault collector calls each run: watermark, runs, jobs, "
         "backfill. Readers use `GET .../jobs` too.",

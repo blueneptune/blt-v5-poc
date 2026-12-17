@@ -11,6 +11,7 @@ type Deployment = components['schemas']['DeploymentOut'];
 type Run = components['schemas']['FlowRunOut'];
 type Line = components['schemas']['LogLine'];
 type Collector = components['schemas']['CollectorOut'];
+type MirrorRun = components['schemas']['MirrorRunOut'];
 
 let counter = 0;
 const id = (kind: number) => `00000000-0000-4000-9${kind}00-${(++counter).toString(16).padStart(12, '0')}`;
@@ -120,6 +121,19 @@ const deployments: Deployment[] = [
 		schedules: [],
 		parameters: {},
 		parameter_schema: schema({ url: { type: 'string', title: 'url' } }, ['url'])
+	},
+	{
+		id: id(2),
+		name: 'daily',
+		flow_name: 'blt-snowflake-mirror',
+		description: 'Copies every blt table, and the assets with their verdicts, to Snowflake.',
+		paused: false,
+		schedules: [{ cron: '30 6 * * *', timezone: 'UTC', active: true, interval_seconds: null }],
+		parameters: {},
+		parameter_schema: schema({
+			full: { type: 'boolean', title: 'full', default: false },
+			target: { type: 'string', title: 'target', default: 'default' }
+		})
 	}
 ];
 
@@ -156,6 +170,74 @@ addRun(deployments[0], {}, 'brave-otter', [['INFO', 'cv-toaster: 12 jobs']], 'CO
 addRun(deployments[0], {}, 'calm-heron', [['ERROR', 'cv-toaster: 401 from the CommCell']], 'FAILED', 113);
 
 const flow = (name: string) => deployments.find((d) => d.flow_name === name)!;
+
+// --- the Snowflake mirror: where it copies to, and its recorded runs ----
+
+const TARGET = 'myorg-acct ANALYTICS.BLT (BLT_MIRROR)';
+const mirrorLog = addRun(
+	flow('blt-snowflake-mirror'),
+	{},
+	'quiet-lynx',
+	[
+		['INFO', `Mirroring to ${TARGET}`],
+		['INFO', 'NETBACKUP_JOB: 1520 rows (changed since 2026-12-16 05:30Z)']
+	],
+	'COMPLETED',
+	90
+);
+const line = (table: string, rows: number, sinceMinutesAgo: number | null) => ({
+	table,
+	rows,
+	since: sinceMinutesAgo === null ? null : iso(sinceMinutesAgo)
+});
+const mirrorRun = (minutesAgo: number, seconds: number, run: Partial<MirrorRun> & Pick<MirrorRun, 'tables'>): MirrorRun => ({
+	id: id(4),
+	flow_run_id: null,
+	started_at: iso(minutesAgo),
+	finished_at: iso(minutesAgo - seconds / 60),
+	state: 'completed',
+	full: false,
+	target: TARGET,
+	asset_count: 2210,
+	error: null,
+	...run,
+	table_count: run.tables.length,
+	row_count: run.tables.reduce((n, t) => n + t.rows, 0)
+});
+export const mirrorRuns: MirrorRun[] = [
+	mirrorRun(90, 98, {
+		flow_run_id: mirrorLog.id,
+		tables: [
+			line('NETBACKUP_JOB', 1520, 1530),
+			line('COMMON_JOB', 1490, 1530),
+			line('COMMVAULT_JOB', 310, 1530),
+			line('NETBACKUP_SLP', 12, null),
+			line('RUBRIK_JOB', 0, 1530),
+			line('COMMON_STORAGE', 0, 1530)
+		]
+	}),
+	mirrorRun(1530, 74, {
+		tables: [line('NETBACKUP_JOB', 1388, 2970), line('NETBACKUP_SLP', 12, null)]
+	}),
+	mirrorRun(2970, 12, {
+		state: 'failed',
+		full: true,
+		asset_count: null,
+		error: 'ProgrammingError: 003001 (42501): Insufficient privileges to operate on schema BLT',
+		tables: [line('COMMON_JOB', 41200, null)]
+	})
+];
+export const mirrorTarget = {
+	configured: true,
+	block: 'default',
+	account: 'myorg-acct',
+	user: 'BLT_MIRROR',
+	role: 'BLT_LOADER',
+	warehouse: 'COMPUTE_WH',
+	database: 'ANALYTICS',
+	schema: 'BLT',
+	table_prefix: null
+};
 
 function startSourceCheck(source: Source): Run {
 	if (source.type === 'commvault')
@@ -222,8 +304,10 @@ function healthOut() {
 type Answer = [number, unknown];
 
 export function admin(method: string, path: string, q: URLSearchParams, body: any): Answer | null {
+	if (path === '/v1/snowflake/runs' && method === 'GET') return [200, mirrorRuns.slice(0, Number(q.get('limit') ?? 20))];
 	if (!path.startsWith('/v1/admin/')) return null;
 	const rest = path.slice('/v1/admin'.length);
+	if (rest === '/snowflake' && method === 'GET') return [200, mirrorTarget];
 
 	if (rest === '/sources' && method === 'GET') return [200, sources];
 	if (rest === '/collectors' && method === 'GET') return [200, collectors()];

@@ -863,6 +863,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/snowflake/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The mirror's latest runs, each table's line
+         * @description Newest first. Each run's tables most rows first: what it
+         *     copied, and whether it read the table whole or only what changed.
+         */
+        get: operations["get_runs_v1_snowflake_runs_get"];
+        put?: never;
+        /**
+         * Record a mirror run (the mirror posts here as it ends)
+         * @description Stores the run and a line for each table it copied.
+         */
+        post: operations["post_run_v1_snowflake_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/snowflake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where the Snowflake mirror copies to
+         * @description The "blt Snowflake target" block named default: account,
+         *     user, role, warehouse, database and schema - never the key.
+         *     `configured` is false until `deploy/snowflake.sh setup` saves it.
+         */
+        get: operations["get_target_v1_admin_snowflake_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sources/commvault/{source_name}/last-run": {
         parameters: {
             query?: never;
@@ -3178,6 +3225,154 @@ export interface components {
             read_at: string;
         };
         /**
+         * MirrorRunIn
+         * @description One mirror run, as it ended.
+         * @example {
+         *       "asset_count": 2210,
+         *       "finished_at": "2026-12-17T06:31:40Z",
+         *       "flow_run_id": "6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11",
+         *       "full": false,
+         *       "started_at": "2026-12-17T06:30:02Z",
+         *       "state": "completed",
+         *       "tables": [
+         *         {
+         *           "rows": 1520,
+         *           "since": "2026-12-16T05:30:41Z",
+         *           "table": "NETBACKUP_JOB"
+         *         },
+         *         {
+         *           "rows": 12,
+         *           "table": "NETBACKUP_SLP"
+         *         }
+         *       ],
+         *       "target": "myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)"
+         *     }
+         */
+        MirrorRunIn: {
+            /**
+             * Flow Run Id
+             * @description The Prefect flow run, if a flow ran it.
+             */
+            flow_run_id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When it started.
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             * @description When it ended.
+             */
+            finished_at: string;
+            /**
+             * State
+             * @description completed, or failed.
+             * @enum {string}
+             */
+            state: "completed" | "failed";
+            /**
+             * Full
+             * @description Asked to read every table whole.
+             * @default false
+             */
+            full: boolean;
+            /**
+             * Target
+             * @description Where it copied to: account, database.schema and user.
+             * @example myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)
+             */
+            target?: string | null;
+            /**
+             * Tables
+             * @description The tables it copied: a failed run's, up to where it stopped.
+             */
+            tables?: components["schemas"]["MirrorTableLine"][];
+            /**
+             * Asset Count
+             * @description Assets copied into ASSET; null if it did not get there.
+             */
+            asset_count?: number | null;
+            /**
+             * Error
+             * @description Why it failed.
+             */
+            error?: string | null;
+        };
+        /**
+         * MirrorRunOut
+         * @description One mirror run, with its totals.
+         */
+        MirrorRunOut: {
+            /**
+             * Flow Run Id
+             * @description The Prefect flow run, if a flow ran it.
+             */
+            flow_run_id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When it started.
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             * @description When it ended.
+             */
+            finished_at: string;
+            /**
+             * State
+             * @description completed, or failed.
+             * @enum {string}
+             */
+            state: "completed" | "failed";
+            /**
+             * Full
+             * @description Asked to read every table whole.
+             * @default false
+             */
+            full: boolean;
+            /**
+             * Target
+             * @description Where it copied to: account, database.schema and user.
+             * @example myorg-myaccount ANALYTICS.BLT (BLT_MIRROR)
+             */
+            target?: string | null;
+            /**
+             * Tables
+             * @description The tables it copied, most rows first: a failed run's, up to where it stopped.
+             */
+            tables: components["schemas"]["MirrorTableLine"][];
+            /**
+             * Asset Count
+             * @description Assets copied into ASSET; null if it did not get there.
+             */
+            asset_count?: number | null;
+            /**
+             * Error
+             * @description Why it failed.
+             */
+            error?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description blt's id for the run.
+             */
+            id: string;
+            /**
+             * Table Count
+             * @description Tables copied.
+             */
+            table_count: number;
+            /**
+             * Row Count
+             * @description Rows copied, all tables together.
+             */
+            row_count: number;
+        };
+        /**
          * MirrorTable
          * @description A table that can be read out.
          */
@@ -3213,6 +3408,28 @@ export interface components {
              * @description Rows are deleted from it, so copy it whole each time: rows changed since a time never show what went.
              */
             full: boolean;
+        };
+        /**
+         * MirrorTableLine
+         * @description One table of a run.
+         */
+        MirrorTableLine: {
+            /**
+             * Table
+             * @description The Snowflake table.
+             * @example NETBACKUP_JOB
+             */
+            table: string;
+            /**
+             * Rows
+             * @description Rows copied into it.
+             */
+            rows: number;
+            /**
+             * Since
+             * @description Rows written since this were read (the last run's watermark less an hour); null: the table was read whole.
+             */
+            since?: string | null;
         };
         /**
          * NetBackupJobBatch
@@ -6443,6 +6660,63 @@ export interface components {
             active: number;
         };
         /**
+         * SnowflakeTargetOut
+         * @description Where the mirror copies to: the Prefect block's names, never its key.
+         */
+        SnowflakeTargetOut: {
+            /**
+             * Configured
+             * @description False: no block yet, so scheduled runs do nothing (deploy/snowflake.sh setup).
+             */
+            configured: boolean;
+            /**
+             * Block
+             * @description The block's name.
+             * @example default
+             */
+            block: string;
+            /**
+             * Account
+             * @description The account identifier.
+             * @example myorg-myaccount
+             */
+            account?: string | null;
+            /**
+             * User
+             * @description The user it signs in as.
+             * @example BLT_MIRROR
+             */
+            user?: string | null;
+            /**
+             * Role
+             * @description The role it uses, if set.
+             */
+            role?: string | null;
+            /**
+             * Warehouse
+             * @description The warehouse the loads run on.
+             * @example COMPUTE_WH
+             */
+            warehouse?: string | null;
+            /**
+             * Database
+             * @description The database the tables go in.
+             * @example ANALYTICS
+             */
+            database?: string | null;
+            /**
+             * Schema
+             * @description The schema the tables go in.
+             * @example BLT
+             */
+            schema?: string | null;
+            /**
+             * Table Prefix
+             * @description Put before every table.
+             */
+            table_prefix?: string | null;
+        };
+        /**
          * SourceBlockOut
          * @description One source's Prefect block, without its secrets.
          */
@@ -9305,6 +9579,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_runs_v1_snowflake_runs_get: {
+        parameters: {
+            query?: {
+                /** @description How many runs. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorRunOut"][];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_run_v1_snowflake_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MirrorRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MirrorRunOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_target_v1_admin_snowflake_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowflakeTargetOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Prefect is not set up for the API, or cannot be reached */

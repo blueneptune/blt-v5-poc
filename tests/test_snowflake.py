@@ -14,8 +14,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from blt.api.snowflake import target_out
 from blt.snowflake.load import Table, create_sql, ident, merge_sql, replace_sql, snowflake_type
-from blt.snowflake.mirror import OVERLAP, BltApi, mirror
+from blt.snowflake.mirror import OVERLAP, BltApi, mirror, run
 from blt.snowflake.settings import SnowflakeEnv
 
 PEM = "-----BEGIN PRIVATE KEY-----\nMIIfake\n-----END PRIVATE KEY-----\n"
@@ -158,6 +159,9 @@ class FakeConnection:
     def cursor(self) -> FakeSnowflake:
         return self._cursor
 
+    def close(self) -> None:
+        self.closed = True
+
 
 def test_a_run_loads_every_table_then_only_what_changed(http: TestClient) -> None:
     run = http.post("/v1/sources/commvault/cv-a/runs", json=RUN).json()
@@ -251,3 +255,96 @@ def test_the_api_pages_assets(http: TestClient) -> None:
 
 def test_the_overlap_is_an_hour() -> None:
     assert OVERLAP == timedelta(hours=1)
+
+
+def test_a_run_is_recorded_with_a_line_per_table(http: TestClient) -> None:
+    snowflake = FakeSnowflake()
+    api = BltApi(http)
+    connection = FakeConnection(snowflake)
+    flow_run = "6c1f8a8e-1f43-4f0e-9a51-1f2f0c0b9d11"
+    tables, assets = run(
+        lambda: connection,
+        api,
+        target="acct DB.BLT (BLT)",
+        flow_run_id=flow_run,
+        log=lambda m: None,
+    )
+    assert connection.closed
+    [recorded] = http.get("/v1/snowflake/runs").json()
+    assert recorded["state"] == "completed" and recorded["error"] is None
+    assert recorded["flow_run_id"] == flow_run
+    assert recorded["target"] == "acct DB.BLT (BLT)"
+    assert recorded["table_count"] == len(tables) == len(recorded["tables"])
+    assert recorded["row_count"] == sum(t.rows for t in tables)
+    assert recorded["asset_count"] == assets
+    assert {line["table"] for line in recorded["tables"]} == {t.name for t in tables}
+    assert all(line["since"] is None for line in recorded["tables"])  # first run: whole
+    # The run tables are themselves mirrored on the next run.
+    tables, _ = run(lambda: connection, api, target="acct DB.BLT (BLT)", log=lambda m: None)
+    assert {"COMMON_MIRROR_RUN", "COMMON_MIRROR_RUN_TABLE"} <= {t.name for t in tables}
+    newest, older = http.get("/v1/snowflake/runs").json()
+    assert newest["started_at"] > older["started_at"]
+    # A third run reads the run tables from their watermarks: only what changed.
+    run(lambda: connection, api, target="acct DB.BLT (BLT)", log=lambda m: None)
+    newest = http.get("/v1/snowflake/runs", params={"limit": 1}).json()[0]
+    lines = {line["table"]: line for line in newest["tables"]}
+    assert lines["COMMON_MIRROR_RUN"]["since"] is not None
+    assert lines["COMMON_MIRROR_RUN"]["rows"] == 2
+    counts = [line["rows"] for line in newest["tables"]]
+    assert counts == sorted(counts, reverse=True)  # most rows first
+
+
+def test_a_failed_run_is_recorded_with_how_far_it_got(
+    http: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(self: BltApi) -> Any:
+        raise RuntimeError("assets went away")
+
+    monkeypatch.setattr(BltApi, "assets", broken)
+    with pytest.raises(RuntimeError, match="assets went away"):
+        run(lambda: FakeConnection(FakeSnowflake()), BltApi(http), target="t", log=lambda m: None)
+    [recorded] = http.get("/v1/snowflake/runs").json()
+    assert recorded["state"] == "failed"
+    assert recorded["error"] == "RuntimeError: assets went away"
+    assert recorded["table_count"] > 0  # every table went in before the assets failed
+    assert recorded["asset_count"] is None
+
+
+def test_a_run_that_cannot_sign_in_is_recorded(http: TestClient) -> None:
+    def refused() -> Any:
+        raise ConnectionError("JWT token is invalid")
+
+    with pytest.raises(ConnectionError):
+        run(refused, BltApi(http), target="t", full=True, log=lambda m: None)
+    [recorded] = http.get("/v1/snowflake/runs").json()
+    assert recorded["state"] == "failed" and recorded["full"] is True
+    assert recorded["tables"] == [] and recorded["row_count"] == 0
+
+
+def test_a_run_ending_before_it_started_is_refused(http: TestClient) -> None:
+    body = {
+        "started_at": "2026-12-17T06:30:00Z",
+        "finished_at": "2026-12-17T06:00:00Z",
+        "state": "completed",
+    }
+    assert http.post("/v1/snowflake/runs", json=body).status_code == 422
+
+
+def test_the_target_shows_names_never_the_key() -> None:
+    assert target_out(None).configured is False
+    document = {
+        "data": {
+            "account": "myorg-acct",
+            "user": "BLT_MIRROR",
+            "role": None,
+            "warehouse": "WH",
+            "database": "ANALYTICS",
+            "target_schema": "BLT",
+            "private_key": "********",
+            "table_prefix": "",
+        }
+    }
+    out = target_out(document).model_dump(by_alias=True)
+    assert out["configured"] and out["schema"] == "BLT" and out["database"] == "ANALYTICS"
+    assert out["role"] is None and out["table_prefix"] is None
+    assert "private_key" not in out and "********" not in str(out)
