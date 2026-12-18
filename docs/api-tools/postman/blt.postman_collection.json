@@ -1213,6 +1213,26 @@
             },
             "description": "The \"blt Snowflake target\" block named default: account,\nuser, role, warehouse, database and schema - never the key.\n`configured` is false until `deploy/snowflake.sh setup` saves it."
           }
+        },
+        {
+          "name": "Which versions each part of blt runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "versions"
+              ],
+              "query": []
+            },
+            "description": "blt's release and packages in the API, Postgres and the\ndatabase's migration, the Prefect server, and what blt's worker\nand each remote collector's machine run - as each said when its\nworker last started. Answers without Prefect too: `prefect` then\nsays why, and `machines` is empty."
+          }
         }
       ]
     },

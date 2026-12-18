@@ -239,6 +239,33 @@ export const mirrorTarget = {
 	table_prefix: null
 };
 
+const report = (role: 'worker' | 'collector', name: string, host: string, platform: string, packages: Record<string, string>) => ({
+	key: role === 'worker' ? 'blt-versions-worker' : `blt-versions-collector-${name}-${host}`,
+	role,
+	name,
+	host,
+	platform,
+	python: '3.12.8',
+	packages,
+	reported_at: iso(90)
+});
+const current = { blt: '2026.12.18', prefect: '3.8.8', 'sdk-primer': '0.2.1', 'netbackup-sdk': '0.2.2', 'rubrik-sdk': '0.3.0' };
+export const versionsOut = {
+	api: {
+		blt: '2026.12.18',
+		python: '3.12.8',
+		packages: { fastapi: '0.124.0', pydantic: '2.13.5' },
+		postgres: '17.2',
+		migration: 'e5b9c3d7a2f8'
+	},
+	prefect: { configured: true, version: '3.8.8', error: null },
+	machines: [
+		report('worker', 'blt', 'blt-worker', 'Linux 6.12.0', current),
+		report('collector', 'uk', 'win01', 'Windows 2019Server', { ...current, blt: '2026.12.08', 'netbackup-sdk': '0.2.1' }),
+		report('collector', 'us', 'tools01', 'Linux 6.12.0', current)
+	]
+};
+
 function startSourceCheck(source: Source): Run {
 	if (source.type === 'commvault')
 		return addRun(flow('blt-commvault-check'), { commcell: source.name }, `check-${source.name}`, [
@@ -308,6 +335,7 @@ export function admin(method: string, path: string, q: URLSearchParams, body: an
 	if (!path.startsWith('/v1/admin/')) return null;
 	const rest = path.slice('/v1/admin'.length);
 	if (rest === '/snowflake' && method === 'GET') return [200, mirrorTarget];
+	if (rest === '/versions' && method === 'GET') return [200, versionsOut];
 
 	if (rest === '/sources' && method === 'GET') return [200, sources];
 	if (rest === '/collectors' && method === 'GET') return [200, collectors()];

@@ -447,6 +447,28 @@ test('runs: filtered by state, each with its log', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Cancel the run' })).toHaveCount(0);
 });
 
+test('versions: blt, Prefect, and a collector left on an older release', async ({ page }) => {
+	await page.goto('/admin');
+	await page.getByRole('link', { name: 'Versions' }).first().click();
+	await expect(page).toHaveURL(/\/admin\/versions$/);
+	await expect(page.getByRole('heading', { name: 'Versions', level: 1 })).toBeVisible();
+	await expect(page.locator('[data-release]')).toHaveText('2026.12.18');
+	await expect(page.locator('[data-api]')).toContainText('Postgres 17.2');
+	await expect(page.locator('[data-prefect-version]')).toHaveText('Prefect 3.8.8');
+	await expect(page.locator('[data-summary]')).toHaveText(
+		"blt's API runs 2026.12.18; Collector uk on win01 runs 2026.12.08."
+	);
+
+	const machines = page.locator('[data-machine]');
+	await expect(machines).toHaveCount(3);
+	await expect(machines.first()).toContainText("blt's worker on blt-worker");
+	const uk = page.locator('[data-machine="blt-versions-collector-uk-win01"]');
+	await expect(uk.locator('[data-behind]')).toHaveText('Runs 2026.12.08, not 2026.12.18');
+	await expect(uk.locator('[data-differs]')).toHaveCount(2);
+	await expect(uk.locator('tr[data-package="netbackup-sdk"]')).toContainText('0.2.1 (differs)');
+	await expect(page.locator('[data-machine="blt-versions-collector-us-tools01"] [data-differs]')).toHaveCount(0);
+});
+
 test('on a phone nothing spills sideways', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 800 });
 	for (const path of [
@@ -454,6 +476,7 @@ test('on a phone nothing spills sideways', async ({ page }) => {
 		'/admin/sources',
 		'/admin/schedules',
 		'/admin/snowflake',
+		'/admin/versions',
 		'/admin/runs',
 		'/admin/sources/netbackup/new',
 		'/admin/sources/commvault/new',

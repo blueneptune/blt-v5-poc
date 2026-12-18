@@ -910,6 +910,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which versions each part of blt runs
+         * @description blt's release and packages in the API, Postgres and the
+         *     database's migration, the Prefect server, and what blt's worker
+         *     and each remote collector's machine run - as each said when its
+         *     worker last started. Answers without Prefect too: `prefect` then
+         *     says why, and `machines` is empty.
+         */
+        get: operations["get_versions_v1_admin_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sources/commvault/{source_name}/last-run": {
         parameters: {
             query?: never;
@@ -1491,6 +1515,39 @@ export interface components {
             server: components["schemas"]["IdracOut"];
             /** @description Its first check, if it could start. */
             run: components["schemas"]["FlowRunOut"] | null;
+        };
+        /**
+         * ApiVersions
+         * @description blt's API and the database it keeps.
+         */
+        ApiVersions: {
+            /**
+             * Blt
+             * @description blt's release, as tagged (2026.12.18).
+             */
+            blt: string;
+            /**
+             * Python
+             * @description The API's Python.
+             */
+            python: string;
+            /**
+             * Packages
+             * @description The packages in the API's image that matter, with their versions.
+             */
+            packages: {
+                [key: string]: string;
+            };
+            /**
+             * Postgres
+             * @description Postgres' version; null if it could not be read.
+             */
+            postgres: string | null;
+            /**
+             * Migration
+             * @description The database's migration (alembic revision); null if it could not be read.
+             */
+            migration: string | null;
         };
         /**
          * Asset
@@ -3183,6 +3240,56 @@ export interface components {
             message: string;
         };
         /**
+         * MachineVersions
+         * @description What one machine runs, as it said when its worker last started.
+         */
+        MachineVersions: {
+            /**
+             * Key
+             * @description The Prefect variable it reports in.
+             */
+            key: string;
+            /**
+             * Role
+             * @description worker: blt's own; collector: a remote collector.
+             * @enum {string}
+             */
+            role: "worker" | "collector";
+            /**
+             * Name
+             * @description blt for blt's own worker, else the collector's name.
+             */
+            name: string;
+            /**
+             * Host
+             * @description The machine's short host name.
+             */
+            host: string;
+            /**
+             * Platform
+             * @description Operating system and its release.
+             */
+            platform: string;
+            /**
+             * Python
+             * @description The worker's Python.
+             */
+            python: string;
+            /**
+             * Packages
+             * @description blt, Prefect and the SDKs it has installed, with their versions.
+             */
+            packages: {
+                [key: string]: string;
+            };
+            /**
+             * Reported At
+             * Format: date-time
+             * @description When its worker last started and said so.
+             */
+            reported_at: string;
+        };
+        /**
          * MirrorColumn
          * @description One column of a table.
          */
@@ -4587,6 +4694,27 @@ export interface components {
              * @description Servers read in the step.
              */
             servers: number;
+        };
+        /**
+         * PrefectVersions
+         * @description The Prefect server the API talks to.
+         */
+        PrefectVersions: {
+            /**
+             * Configured
+             * @description False when the API has no Prefect (BLT_PREFECT_API_URL).
+             */
+            configured: boolean;
+            /**
+             * Version
+             * @description The Prefect server's version; null if unknown.
+             */
+            version: string | null;
+            /**
+             * Error
+             * @description Why the server or the reports could not be read.
+             */
+            error: string | null;
         };
         /**
          * PresentedCertificate
@@ -7609,6 +7737,21 @@ export interface components {
              */
             last_backup_job_status?: string | null;
         };
+        /**
+         * VersionsOut
+         * @description Every part of blt and the versions it runs.
+         */
+        VersionsOut: {
+            /** @description blt's API and its database. */
+            api: components["schemas"]["ApiVersions"];
+            /** @description The Prefect server. */
+            prefect: components["schemas"]["PrefectVersions"];
+            /**
+             * Machines
+             * @description blt's own worker first, then each collector's machines by name and host.
+             */
+            machines: components["schemas"]["MachineVersions"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -9706,6 +9849,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_versions_v1_admin_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionsOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
             };
         };
     };

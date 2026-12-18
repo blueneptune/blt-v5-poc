@@ -1,0 +1,19 @@
+meta {
+  name: Which versions each part of blt runs
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/v1/admin/versions
+  body: none
+  auth: inherit
+}
+
+docs {
+  blt's release and packages in the API, Postgres and the
+  database's migration, the Prefect server, and what blt's worker
+  and each remote collector's machine run - as each said when its
+  worker last started. Answers without Prefect too: `prefect` then
+  says why, and `machines` is empty.
+}

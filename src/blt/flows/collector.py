@@ -10,6 +10,7 @@ the queue if it is missing, then runs the worker:
     python -m blt.flows.collector --settings FILE    # or from a JSON file (Windows)
     python -m blt.flows.collector --settings FILE --check
                                                      # can it reach Prefect and the API? once
+    python -m blt.flows.collector --report-versions  # blt's own worker: say what it runs
 
 The worker image runs it when BLT_COLLECTOR is set
 (deploy/prefect/worker/start.sh); the Windows service runs it with the
@@ -36,6 +37,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from blt import versions
 from blt.queues import COLLECTOR_NAME, DEFAULT_QUEUE
 
 log = logging.getLogger("blt.collector")
@@ -155,6 +157,40 @@ def ensure_queue(name: str, pool: str, client: Any = None) -> bool:
     return True
 
 
+def report_versions(role: str, name: str, host: str, client: Any = None) -> str:
+    """Say in Prefect what this machine runs (blt.versions), for
+    Administration -> Versions; the variable's name. Each start replaces
+    the last report."""
+    from prefect.client.schemas.actions import VariableCreate, VariableUpdate
+
+    if client is None:
+        from prefect.client.orchestration import get_client
+
+        with get_client(sync_client=True) as made:
+            return report_versions(role, name, host, made)
+    variable = versions.variable_name(role, name, host)
+    value = versions.report(role, name, host)
+    if client.read_variable_by_name(variable) is None:
+        client.create_variable(VariableCreate(name=variable, value=value, tags=[versions.TAG]))
+    else:
+        client.update_variable(VariableUpdate(name=variable, value=value, tags=[versions.TAG]))
+    return variable
+
+
+def _report_versions(role: str, name: str, host: str) -> None:
+    """report_versions, never stopping the worker: the page is a nicety."""
+    try:
+        variable = report_versions(role, name, host)
+    except Exception as error:  # whatever it is, the worker runs anyway
+        log.warning("Could not report this machine's versions (%s); carrying on.", _reason(error))
+        return
+    log.info("Reported this machine's versions as %s.", variable)
+
+
+def short_host() -> str:
+    return socket.gethostname().split(".")[0].lower() or "unknown"
+
+
 def check(pool: str) -> list[str]:
     """Can this machine reach blt, with these settings? What is wrong,
     if anything: for install.ps1 to show before it starts the service.
@@ -262,6 +298,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="SECONDS",
         help="only wait for Prefect, at most this long (0: for ever), then exit",
     )
+    parser.add_argument(
+        "--report-versions",
+        action="store_true",
+        help="only say in Prefect what blt's own worker runs, then exit",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
     # Not a line per health check: the waiting says what matters.
@@ -272,6 +313,9 @@ def main(argv: list[str] | None = None) -> int:
         log.info("Settings from %s: %s", args.settings, ", ".join(names))
     if args.wait_only is not None:
         wait_for_prefect(args.wait_only)
+        return 0
+    if args.report_versions:
+        _report_versions("worker", versions.WORKER_NAME, short_host())
         return 0
     if args.check:
         problems = check(os.environ.get("BLT_WORK_POOL") or "blt")
@@ -292,7 +336,8 @@ def main(argv: list[str] | None = None) -> int:
     log.info("Remote collector %s: taking work queue %s of pool %s", name, name, pool)
     if ensure_queue(name, pool):
         log.info("Made work queue %s.", name)
-    host = socket.gethostname().split(".")[0].lower() or "unknown"
+    host = short_host()
+    _report_versions("collector", name, host)
     return run_worker(worker_command(name, pool, worker_type, host))
 
 
