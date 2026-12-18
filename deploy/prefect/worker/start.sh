@@ -62,6 +62,9 @@ prefect --no-prompt deploy --all --prefect-file /app/prefect.yaml
 # ever (blt.flows.automations). Not worth refusing to start over.
 python -m blt.flows.automations \
     || echo "Could not set up the blt-crash-silent-runs automation; carrying on." >&2
+# What this worker runs, for Administration -> Versions (blt.versions).
+# Never stops it: it says so and carries on.
+python -m blt.flows.collector --report-versions
 # Only the default work queue: any other is a remote collector's
 # (blt.queues), and its runs are for sources only it can reach.
 exec prefect worker start --pool "$POOL" --type "$TYPE" --work-queue default

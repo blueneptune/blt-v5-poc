@@ -228,6 +228,35 @@ Flow runs newest first, by state (running, failed, completed,
 scheduled) or one deployment's. A run's page shows its log live while it
 runs, and can cancel it.
 
+## Versions (Administration -> Versions)
+
+What each part of blt runs:
+
+- **blt**: the release the API runs, the Postgres version, the
+  database's migration, and the main packages in the API's image.
+- **The Prefect server**: its version.
+- **Each worker and collector**: blt's own worker and each machine
+  running a remote collector (podman or Windows). The page lists blt,
+  Prefect and the SDKs (sdk-primer, Commvault, NetBackup, Rubrik,
+  Redfish, plus the Snowflake connector where there is one) with their
+  versions.
+
+Each worker reports what it has installed when it starts
+(`blt.versions`). The report is a Prefect variable tagged
+`blt-versions`: `blt-versions-worker` for blt's own worker, and
+`blt-versions-collector-<name>-<host>` for each collector machine. So a
+machine shows what it had at its last start. Prefect holds these
+because every collector can reach it, while some cannot reach blt's
+API. A report that fails is logged and the worker starts anyway.
+
+The page flags a machine that runs another blt release than the API, and
+any package whose version differs from blt's own worker's: blt's worker
+is built from the same release as the API. Upgrade a collector by
+installing the new release on it (docs/windows-collector.md,
+docs/remote-collector.md). A machine you have retired stays listed with
+the date of its last start. To clear it, delete its variable in
+Prefect's UI (Variables).
+
 ## How it works
 
 ```

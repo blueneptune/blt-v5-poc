@@ -164,11 +164,14 @@ def test_main_waits_makes_the_queue_and_runs_the_worker(
     monkeypatch.setattr(
         collector, "ensure_queue", lambda name, pool: calls.append(("queue", name, pool))
     )
+    monkeypatch.setattr(
+        collector, "report_versions", lambda role, name, host: calls.append((role, name, host))
+    )
     monkeypatch.setattr(collector, "run_worker", lambda command: calls.append(command) or 0)
     monkeypatch.setattr(collector.socket, "gethostname", lambda: "TOOLS01.example.test")
     assert collector.main(["--settings", str(settings)]) == 0
-    assert calls[:2] == [("wait", 0), ("queue", "uk", "lab")]
-    assert calls[2][-4:] == ["--work-queue", "uk", "--name", "blt-collector-uk-tools01"]
+    assert calls[:3] == [("wait", 0), ("queue", "uk", "lab"), ("collector", "uk", "tools01")]
+    assert calls[3][-4:] == ["--work-queue", "uk", "--name", "blt-collector-uk-tools01"]
     assert os.environ["BLT_WORK_POOL"] == "lab"
 
 

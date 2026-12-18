@@ -67,6 +67,16 @@ class PrefectApi:
     def version(self) -> str:
         return str(self._call("GET", "/admin/version"))
 
+    # --- variables --------------------------------------------------------
+
+    def variables_tagged(self, tag: str) -> list[dict[str, Any]]:
+        """Every variable with this tag (name, value, updated, ...)."""
+        return self._call(  # type: ignore[no-any-return]
+            "POST",
+            "/variables/filter",
+            {"variables": {"tags": {"all_": [tag]}}, "sort": "NAME_ASC", "limit": PAGE},
+        )
+
     # --- blocks -----------------------------------------------------------
 
     def block_documents(self, slugs: list[str]) -> list[dict[str, Any]]:

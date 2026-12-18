@@ -3,7 +3,7 @@
   "info": {
     "title": "blt API",
     "description": "\nblt collects backup jobs and inventory from backup products (Commvault,\nRubrik) into one database. **This API is the only thing that reads or\nwrites that database.** Collectors never touch Postgres: they ask the API\nwhere they left off, post what they collected, and report how the run\nwent. Reports and other readers use the same API.\n\n## Signing in\n\nEvery endpoint except `/healthz` needs the API key in an `X-API-Key`\nheader. In these docs: **Authorize** (top right), paste the key, and the\n*Try it out* buttons send it.\n\n```\ncurl -H \"X-API-Key: $BLT_API_KEY\" \\\n    https://api.blt.lab.ethos.home/v1/sources/commvault/cv-toaster/last-run\n```\n\n## Conventions\n\n- **Sources are named in the path**:\n  `/v1/sources/{source type}/{source name}/...` - a CommCell is\n  `/v1/sources/commvault/cv-toaster`, an RSC account\n  `/v1/sources/rubrik/work`. The name is blt's own (its Prefect\n  block's), not the product's. Each source type has its own endpoints\n  below that, in its product's own terms.\n- **Times** are ISO 8601 with a time zone (`2026-10-29T14:00:00Z`). A\n  time in a request body without one is refused.\n- **Lists** page with `limit` and `offset`.\n- **Errors** come back as `{\"detail\": \"...\"}`: 401 for a missing or wrong\n  key, 404 for an unknown source, run or job, 422 for a body or\n  parameter that does not validate.\n- **Writes are upserts**, keyed by the source's own ids. Posting the same\n  batch twice changes nothing; a batch collected *before* what is\n  already stored is ignored, so a slow run cannot roll a job back.\n\n## Versions\n\nEverything except `/healthz` is under `/v1`. Changes that don't break a\nclient (a new endpoint, field or optional parameter) are made in `/v1`\nas it stands. A change that would break one goes into a `/v2` beside\nit, and `/v1` stays until every collector has moved over.\n\n## One collection run\n\n1. `GET .../last-run` - the watermark: where the last successful run\n   started. None means never collected.\n2. `POST .../runs` - open a run; keep its `id`.\n3. `POST .../jobs` - the jobs collected, in batches, each with the run id.\n4. `POST .../runs/{run_id}/finish` - succeeded or failed. Only a\n   succeeded run moves the watermark.\n\nCommvault runs also check on jobs still active (`GET .../jobs?active=true`)\nand reconcile ones the CommCell no longer knows (`PATCH .../jobs/{job_id}`).\nRubrik runs need neither: RSC reports every change, so one pass covers it.\n",
-    "version": "2026.12.18"
+    "version": "2026.12.08"
   },
   "paths": {
     "/healthz": {
@@ -3597,6 +3597,43 @@
         ]
       }
     },
+    "/v1/admin/versions": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Which versions each part of blt runs",
+        "description": "blt's release and packages in the API, Postgres and the\ndatabase's migration, the Prefect server, and what blt's worker\nand each remote collector's machine run - as each said when its\nworker last started. Answers without Prefect too: `prefect` then\nsays why, and `machines` is empty.",
+        "operationId": "get_versions_v1_admin_versions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/v1/sources/commvault/{source_name}/last-run": {
       "get": {
         "tags": [
@@ -6851,6 +6888,62 @@
         "title": "AddedOut",
         "description": "A server's block, and the check started for it."
       },
+      "ApiVersions": {
+        "properties": {
+          "blt": {
+            "type": "string",
+            "title": "Blt",
+            "description": "blt's release, as tagged (2026.12.18)."
+          },
+          "python": {
+            "type": "string",
+            "title": "Python",
+            "description": "The API's Python."
+          },
+          "packages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Packages",
+            "description": "The packages in the API's image that matter, with their versions."
+          },
+          "postgres": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postgres",
+            "description": "Postgres' version; null if it could not be read."
+          },
+          "migration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Migration",
+            "description": "The database's migration (alembic revision); null if it could not be read."
+          }
+        },
+        "type": "object",
+        "required": [
+          "blt",
+          "python",
+          "packages",
+          "postgres",
+          "migration"
+        ],
+        "title": "ApiVersions",
+        "description": "blt's API and the database it keeps."
+      },
       "Asset": {
         "properties": {
           "id": {
@@ -9945,6 +10038,71 @@
         "title": "LogLine",
         "description": "One line of a flow run's log."
       },
+      "MachineVersions": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The Prefect variable it reports in."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "worker",
+              "collector"
+            ],
+            "title": "Role",
+            "description": "worker: blt's own; collector: a remote collector."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "blt for blt's own worker, else the collector's name."
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "The machine's short host name."
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform",
+            "description": "Operating system and its release."
+          },
+          "python": {
+            "type": "string",
+            "title": "Python",
+            "description": "The worker's Python."
+          },
+          "packages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Packages",
+            "description": "blt, Prefect and the SDKs it has installed, with their versions."
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reported At",
+            "description": "When its worker last started and said so."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "role",
+          "name",
+          "host",
+          "platform",
+          "python",
+          "packages",
+          "reported_at"
+        ],
+        "title": "MachineVersions",
+        "description": "What one machine runs, as it said when its worker last started."
+      },
       "MirrorColumn": {
         "properties": {
           "name": {
@@ -12390,6 +12548,47 @@
         ],
         "title": "PowerPoint",
         "description": "The fleet's draw in one step of time."
+      },
+      "PrefectVersions": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "False when the API has no Prefect (BLT_PREFECT_API_URL)."
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "The Prefect server's version; null if unknown."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the server or the reports could not be read."
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "version",
+          "error"
+        ],
+        "title": "PrefectVersions",
+        "description": "The Prefect server the API talks to."
       },
       "PresentedCertificate": {
         "properties": {
@@ -18232,6 +18431,34 @@
         ],
         "title": "ValidationRow",
         "description": "One object and the verdict on its protection."
+      },
+      "VersionsOut": {
+        "properties": {
+          "api": {
+            "$ref": "#/components/schemas/ApiVersions",
+            "description": "blt's API and its database."
+          },
+          "prefect": {
+            "$ref": "#/components/schemas/PrefectVersions",
+            "description": "The Prefect server."
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MachineVersions"
+            },
+            "type": "array",
+            "title": "Machines",
+            "description": "blt's own worker first, then each collector's machines by name and host."
+          }
+        },
+        "type": "object",
+        "required": [
+          "api",
+          "prefect",
+          "machines"
+        ],
+        "title": "VersionsOut",
+        "description": "Every part of blt and the versions it runs."
       }
     },
     "securitySchemes": {

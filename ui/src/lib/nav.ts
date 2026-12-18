@@ -30,7 +30,8 @@ export const NAV: NavItem[] = [
 			{ label: 'Infrastructure', href: '/admin/infrastructure', role: 'admin' },
 			{ label: 'Schedules', href: '/admin/schedules', role: 'admin' },
 			{ label: 'Snowflake', href: '/admin/snowflake', role: 'admin' },
-			{ label: 'Runs', href: '/admin/runs', role: 'admin' }
+			{ label: 'Runs', href: '/admin/runs', role: 'admin' },
+			{ label: 'Versions', href: '/admin/versions', role: 'admin' }
 		]
 	}
 ];

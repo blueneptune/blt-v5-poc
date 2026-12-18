@@ -79,6 +79,7 @@ from .settings import ApiSettings
 from .snowflake import snowflake_admin_router, snowflake_router
 from .sources import ensure_source, sources_router
 from .storage import storage_ingest_router, storage_router
+from .versions import versions_router
 
 # Runs that collect "now": the ones a watermark can be taken from. A
 # backfill run started at noon says nothing about what happened up to
@@ -831,6 +832,7 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
     v1.include_router(infrastructure_admin_router(get_session, get_prefect, require_api_key))
     v1.include_router(snowflake_router(get_session, require_api_key))
     v1.include_router(snowflake_admin_router(get_prefect, require_api_key))
+    v1.include_router(versions_router(get_session, lambda: prefect, require_api_key))
     v1.include_router(router, prefix="/sources/commvault/{source_name}")
     v1.include_router(
         storage_ingest_router("commvault", get_session, require_api_key),
