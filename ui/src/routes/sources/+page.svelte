@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { applyAction, enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Play, TriangleAlert } from '@lucide/svelte';
+	import { History, Play, TriangleAlert } from '@lucide/svelte';
 	import StateBar from '$lib/components/StateBar.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { ago, when } from '$lib/format';
@@ -99,6 +99,15 @@
 				{/if}
 				<p class="text-muted-foreground mt-3 text-xs">Collected since {when(source.created_at)}</p>
 			</a>
+			{#if data.admin}
+				<a
+					href="/admin/sources/{source.type}/{encodeURIComponent(source.name)}#collection-runs"
+					class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 border-t px-4 py-2 text-xs font-medium"
+					data-collection-runs
+				>
+					<History class="size-3.5" /> Collection runs
+				</a>
+			{/if}
 			{#if runs.length}
 				<form method="POST" action="?/run" use:enhance={runner(key)} class="border-t px-4 py-2 text-sm">
 					<input type="hidden" name="type" value={source.type} />

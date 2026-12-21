@@ -35,6 +35,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		? Object.fromEntries(PRODUCTS.map((type) => [type, runsFor(deployments.data, type)]))
 		: null;
 	return {
+		admin,
 		overdueHours: hours,
 		runs,
 		sources: must(sources).map((source) => ({

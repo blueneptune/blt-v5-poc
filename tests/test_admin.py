@@ -201,6 +201,7 @@ class FakePrefect:
                 run["work_queue_name"] = body.get("work_queue_name") or "default"
                 if body.get("name"):
                     run["name"] = body["name"]
+                run["tags"] = body.get("tags", [])
                 return httpx.Response(201, json=run)
         if path == "/work_pools/blt/queues/filter":
             if self.queues is None:
@@ -221,6 +222,10 @@ class FakePrefect:
                 runs = [r for r in runs if r["state"]["type"] in state["any_"]]
             if "not_any_" in state:
                 runs = [r for r in runs if r["state"]["type"] not in state["not_any_"]]
+            if body["flow_runs"].get("operator") == "or_":
+                tag = body["flow_runs"]["tags"]["all_"][0]
+                like = body["flow_runs"]["name"]["like_"].lower()
+                runs = [r for r in runs if tag in r.get("tags", []) or like in r["name"].lower()]
             runs.sort(key=lambda r: r["expected_start_time"], reverse=body["sort"].endswith("DESC"))
             return httpx.Response(200, json=runs[body["offset"] : body["offset"] + body["limit"]])
         if parts[0] == "flow_runs" and len(parts) >= 2:
@@ -742,6 +747,82 @@ def test_pause_resume_and_run_now(http: TestClient, prefect: FakePrefect) -> Non
     assert run.json()["parameters"] == {"wait_minutes": 5}
     assert run.json()["deployment_name"] == "hourly"
     assert http.post(f"/v1/admin/deployments/{uuid.uuid4()}/pause").status_code == 404
+
+
+def test_a_sources_runs_are_its_own_tagged_or_named_newest_first(
+    http: TestClient, prefect: FakePrefect
+) -> None:
+    prefect.add_block("blt-commvault-commcell", "uk", {"base_url": "https://cv/api"})
+    prefect.flows["blt-collect-commcell"] = _id()
+    commcell = {"commcell": {"type": "string"}}
+    per = prefect.add_deployment("blt-collect-commcell", "per-commcell", properties=commcell)
+    check = next(
+        i
+        for i, d in prefect.deployments.items()
+        if d["flow_id"] == prefect.flows["blt-commvault-check"]
+    )
+    prefect.deployments[check]["parameter_openapi_schema"] = {"properties": commcell}
+    # Tagged, by a schedule's fan-out.
+    tagged = prefect.add_run(
+        per,
+        "COMPLETED",
+        "2026-11-05T10:07:00Z",
+        parameters={"commcell": "uk"},
+        tags=["commcell:uk"],
+    )
+    # From before runs were tagged: found by its name.
+    named = prefect.add_run(
+        per, "FAILED", "2026-11-05T09:07:00Z", name="commcell-uk", parameters={"commcell": "uk"}
+    )
+    # Another CommCell whose name holds this one's.
+    prefect.add_run(
+        per,
+        "COMPLETED",
+        "2026-11-05T11:07:00Z",
+        name="commcell-uk2",
+        parameters={"commcell": "uk2"},
+    )
+    # Not started yet.
+    prefect.add_run(
+        per,
+        "SCHEDULED",
+        "2026-11-05T13:07:00Z",
+        parameters={"commcell": "uk"},
+        tags=["commcell:uk"],
+    )
+    # Started by hand from the UI: tagged by the API.
+    by_hand = http.post(
+        f"/v1/admin/deployments/{per}/runs", json={"parameters": {"commcell": "uk"}}
+    ).json()
+    prefect.runs[by_hand["id"]].update(state={"type": "RUNNING", "name": "Running"})
+    checked = http.post("/v1/admin/sources/commvault/uk/check").json()
+    assert prefect.runs[checked["id"]]["tags"] == ["commcell:uk"]
+    prefect.runs[checked["id"]].update(
+        state={"type": "COMPLETED", "name": "Completed"}, expected_start_time="2026-11-05T12:40:00Z"
+    )
+
+    page = http.get("/v1/admin/sources/commvault/uk/runs").json()
+    assert [r["id"] for r in page["runs"]] == [checked["id"], by_hand["id"], tagged, named]
+    assert page["runs"][2]["deployment_name"] == "per-commcell"
+    assert page["runs"][2]["flow_name"] == "blt-collect-commcell"
+    assert page["next_offset"] is None
+
+    # Pages of two runs read: some are short (not this source's, or not
+    # started), and paging on finds them all.
+    found, offset = [], 0
+    while offset is not None:
+        page = http.get(
+            "/v1/admin/sources/commvault/uk/runs", params={"limit": 2, "offset": offset}
+        ).json()
+        found += [r["id"] for r in page["runs"]]
+        offset = page["next_offset"]
+    assert found == [checked["id"], by_hand["id"], tagged, named]
+
+    # No deployment takes a primary: none, without asking for runs.
+    assert http.get("/v1/admin/sources/netbackup/nbu/runs").json() == {
+        "runs": [],
+        "next_offset": None,
+    }
 
 
 def test_runs_leave_out_the_ones_not_started(http: TestClient, prefect: FakePrefect) -> None:

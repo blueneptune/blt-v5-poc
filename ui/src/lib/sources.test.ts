@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionProblem, runsFor, type SourceDeployment } from './sources';
+import { collectionProblem, runKind, runsFor, type SourceDeployment } from './sources';
 
 const now = new Date('2026-11-23T12:00:00Z');
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000).toISOString();
@@ -67,5 +67,15 @@ describe('runs for a source', () => {
 		]);
 		expect(runsFor(deployments, 'netbackup')).toEqual([{ id: '4', label: 'Jobs', parameter: 'primary' }]);
 		expect(runsFor(deployments, 'rubrik')).toEqual([]);
+	});
+});
+
+describe('runKind', () => {
+	it('says what a run collects, from its flow', () => {
+		expect(runKind('blt-collect-commcell')).toBe('Jobs');
+		expect(runKind('blt-netbackup-storage-primary')).toBe('Storage');
+		expect(runKind('blt-rubrik-check')).toBe('Check');
+		expect(runKind('blt-something-new')).toBe('blt-something-new');
+		expect(runKind(null)).toBe('unknown');
 	});
 });

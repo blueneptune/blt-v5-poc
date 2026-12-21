@@ -196,10 +196,13 @@ class PrefectApi:
         parameters: dict[str, Any],
         name: str | None = None,
         work_queue_name: str | None = None,
+        tags: list[str] | None = None,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {"parameters": parameters}
         if name:
             body["name"] = name
+        if tags:
+            body["tags"] = tags
         if work_queue_name:
             # Prefect makes the queue if the pool has none by that name.
             body["work_queue_name"] = work_queue_name
@@ -248,6 +251,28 @@ class PrefectApi:
         }
         if deployment_ids is not None:
             body["deployments"] = {"id": {"any_": deployment_ids}}
+        return self._call("POST", "/flow_runs/filter", body)  # type: ignore[no-any-return]
+
+    def source_runs(
+        self,
+        deployment_ids: list[str],
+        tag: str,
+        name: str,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Runs of these deployments, newest first, that carry `tag` or
+        have `name` in their name: runs from before blt tagged them
+        (blt.queues.source_tags) are found by name. The caller checks each
+        one's parameters, since a name match can be another source's."""
+        body: dict[str, Any] = {
+            "flow_runs": {"operator": "or_", "tags": {"all_": [tag]}, "name": {"like_": name}},
+            "deployments": {"id": {"any_": deployment_ids}},
+            "sort": "EXPECTED_START_TIME_DESC",
+            "limit": min(limit, PAGE),
+            "offset": offset,
+        }
         return self._call("POST", "/flow_runs/filter", body)  # type: ignore[no-any-return]
 
     def flow_run(self, run_id: uuid.UUID) -> dict[str, Any] | None:

@@ -2016,6 +2016,112 @@
         }
       }
     },
+    "/v1/admin/sources/{source_type}/{source_name}/runs": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "A source's collection runs, newest first",
+        "description": "Every run that worked on this one source - its collections of\njobs, inventory and storage, and its checks - whether its schedule\nstarted it (through blt-collect-jobs and the like) or a person did.\nRuns not started yet are left out. A page can hold fewer than\n`limit` runs and still have an older one: page on with\n`next_offset`.",
+        "operationId": "source_runs_v1_admin_sources__source_type___source_name__runs_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "commvault",
+                "rubrik",
+                "netbackup"
+              ],
+              "type": "string",
+              "description": "The product.",
+              "title": "Source Type"
+            },
+            "description": "The product."
+          },
+          {
+            "name": "source_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The source's block name.",
+              "title": "Source Name"
+            },
+            "description": "The source's block name."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "Runs read, at most.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Runs read, at most."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Skip this many.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Skip this many."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceRunsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid `X-API-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prefect is not set up for the API, or cannot be reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/netbackup/ca-certificate": {
       "post": {
         "tags": [
@@ -17297,6 +17403,37 @@
         ],
         "title": "SourceParameter",
         "description": "The parameter of a deployment's flow that names a source, so a\nform can offer that product's sources rather than a text box."
+      },
+      "SourceRunsOut": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRunOut"
+            },
+            "type": "array",
+            "title": "Runs",
+            "description": "Its runs on this page."
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset",
+            "description": "The offset of the next, older page; null when there is none."
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs",
+          "next_offset"
+        ],
+        "title": "SourceRunsOut",
+        "description": "One source's runs, newest first."
       },
       "SourceTiming": {
         "properties": {

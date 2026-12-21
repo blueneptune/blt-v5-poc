@@ -47,7 +47,7 @@ from blt.collector.inventory import iter_inventory
 from blt.collector.settings import CollectorSettings
 from blt.collector.source import CommvaultJobs
 from blt.collector.store import BltStore
-from blt.queues import SLOT_LIMIT, queue_for
+from blt.queues import SLOT_LIMIT, queue_for, source_tags
 from blt.storage.collect import collect_commvault_storage
 from blt.storage.store import StorageStore
 from blt.timing import Kind as TimingKind
@@ -246,6 +246,7 @@ def _start_run(deployment: str, commcell: str, delay_seconds: float = 0) -> str:
             timeout=0,
             scheduled_time=starts_at(delay_seconds),
             work_queue_name=source_queue(BLOCK_TYPE_SLUG, commcell),
+            tags=source_tags({"commcell": commcell}),
         ),
     )
     return str(run.id)

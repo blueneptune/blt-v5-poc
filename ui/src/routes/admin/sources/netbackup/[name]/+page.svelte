@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button } from '$lib/components/ui/button';
 	import RunLog from '$lib/components/RunLog.svelte';
+	import SourceRuns from '$lib/components/SourceRuns.svelte';
 	import { when } from '$lib/format';
 	import CollectorSelect from '$lib/components/CollectorSelect.svelte';
 	import TimingForm from '$lib/components/TimingForm.svelte';
@@ -82,6 +83,8 @@
 {#key source.updated}
 	<TimingForm timing={source.timing ?? {}} nextStarts={source.next_starts ?? []} collecting={source.collect} product={'NetBackup'} />
 {/key}
+
+<SourceRuns {...data.runs} />
 
 <section class="bg-card mt-6 max-w-2xl rounded-xl border p-5 shadow-sm">
 	<h2 class="text-lg font-semibold">Change</h2>

@@ -67,6 +67,7 @@ from blt.netbackup.collect import run_netbackup_collection
 from blt.netbackup.slps import netbackup_slps, post_slps
 from blt.netbackup.source import NetBackupJobs
 from blt.netbackup.store import NetBackupStore
+from blt.queues import source_tags
 from blt.storage.netbackup import netbackup_storage
 from blt.storage.store import StorageStore
 
@@ -281,6 +282,7 @@ def _start_run(deployment: str, primary: str, delay_seconds: float = 0) -> str:
             timeout=0,
             scheduled_time=starts_at(delay_seconds),
             work_queue_name=source_queue(BLOCK_TYPE_SLUG, primary),
+            tags=source_tags({"primary": primary}),
         ),
     )
     return str(run.id)

@@ -435,6 +435,33 @@ test('sources: a run started from a card says so in place', async ({ page }) => 
 	await expect(page.getByText('Started with {"commcell":"cv-toaster"}')).toBeVisible();
 });
 
+test("a source's collection runs: from its card to its page, newest first, each with its log", async ({ page }) => {
+	await page.goto('/sources');
+	await page.locator('[data-source="commvault/cv-toaster"] [data-collection-runs]').click();
+	await expect(page).toHaveURL(/\/admin\/sources\/commvault\/cv-toaster#collection-runs$/);
+	const table = page.locator('[data-source-runs]');
+	await expect(table.getByRole('heading', { name: 'Collection runs' })).toBeVisible();
+	// Only cv-toaster's (other tests may have started more): not
+	// brave-otter, the hourly parent of every CommCell.
+	const rows = table.locator('[data-source-run]');
+	await expect(rows.filter({ hasText: 'collect-cv-toaster' })).toContainText('Jobs');
+	await expect(rows.filter({ hasText: 'inventory-cv-toaster' })).toContainText('Inventory');
+	await expect(table.getByRole('link', { name: 'brave-otter' })).toHaveCount(0);
+	await expect(table.locator('[data-runs-older]')).toHaveCount(0);
+	const before = await rows.count();
+
+	// A check started here is its newest run.
+	await page.getByRole('button', { name: 'Check now' }).click();
+	await expect(page).toHaveURL(/\?run=/);
+	await expect(rows).toHaveCount(before + 1);
+	await expect(rows.first()).toContainText('Check');
+	await expect(rows.first()).toContainText('check-cv-toaster');
+
+	await table.getByRole('link', { name: 'collect-cv-toaster' }).click();
+	await expect(page).toHaveURL(/\/admin\/runs\/[0-9a-f-]{36}$/);
+	await expect(page.getByText('cv-toaster: 12 jobs')).toBeVisible();
+});
+
 test('runs: filtered by state, each with its log', async ({ page }) => {
 	await page.goto('/admin/runs');
 	await page.getByRole('link', { name: 'failed', exact: true }).click();
@@ -481,7 +508,8 @@ test('on a phone nothing spills sideways', async ({ page }) => {
 		'/admin/sources/netbackup/new',
 		'/admin/sources/commvault/new',
 		'/admin/sources/rubrik/new',
-		'/admin/sources/new'
+		'/admin/sources/new',
+		'/admin/sources/commvault/cv-toaster'
 	]) {
 		await page.goto(path);
 		const sideways = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

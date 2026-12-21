@@ -62,3 +62,14 @@ def queue_for(block_data: Mapping[str, Any]) -> str:
     """The work queue for a source, from its block's data."""
     collector = block_data.get("collector")
     return collector if isinstance(collector, str) and collector else DEFAULT_QUEUE
+
+
+def source_tags(parameters: Mapping[str, Any]) -> list[str]:
+    """The tag on a run for one source - its parameter and the source's
+    name, e.g. `commcell:uk` - so a source's runs can be found again
+    (GET /admin/sources/{type}/{name}/runs). None for any other run."""
+    for parameter in SOURCE_PARAMETERS:
+        name = parameters.get(parameter)
+        if isinstance(name, str) and name:
+            return [f"{parameter}:{name}"]
+    return []

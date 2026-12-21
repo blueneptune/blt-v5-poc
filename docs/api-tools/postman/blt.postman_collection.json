@@ -777,6 +777,29 @@
           }
         },
         {
+          "name": "A source's collection runs, newest first",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/sources/{{source_type}}/{{source_name}}/runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "sources",
+                "{{source_type}}",
+                "{{source_name}}",
+                "runs"
+              ],
+              "query": []
+            },
+            "description": "Every run that worked on this one source - its collections of\njobs, inventory and storage, and its checks - whether its schedule\nstarted it (through blt-collect-jobs and the like) or a person did.\nRuns not started yet are left out. A page can hold fewer than\n`limit` runs and still have an older one: page on with\n`next_offset`."
+          }
+        },
+        {
           "name": "Fetch a NetBackup primary's CA certificate, from a worker",
           "request": {
             "method": "POST",

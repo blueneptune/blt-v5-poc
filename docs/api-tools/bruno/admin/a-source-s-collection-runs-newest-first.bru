@@ -1,0 +1,20 @@
+meta {
+  name: A source's collection runs, newest first
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/v1/admin/sources/{{source_type}}/{{source_name}}/runs
+  body: none
+  auth: inherit
+}
+
+docs {
+  Every run that worked on this one source - its collections of
+  jobs, inventory and storage, and its checks - whether its schedule
+  started it (through blt-collect-jobs and the like) or a person did.
+  Runs not started yet are left out. A page can hold fewer than
+  `limit` runs and still have an older one: page on with
+  `next_offset`.
+}

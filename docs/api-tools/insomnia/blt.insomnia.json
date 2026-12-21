@@ -686,6 +686,23 @@
       "body": {}
     },
     {
+      "_id": "req_017689e5325157ac9efc",
+      "_type": "request",
+      "parentId": "fld_666d521f53055df38c19",
+      "name": "A source's collection runs, newest first",
+      "description": "Every run that worked on this one source - its collections of\njobs, inventory and storage, and its checks - whether its schedule\nstarted it (through blt-collect-jobs and the like) or a person did.\nRuns not started yet are left out. A page can hold fewer than\n`limit` runs and still have an older one: page on with\n`next_offset`.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/admin/sources/{{ _.source_type }}/{{ _.source_name }}/runs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{{ _.apiKey }}"
+        }
+      ],
+      "body": {}
+    },
+    {
       "_id": "req_b92e09164b5659a3a475",
       "_type": "request",
       "parentId": "fld_666d521f53055df38c19",
