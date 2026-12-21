@@ -96,8 +96,8 @@ if [[ "$UI_ENABLED" == true ]]; then
         # The key reaches the container as a podman secret, readable by
         # its node user only, never as an environment variable.
         ensure_ui_certificate
-        # Removed and made again, not `secret create --replace`: podman
-        # before 4.7 (RHEL 8's) has no --replace. The UI using them goes
+        # Removed and made again, not replaced in place: the --replace of
+        # podman secret create is newer than RHEL 8's podman. The UI using them goes
         # first; it is started again below.
         podman rm -f --ignore blt-ui >/dev/null
         replace_secret blt-ui-tls-cert "$UI_TLS_DIR/ui-cert.pem"

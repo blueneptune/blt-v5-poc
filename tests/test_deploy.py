@@ -715,7 +715,7 @@ def test_a_self_signed_certificate_is_made_for_the_ui_s_names(tmp_path: Path) ->
 
 def test_the_ui_gets_its_key_as_a_podman_secret_never_in_its_environment() -> None:
     up = (ROOT / "deploy/up.sh").read_text()
-    assert "podman secret create --replace blt-ui-tls-key" in up
+    assert "replace_secret blt-ui-tls-key" in up
     assert "--secret blt-ui-tls-key,uid=1000,mode=0400" in up
     assert "BLT_UI_TLS_KEY=/run/secrets/blt-ui-tls-key" in up
     ui = (ROOT / "ui/Containerfile").read_text()
