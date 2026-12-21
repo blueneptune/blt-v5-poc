@@ -15,7 +15,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from blt.api.snowflake import target_out
-from blt.snowflake.load import Table, create_sql, ident, merge_sql, replace_sql, snowflake_type
+from blt.snowflake.load import (
+    Table,
+    add_columns_sql,
+    create_sql,
+    ident,
+    merge_sql,
+    replace_sql,
+    snowflake_type,
+)
 from blt.snowflake.mirror import OVERLAP, BltApi, mirror, run
 from blt.snowflake.settings import SnowflakeEnv
 
@@ -53,20 +61,21 @@ JOB = Table(
 
 def test_a_table_is_created_and_merged_on_its_key() -> None:
     assert create_sql(JOB) == (
-        "CREATE TABLE IF NOT EXISTS NETBACKUP_JOB (PRIMARY_ID NUMBER(38,0), JOB_ID NUMBER(38,0),"
-        " RAW VARIANT, ROW_CHANGED_AT TIMESTAMP_TZ, PRIMARY KEY (PRIMARY_ID, JOB_ID))"
+        'CREATE TABLE IF NOT EXISTS NETBACKUP_JOB ("PRIMARY_ID" NUMBER(38,0),'
+        ' "JOB_ID" NUMBER(38,0), "RAW" VARIANT, "ROW_CHANGED_AT" TIMESTAMP_TZ,'
+        ' PRIMARY KEY ("PRIMARY_ID", "JOB_ID"))'
     )
     merge = merge_sql(JOB)
     assert merge.startswith("MERGE INTO NETBACKUP_JOB T USING (SELECT ")
-    assert 'V:"raw" AS RAW' in merge  # VARIANT stays as it is
-    assert 'V:"job_id"::NUMBER(38,0) AS JOB_ID' in merge
+    assert 'V:"raw" AS "RAW"' in merge  # VARIANT stays as it is
+    assert 'V:"job_id"::NUMBER(38,0) AS "JOB_ID"' in merge
     # Of duplicates in a load, the newest wins.
     assert (
         'PARTITION BY V:"primary_id"::NUMBER(38,0), V:"job_id"::NUMBER(38,0) '
         'ORDER BY V:"row_changed_at"::TIMESTAMP_TZ DESC'
     ) in merge
-    assert "ON T.PRIMARY_ID = S.PRIMARY_ID AND T.JOB_ID = S.JOB_ID" in merge
-    assert "UPDATE SET T.RAW = S.RAW, T.ROW_CHANGED_AT = S.ROW_CHANGED_AT" in merge
+    assert 'ON T."PRIMARY_ID" = S."PRIMARY_ID" AND T."JOB_ID" = S."JOB_ID"' in merge
+    assert 'UPDATE SET T."RAW" = S."RAW", T."ROW_CHANGED_AT" = S."ROW_CHANGED_AT"' in merge
 
 
 def test_a_whole_table_is_replaced_in_one_transaction() -> None:
@@ -75,8 +84,29 @@ def test_a_whole_table_is_replaced_in_one_transaction() -> None:
     assert sql[0] == "BEGIN" and sql[-1] == "COMMIT"
     assert sql[1] == "DELETE FROM NETBACKUP_SLP"
     assert sql[2].startswith(
-        "INSERT INTO NETBACKUP_SLP (PRIMARY_ID, JOB_ID, RAW, ROW_CHANGED_AT) SELECT"
+        'INSERT INTO NETBACKUP_SLP ("PRIMARY_ID", "JOB_ID", "RAW", "ROW_CHANGED_AT") SELECT'
     )
+
+
+def test_a_column_named_for_a_reserved_word_is_quoted_everywhere() -> None:
+    """common.mirror_run_table has `rows`: ROWS is reserved in Snowflake,
+    and unquoted it failed the mirror's CREATE TABLE (2026-12-21)."""
+    lines = Table(
+        name="common_mirror_run_table",
+        columns={"run_id": "int8", "table_name": "text", "rows": "int8", "since": "timestamptz"},
+        primary_key=["run_id", "table_name"],
+        order_by=None,
+    )
+    create = create_sql(lines)
+    assert '"ROWS" NUMBER(38,0)' in create and " ROWS " not in create
+    merge = merge_sql(lines)
+    assert 'AS "ROWS"' in merge and 'T."ROWS" = S."ROWS"' in merge
+    assert " ROWS," not in merge and " ROWS)" not in merge
+    assert '("RUN_ID", "TABLE_NAME", "ROWS", "SINCE")' in replace_sql(lines)[2]
+    # Existing columns are compared by plain name, as Snowflake lists them.
+    assert add_columns_sql(lines, {"RUN_ID", "TABLE_NAME", "ROWS"}) == [
+        'ALTER TABLE COMMON_MIRROR_RUN_TABLE ADD COLUMN "SINCE" TIMESTAMP_TZ'
+    ]
 
 
 def test_settings_read_the_key_file_and_sign_in_with_the_key_pair(
@@ -177,7 +207,7 @@ def test_a_run_loads_every_table_then_only_what_changed(http: TestClient) -> Non
         "RUBRIK_SOURCE_OBJECT",
     } <= names
     assert all(t.since is None for t in tables)  # the first run reads whole
-    assert "CREATE TABLE IF NOT EXISTS COMMVAULT_COLLECTION_RUN (ID NUMBER(38,0)" in "\n".join(
+    assert 'CREATE TABLE IF NOT EXISTS COMMVAULT_COLLECTION_RUN ("ID" NUMBER(38,0)' in "\n".join(
         snowflake.sql
     )
     assert [r["id"] for r in snowflake.put["COMMVAULT_COLLECTION_RUN"]] == [run["id"]]
@@ -242,10 +272,10 @@ def test_assets_go_in_with_their_verdicts_and_the_day(
     assert snowflake.put["ASSET_DAILY"] == [{"snapshot_date": "2026-12-07", **asset}]
     daily = next(s for s in snowflake.sql if s.startswith("MERGE INTO ASSET_DAILY"))
     assert (
-        "ON T.SNAPSHOT_DATE = S.SNAPSHOT_DATE AND T.SOURCE_TYPE = S.SOURCE_TYPE AND T.ID = S.ID"
-        in daily
+        'ON T."SNAPSHOT_DATE" = S."SNAPSHOT_DATE" AND T."SOURCE_TYPE" = S."SOURCE_TYPE"'
+        ' AND T."ID" = S."ID"' in daily
     )
-    assert 'V:"deactivated_policies"::ARRAY AS DEACTIVATED_POLICIES' in daily
+    assert 'V:"deactivated_policies"::ARRAY AS "DEACTIVATED_POLICIES"' in daily
 
 
 def test_the_api_pages_assets(http: TestClient) -> None:

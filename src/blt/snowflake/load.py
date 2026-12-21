@@ -60,6 +60,14 @@ def ident(name: str) -> str:
     return upper
 
 
+def column(name: str) -> str:
+    """A column in SQL: quoted, since some of blt's column names are
+    Snowflake reserved words (common.mirror_run_table's `rows`). A quoted
+    upper-case name is the same column as the plain one, so tables made
+    before this need no change."""
+    return f'"{ident(name)}"'
+
+
 @dataclass
 class Table:
     """A table to load: its Snowflake name, its columns with their
@@ -84,22 +92,22 @@ class Table:
 
 
 def create_sql(table: Table) -> str:
-    cols = ", ".join(f"{ident(c)} {snowflake_type(t)}" for c, t in table.columns.items())
-    keys = ", ".join(ident(k) for k in table.primary_key)
+    cols = ", ".join(f"{column(c)} {snowflake_type(t)}" for c, t in table.columns.items())
+    keys = ", ".join(column(k) for k in table.primary_key)
     return f"CREATE TABLE IF NOT EXISTS {table.target} ({cols}, PRIMARY KEY ({keys}))"
 
 
 def add_columns_sql(table: Table, existing: set[str]) -> list[str]:
     """ALTER TABLE for each column the Snowflake table does not have yet."""
     return [
-        f"ALTER TABLE {table.target} ADD COLUMN {ident(c)} {snowflake_type(t)}"
+        f"ALTER TABLE {table.target} ADD COLUMN {column(c)} {snowflake_type(t)}"
         for c, t in table.columns.items()
         if ident(c) not in existing
     ]
 
 
-def _value(column: str, pg_type: str) -> str:
-    raw = f'V:"{column}"'
+def _value(name: str, pg_type: str) -> str:
+    raw = f'V:"{name}"'
     kind = snowflake_type(pg_type)
     if kind == "VARIANT":
         return raw
@@ -108,7 +116,7 @@ def _value(column: str, pg_type: str) -> str:
 
 def select_sql(table: Table) -> str:
     """The load table's rows as the target's columns, one per key."""
-    values = ", ".join(f"{_value(c, t)} AS {ident(c)}" for c, t in table.columns.items())
+    values = ", ".join(f"{_value(c, t)} AS {column(c)}" for c, t in table.columns.items())
     keys = ", ".join(_value(k, table.columns[k]) for k in table.primary_key)
     newest = (
         f"{_value(table.order_by, table.columns[table.order_by])} DESC"
@@ -122,8 +130,8 @@ def select_sql(table: Table) -> str:
 
 
 def merge_sql(table: Table) -> str:
-    cols = [ident(c) for c in table.columns]
-    keys = [ident(k) for k in table.primary_key]
+    cols = [column(c) for c in table.columns]
+    keys = [column(k) for k in table.primary_key]
     on = " AND ".join(f"T.{k} = S.{k}" for k in keys)
     update = ", ".join(f"T.{c} = S.{c}" for c in cols if c not in keys)
     insert = ", ".join(cols)
@@ -136,7 +144,7 @@ def merge_sql(table: Table) -> str:
 
 
 def replace_sql(table: Table) -> list[str]:
-    cols = ", ".join(ident(c) for c in table.columns)
+    cols = ", ".join(column(c) for c in table.columns)
     return [
         "BEGIN",
         f"DELETE FROM {table.target}",
