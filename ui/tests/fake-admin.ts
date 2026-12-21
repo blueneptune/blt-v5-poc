@@ -171,6 +171,10 @@ addRun(deployments[0], {}, 'calm-heron', [['ERROR', 'cv-toaster: 401 from the Co
 
 const flow = (name: string) => deployments.find((d) => d.flow_name === name)!;
 
+// cv-toaster's own runs, for its page's Collection runs.
+addRun(flow('blt-inventory-commcell'), { commcell: 'cv-toaster' }, 'inventory-cv-toaster', [['INFO', 'cv-toaster: 40 clients']], 'COMPLETED', 30);
+addRun(flow('blt-collect-commcell'), { commcell: 'cv-toaster' }, 'collect-cv-toaster', [['INFO', 'cv-toaster: 12 jobs']], 'COMPLETED', 7);
+
 // --- the Snowflake mirror: where it copies to, and its recorded runs ----
 
 const TARGET = 'myorg-acct ANALYTICS.BLT (BLT_MIRROR)';
@@ -411,6 +415,15 @@ export function admin(method: string, path: string, q: URLSearchParams, body: an
 		};
 		sources.push(added);
 		return [201, added];
+	}
+	const sourceRuns = rest.match(/^\/sources\/(commvault|rubrik|netbackup)\/([^/]+)\/runs$/);
+	if (sourceRuns && method === 'GET') {
+		const parameter = { commvault: 'commcell', rubrik: 'account', netbackup: 'primary' }[sourceRuns[1]]!;
+		const mine = runs.filter((r) => r.parameters[parameter] === sourceRuns[2] && r.state_type !== 'SCHEDULED');
+		const offset = Number(q.get('offset') ?? 0);
+		const limit = Number(q.get('limit') ?? 50);
+		const next = offset + limit < mine.length ? offset + limit : null;
+		return [200, { runs: mine.slice(offset, offset + limit), next_offset: next }];
 	}
 	const source = rest.match(/^\/sources\/(commvault|rubrik|netbackup)\/([^/]+)(\/check)?$/);
 	if (source) {

@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { parseServiceAccount } from '$lib/admin';
-import { reason, refused, requireAdmin } from '$lib/server/admin';
+import { reason, refused, requireAdmin, sourceRuns } from '$lib/server/admin';
 import { saveTiming } from '$lib/server/timing';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -16,14 +16,15 @@ function kindOf(type: string): Kind {
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const type = kindOf(params.type);
-	const [result, collectors] = await Promise.all([
+	const [result, collectors, runs] = await Promise.all([
 		locals.api.GET('/v1/admin/sources'),
-		locals.api.GET('/v1/admin/collectors')
+		locals.api.GET('/v1/admin/collectors'),
+		sourceRuns(locals, type, params.name, url)
 	]);
 	if (!result.data) error(502, reason(result.error, result.response));
 	const source = result.data.find((s) => s.type === type && s.name === params.name);
 	if (!source) error(404, `No ${type} source ${params.name}`);
-	return { source, collectors: collectors.data ?? [], run: url.searchParams.get('run') };
+	return { source, collectors: collectors.data ?? [], run: url.searchParams.get('run'), runs };
 };
 
 const path = (type: Kind, name: string) => ({ params: { path: { source_type: type, source_name: name } } });

@@ -32,3 +32,26 @@ export function refused<E extends Record<string, unknown> = Record<never, never>
 	const status = result.response.status >= 500 ? 502 : result.response.status;
 	return fail(status, { ...(extra ?? ({} as E)), message: reason(result.error, result.response) });
 }
+
+/** How many of a source's runs its page reads at once. */
+export const SOURCE_RUNS_PAGE = 25;
+
+/** One source's collection runs for its page, from `?runs_from=` on:
+ * the page still shows when Prefect cannot be reached, saying so. */
+export async function sourceRuns(
+	locals: App.Locals,
+	type: 'commvault' | 'rubrik' | 'netbackup',
+	name: string,
+	url: URL
+) {
+	const offset = Math.max(0, Number(url.searchParams.get('runs_from') ?? 0) || 0);
+	const result = await locals.api.GET('/v1/admin/sources/{source_type}/{source_name}/runs', {
+		params: { path: { source_type: type, source_name: name }, query: { limit: SOURCE_RUNS_PAGE, offset } }
+	});
+	return {
+		runs: result.data?.runs ?? [],
+		offset,
+		next: result.data?.next_offset ?? null,
+		problem: result.data ? null : reason(result.error, result.response)
+	};
+}

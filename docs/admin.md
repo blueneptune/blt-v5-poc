@@ -150,6 +150,22 @@ interval's runs - the next run collects everything since the last one
 that worked. Pausing a product's schedule (Schedules) still pauses all of
 its sources; Collect off on a source stops that one.
 
+### Collection runs
+
+A source's page lists its **Collection runs**, newest first: every run
+that worked on that one source - jobs, inventory and storage collections,
+backfills and checks - whether its schedule started it (through the
+product's parent flow) or someone did, with its state, how long it took,
+and the error when it failed. Each links to its log (Runs). On the
+Sources page, an admin's cards link here (**Collection runs**).
+
+Runs are found by a tag blt puts on each run for one source -
+`commcell:<name>`, `account:<name>` or `primary:<name>` - and runs from
+before the tag by their name (`collect-<name>`, `check-<name>`, ...). A
+Run now started before blt tagged runs had no name of its own, so it is
+not listed. The parent flows' runs (blt-collect-jobs and the like) work
+on every source at once and are not listed: Runs has them.
+
 ### The NetBackup account
 
 NetBackup ties an API key to a user, one key per user. Make a service

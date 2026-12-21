@@ -99,3 +99,8 @@ export function runsFor(deployments: SourceDeployment[], type: string): SourceRu
 			parameter: d.source_parameter!.name
 		}));
 }
+
+/** What a source's run collects, in a word or two, from its flow. */
+export function runKind(flow: string | null | undefined): string {
+	return (flow && LABEL.get(flow)) ?? flow ?? 'unknown';
+}

@@ -37,6 +37,7 @@ from blt.queues import (
     WORK_POOL,
     check_collector,
     queue_for,
+    source_tags,
 )
 from blt.timing import SourceTiming, next_starts
 
@@ -684,6 +685,15 @@ class FlowRunOut(BaseModel):
     total_run_time: float = Field(description="Seconds.")
 
 
+class SourceRunsOut(BaseModel):
+    """One source's runs, newest first."""
+
+    runs: list[FlowRunOut] = Field(description="Its runs on this page.")
+    next_offset: int | None = Field(
+        description="The offset of the next, older page; null when there is none."
+    )
+
+
 class LogLine(BaseModel):
     """One line of a flow run's log."""
 
@@ -918,7 +928,11 @@ def admin_router(
                 f"Prefect has no {flow[0]}/{flow[1]} deployment: the worker registers it when it "
                 "starts.",
             )
-        run = guarded(lambda: prefect.create_flow_run(deployment["id"], parameters, name, queue))
+        run = guarded(
+            lambda: prefect.create_flow_run(
+                deployment["id"], parameters, name, queue, source_tags(parameters)
+            )
+        )
         return run_out(run, {deployment["flow_id"]: flow[0]}, {str(deployment["id"]): flow[1]})
 
     SourceType = Annotated[SourceKind, Path(description="The product.")]
@@ -1133,6 +1147,54 @@ def admin_router(
             queue_for(document.get("data") or {}),
         )
 
+    @router.get(
+        "/sources/{source_type}/{source_name}/runs",
+        summary="A source's collection runs, newest first",
+    )
+    def source_runs(
+        source_type: SourceType,
+        source_name: SourceName,
+        prefect: PrefectDep,
+        limit: Annotated[int, Query(ge=1, le=200, description="Runs read, at most.")] = 50,
+        offset: Annotated[int, Query(ge=0, description="Skip this many.")] = 0,
+    ) -> SourceRunsOut:
+        """Every run that worked on this one source - its collections of
+        jobs, inventory and storage, and its checks - whether its schedule
+        started it (through blt-collect-jobs and the like) or a person did.
+        Runs not started yet are left out. A page can hold fewer than
+        `limit` runs and still have an older one: page on with
+        `next_offset`."""
+        parameter = next(p for p, slug in SOURCE_PARAMETERS.items() if slug == SLUG_OF[source_type])
+        deployments = guarded(prefect.deployments)
+        ids = [
+            str(d["id"])
+            for d in deployments
+            if parameter in ((d.get("parameter_openapi_schema") or {}).get("properties") or {})
+        ]
+        if not ids:
+            return SourceRunsOut(runs=[], next_offset=None)
+        raw = guarded(
+            lambda: prefect.source_runs(
+                ids,
+                source_tags({parameter: source_name})[0],
+                source_name,
+                limit=limit,
+                offset=offset,
+            )
+        )
+        mine = [
+            r
+            for r in raw
+            if (r.get("parameters") or {}).get(parameter) == source_name
+            and ((r.get("state") or {}).get("type") or r.get("state_type")) != "SCHEDULED"
+        ]
+        flows = guarded(lambda: prefect.flows(sorted({str(r["flow_id"]) for r in mine})))
+        names = {str(d["id"]): d["name"] for d in deployments}
+        return SourceRunsOut(
+            runs=[run_out(r, flows, names) for r in mine],
+            next_offset=offset + len(raw) if len(raw) == min(limit, 200) else None,
+        )
+
     @router.post(
         "/netbackup/ca-certificate",
         status_code=status.HTTP_201_CREATED,
@@ -1259,9 +1321,15 @@ def admin_router(
         run for one source (a `commcell`, `account` or `primary`
         parameter) goes to the collector that reaches that source."""
         deployment = find_deployment(prefect, deployment_id)
-        queue = source_queue(prefect, {**(deployment.get("parameters") or {}), **body.parameters})
+        parameters = {**(deployment.get("parameters") or {}), **body.parameters}
+        queue = source_queue(prefect, parameters)
         run = guarded(
-            lambda: prefect.create_flow_run(deployment_id, body.parameters, work_queue_name=queue)
+            lambda: prefect.create_flow_run(
+                deployment_id,
+                body.parameters,
+                work_queue_name=queue,
+                tags=source_tags(parameters),
+            )
         )
         flows = guarded(lambda: prefect.flows([str(deployment["flow_id"])]))
         return run_out(run, flows, {str(deployment["id"]): deployment["name"]})

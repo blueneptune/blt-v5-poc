@@ -429,6 +429,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/sources/{source_type}/{source_name}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A source's collection runs, newest first
+         * @description Every run that worked on this one source - its collections of
+         *     jobs, inventory and storage, and its checks - whether its schedule
+         *     started it (through blt-collect-jobs and the like) or a person did.
+         *     Runs not started yet are left out. A page can hold fewer than
+         *     `limit` runs and still have an older one: page on with
+         *     `next_offset`.
+         */
+        get: operations["source_runs_v1_admin_sources__source_type___source_name__runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/netbackup/ca-certificate": {
         parameters: {
             query?: never;
@@ -7096,6 +7121,22 @@ export interface components {
             many: boolean;
         };
         /**
+         * SourceRunsOut
+         * @description One source's runs, newest first.
+         */
+        SourceRunsOut: {
+            /**
+             * Runs
+             * @description Its runs on this page.
+             */
+            runs: components["schemas"]["FlowRunOut"][];
+            /**
+             * Next Offset
+             * @description The offset of the next, older page; null when there is none.
+             */
+            next_offset: number | null;
+        };
+        /**
          * SourceTiming
          * @description One source's collection timing. All empty: the product's own.
          */
@@ -8700,6 +8741,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Missing or invalid `X-API-Key` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Prefect is not set up for the API, or cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    source_runs_v1_admin_sources__source_type___source_name__runs_get: {
+        parameters: {
+            query?: {
+                /** @description Runs read, at most. */
+                limit?: number;
+                /** @description Skip this many. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The product. */
+                source_type: "commvault" | "rubrik" | "netbackup";
+                /** @description The source's block name. */
+                source_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceRunsOut"];
                 };
             };
             /** @description Missing or invalid `X-API-Key` */

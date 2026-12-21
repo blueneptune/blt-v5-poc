@@ -35,6 +35,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from rubrik_sdk import RubrikClient, ServiceAccount
 from sdk_primer import APIClient
 
+from blt.queues import source_tags
 from blt.rubrik.collect import run_rubrik_collection, run_rubrik_inventory
 from blt.rubrik.source import RubrikInventory, RubrikJobs
 from blt.rubrik.store import RubrikStore
@@ -212,6 +213,7 @@ def _start_run(deployment: str, account: str, delay_seconds: float = 0) -> str:
             timeout=0,
             scheduled_time=starts_at(delay_seconds),
             work_queue_name=source_queue(BLOCK_TYPE_SLUG, account),
+            tags=source_tags({"account": account}),
         ),
     )
     return str(run.id)
