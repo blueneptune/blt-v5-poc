@@ -39,6 +39,15 @@ elif [[ "$UI_ENABLED" == true && "$HOST_NETWORK" != true ]] \
     exit 1
 fi
 
+# A pod's ports are fixed when it is made: a port changed in blt.env since
+# then would be ignored without a word, the old one still published.
+if [[ "$HOST_NETWORK" != true ]]; then
+    check_pod_port 8000 "$API_PORT" BLT_API_PORT
+    check_pod_port 5432 "$PG_PORT" BLT_PG_PORT
+    [[ "$PREFECT_ENABLED" == true ]] && check_pod_port 4200 "$PREFECT_PORT" BLT_PREFECT_PORT
+    [[ "$UI_ENABLED" == true ]] && check_pod_port 3000 "$UI_PORT" BLT_UI_PORT
+fi
+
 podman run -d --replace --pod blt --name blt-postgres \
     -e POSTGRES_USER=blt -e POSTGRES_DB=blt -e POSTGRES_PASSWORD \
     -e "PGPORT=${PG_LISTEN_PORT}" \
@@ -87,8 +96,12 @@ if [[ "$UI_ENABLED" == true ]]; then
         # The key reaches the container as a podman secret, readable by
         # its node user only, never as an environment variable.
         ensure_ui_certificate
-        podman secret create --replace blt-ui-tls-cert "$UI_TLS_DIR/ui-cert.pem" >/dev/null
-        podman secret create --replace blt-ui-tls-key "$UI_TLS_DIR/ui-key.pem" >/dev/null
+        # Removed and made again, not `secret create --replace`: podman
+        # before 4.7 (RHEL 8's) has no --replace. The UI using them goes
+        # first; it is started again below.
+        podman rm -f --ignore blt-ui >/dev/null
+        replace_secret blt-ui-tls-cert "$UI_TLS_DIR/ui-cert.pem"
+        replace_secret blt-ui-tls-key "$UI_TLS_DIR/ui-key.pem"
         UI_ARGS+=(--secret blt-ui-tls-cert,uid=1000,mode=0400 --secret blt-ui-tls-key,uid=1000,mode=0400
             -e BLT_UI_TLS_CERT=/run/secrets/blt-ui-tls-cert -e BLT_UI_TLS_KEY=/run/secrets/blt-ui-tls-key
             -e "BLT_PASS_API=http://${API_IN_POD}:${API_LISTEN_PORT}")
