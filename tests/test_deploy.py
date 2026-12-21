@@ -715,8 +715,23 @@ def test_a_self_signed_certificate_is_made_for_the_ui_s_names(tmp_path: Path) ->
 
 def test_the_ui_gets_its_key_as_a_podman_secret_never_in_its_environment() -> None:
     up = (ROOT / "deploy/up.sh").read_text()
-    assert "podman secret create --replace blt-ui-tls-key" in up
+    assert "replace_secret blt-ui-tls-key" in up
     assert "--secret blt-ui-tls-key,uid=1000,mode=0400" in up
     assert "BLT_UI_TLS_KEY=/run/secrets/blt-ui-tls-key" in up
     ui = (ROOT / "ui/Containerfile").read_text()
     assert 'CMD ["node", "server.js"]' in ui
+
+
+def test_up_works_with_podman_before_4_7_and_says_when_a_port_changed() -> None:
+    """RHEL 8's podman has no `secret create --replace`; a port changed in
+    blt.env after the pod was made must stop up.sh, not be ignored; and a
+    certificate openssl could not make must say why."""
+    up = (ROOT / "deploy/up.sh").read_text()
+    env = (ROOT / "deploy/env.sh").read_text()
+    assert "secret create --replace" not in up + env
+    assert "replace_secret blt-ui-tls-cert" in up
+    for port, setting in (("8000", "API"), ("5432", "PG"), ("3000", "UI"), ("4200", "PREFECT")):
+        assert f"check_pod_port {port} " in up and f"BLT_{setting}_PORT" in up
+    certificate = env.split("ensure_ui_certificate() {")[1].split("\n}\n")[0]
+    assert "2>/dev/null)" not in certificate
+    assert "Could not make the UI's certificate" in certificate

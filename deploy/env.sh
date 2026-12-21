@@ -206,11 +206,40 @@ ensure_ui_certificate() {
     san="$(printf '%s\n' "${names[@]}" | awk '!seen[$0]++' | paste -sd, -)"
     mkdir -p "$UI_TLS_DIR"
     chmod 700 "$UI_TLS_DIR"
-    (umask 077 && openssl req -x509 -newkey rsa:3072 -nodes -days 825 -sha256 \
+    # Its output only when it fails: it fills the screen with dots otherwise.
+    local said
+    if ! said="$(umask 077 && openssl req -x509 -newkey rsa:3072 -nodes -days 825 -sha256 \
         -subj "/CN=${origin_host:-localhost}/O=blt" -addext "subjectAltName=${san}" \
-        -keyout "$key" -out "$cert" 2>/dev/null)
+        -keyout "$key" -out "$cert" 2>&1)"; then
+        rm -f "$cert" "$key"
+        echo "Could not make the UI's certificate with $(openssl version 2>/dev/null || echo openssl):" >&2
+        echo "$said" >&2
+        echo "Put a ui-cert.pem and ui-key.pem in ${UI_TLS_DIR} yourself, or set BLT_UI_TLS=off." >&2
+        return 1
+    fi
     chmod 644 "$cert"
     echo "Made a self-signed certificate for the UI (${san}): ${cert}"
+}
+
+# Make podman secret $1 from file $2, over one already there.
+replace_secret() {
+    podman secret rm "$1" >/dev/null 2>&1 || true
+    podman secret create "$1" "$2" >/dev/null
+}
+
+# Stop if the blt pod publishes container port $1 on another host port
+# than $2, the setting named $3 asks for: ports are fixed when the pod is
+# made, so the setting would be ignored.
+check_pod_port() {
+    local published
+    published="$(podman pod inspect blt --format \
+        '{{range $p, $b := .InfraConfig.PortBindings}}{{$p}}={{range $b}}{{.HostPort}}{{end}} {{end}}' \
+        | tr ' ' '\n' | sed -n "s#^$1/tcp=##p" | head -1)"
+    [[ -z "$published" || "$published" == "$2" ]] && return 0
+    echo "The blt pod publishes port ${published} where ${3} in config/blt.env asks for ${2}." >&2
+    echo "A pod's ports are fixed when it is made: run ./deploy/down.sh (the data is kept)," >&2
+    echo "then this again." >&2
+    exit 1
 }
 
 # The UI's sign-in settings, checked by the start scripts only (backup.sh
