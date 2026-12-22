@@ -41,6 +41,7 @@ waits. Only the verdict is worked out per request: it depends on the
 # defined inside a factory, and FastAPI resolves their annotations at
 # runtime.
 
+import logging
 import re
 import time
 from collections.abc import Callable, Iterator
@@ -48,7 +49,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
-from loguru import logger
 from pydantic import AwareDatetime, BaseModel
 from pydantic import Field as PydanticField
 from sqlalchemy import Column, DateTime, Index, String, text
@@ -58,6 +58,9 @@ from sqlmodel import Field, Session, SQLModel
 from blt.netbackup.schemas import VM_POLICY_TYPES
 
 from .docs import UNAUTHORIZED
+
+# The standard library's: the API image has no loguru.
+logger = logging.getLogger(__name__)
 
 Kind = Literal["host", "vm", "database", "instance", "file_system", "m365", "other"]
 Verdict = Literal["protected", "stale", "unprotected", "excluded", "unknown"]
@@ -448,7 +451,7 @@ def refresh(session: Session, *, wait: bool = True) -> float | None:
     """)
     session.execute(stmt, {"seen": seen, "seconds": seconds})
     session.commit()
-    logger.info("common.asset refreshed in {:.1f}s", seconds)
+    logger.info("common.asset refreshed in %.1fs", seconds)
     return seconds
 
 
@@ -473,7 +476,7 @@ def refresh_if_changed(engine: Any) -> None:
                 session.rollback()
                 refresh(session, wait=False)
     except Exception as error:  # noqa: BLE001 - a request refreshes it instead
-        logger.warning("common.asset refresh at start failed: {}", str(error).splitlines()[0])
+        logger.warning("common.asset refresh at start failed: %s", str(error).splitlines()[0])
 
 
 def _contains(value: str) -> str:
