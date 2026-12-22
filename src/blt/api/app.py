@@ -19,8 +19,10 @@ blt.api.docs).
 # objects, not from strings looked up in module globals.
 
 import secrets
+import threading
 import uuid
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -53,7 +55,7 @@ from blt.schemas import (
 
 from . import jobs as common_jobs
 from .admin import admin_router
-from .assets import assets_router
+from .assets import assets_router, refresh_if_changed
 from .docs import (
     API_V1,
     COLLECTION,
@@ -156,7 +158,24 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"Unknown run {run_id}")
         return run
 
-    app = FastAPI(title=TITLE, version=VERSION, description=DESCRIPTION, openapi_tags=TAGS)
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Bring common.asset up to date as the API starts (after an
+        # update, the first refresh writes every row), so no one waits
+        # for it on the Assets page. Tests refresh as they read instead.
+        if not settings.assets_refresh_wait:
+            threading.Thread(
+                target=refresh_if_changed, args=(engine,), name="assets-refresh", daemon=True
+            ).start()
+        yield
+
+    app = FastAPI(
+        title=TITLE,
+        version=VERSION,
+        description=DESCRIPTION,
+        openapi_tags=TAGS,
+        lifespan=lifespan,
+    )
 
     @app.get("/healthz", tags=["health"], summary="Health check")
     def healthz(session: SessionDep) -> dict[str, str]:
@@ -825,7 +844,9 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
     v1.include_router(sources_router(get_session, require_api_key))
     v1.include_router(jobs_router(get_session, require_api_key))
     v1.include_router(storage_router(get_session, require_api_key))
-    v1.include_router(assets_router(get_session, require_api_key))
+    v1.include_router(
+        assets_router(get_session, require_api_key, refresh_wait=settings.assets_refresh_wait)
+    )
     v1.include_router(mirror_router(get_session, require_api_key))
     v1.include_router(admin_router(get_prefect, require_api_key))
     v1.include_router(infrastructure_router(get_session, require_api_key))

@@ -16,3 +16,6 @@ class ApiSettings(BaseSettings):
     # (user:password). Without the URL the /v1/admin endpoints answer 503.
     prefect_api_url: str | None = None
     prefect_auth: SecretStr | None = None
+    # The Assets API refreshes common.asset before answering when the
+    # products' tables changed, not after (blt.api.assets): for tests.
+    assets_refresh_wait: bool = False

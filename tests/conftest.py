@@ -32,6 +32,8 @@ def database_url(monkeypatch: pytest.MonkeyPatch) -> str:
         pytest.skip("BLT_TEST_DATABASE_URL not set")
     monkeypatch.setenv("BLT_DATABASE_URL", url)
     monkeypatch.setenv("BLT_API_KEY", API_KEY)
+    # Assets read what they say at once, not after the response.
+    monkeypatch.setenv("BLT_ASSETS_REFRESH_WAIT", "true")
 
     engine = create_engine(url)
     with engine.begin() as connection:

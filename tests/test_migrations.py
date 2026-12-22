@@ -8,9 +8,11 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 from sqlmodel import SQLModel
 
+import blt.api.assets  # noqa: F401  (registers common.asset)
 import blt.api.infrastructure  # noqa: F401  (registers common.server)
 import blt.api.jobs  # noqa: F401  (registers common.job)
 import blt.api.models
+import blt.api.netbackup  # noqa: F401  (registers NetBackup's tables)
 import blt.api.rubrik  # noqa: F401  (registers Rubrik's tables)
 import blt.api.sources
 import blt.api.storage  # noqa: F401  (registers common.storage)
@@ -65,6 +67,8 @@ def test_blt_tables_are_in_their_schema(database_url: str) -> None:
     finally:
         engine.dispose()
     assert tables == {
+        "asset",
+        "asset_refresh",
         "source",
         "job",
         "storage",

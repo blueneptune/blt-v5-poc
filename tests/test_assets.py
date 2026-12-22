@@ -3,13 +3,15 @@ row with its verdict."""
 
 from __future__ import annotations
 
+import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 from sdk_primer import APIClient
+from sqlmodel import Session
 
-from blt.api.assets import rubrik_kind, verdict
+from blt.api.assets import refresh, rubrik_kind, verdict
 from blt.collector.collect import run_collection, run_inventory
 from blt.collector.store import BltStore
 from blt.schemas import JobIn, ObjectIn
@@ -237,3 +239,60 @@ def test_postgres_sorts_rubrik_types_as_python_does(http: TestClient) -> None:
     )
     rows = http.get("/v1/assets", params={"source": "kinds", "verdict": "unknown"}).json()
     assert {r["name"]: r["kind"] for r in rows} == {t: rubrik_kind(t) for t in types}
+
+
+def _rubrik_inventory(http: TestClient, objects: list[dict[str, str]]) -> None:
+    now = datetime.now(UTC).isoformat()
+    run = http.post(
+        "/v1/sources/rubrik/acme/runs",
+        json={"mode": "inventory", "started_at": now, "lookup_seconds": 0},
+    ).json()
+    body = {"run_id": run["id"], "collected_at": now, "objects": objects}
+    assert http.post("/v1/sources/rubrik/acme/objects", json=body).status_code == 200
+
+
+def test_assets_are_kept_and_refreshed_after_the_answer(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sqlalchemy import create_engine, text
+
+    from blt.api.app import create_app
+
+    monkeypatch.setenv("BLT_ASSETS_REFRESH_WAIT", "false")
+    one = {"source_key": "a", "rsc_id": "a", "name": "web01", "kind": "LinuxFileset"}
+    two = {"source_key": "b", "rsc_id": "b", "name": "web02", "kind": "LinuxFileset"}
+    engine = create_engine(database_url)
+    changed = text("SELECT name, row_changed_at FROM common.asset ORDER BY name")
+    try:
+        with TestClient(create_app(), headers={"X-API-Key": "test-key"}) as http:
+            _rubrik_inventory(http, [{**one, "protection_status": "NoSla"}])
+            # Kept by the API's own refresh as it started, or else by the
+            # first request, which waits when nothing was ever kept.
+            for thread in threading.enumerate():
+                if thread.name == "assets-refresh":
+                    thread.join(timeout=30)
+            names = [r["name"] for r in http.get("/v1/assets").json()]
+            if not names:  # the start's refresh came before the inventory
+                names = [r["name"] for r in http.get("/v1/assets").json()]
+            assert names == ["web01"]
+
+            _rubrik_inventory(
+                http, [{**one, "protection_status": "NoSla"}, {**two, "protection_status": "NoSla"}]
+            )
+            # Answered from what was kept; refreshed after the answer.
+            assert [r["name"] for r in http.get("/v1/assets").json()] == ["web01"]
+            assert [r["name"] for r in http.get("/v1/assets").json()] == ["web01", "web02"]
+            summary = http.get("/v1/assets/summary").json()
+            assert sum(c["count"] for c in summary["counts"]) == 2
+            # Refreshed again with nothing changed: no row is written again
+            # (the mirror copies only what changed).
+            with engine.connect() as c:
+                before = dict(c.execute(changed).all())
+            with Session(engine) as session:
+                assert refresh(session) is not None
+            with engine.connect() as c:
+                assert dict(c.execute(changed).all()) == before
+                seconds = c.execute(text("SELECT seconds FROM common.asset_refresh")).scalar_one()
+            assert seconds >= 0
+    finally:
+        engine.dispose()
