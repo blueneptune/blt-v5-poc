@@ -151,14 +151,16 @@ deployments:
 
   # blt's database to Snowflake, once a day after the morning inventories
   # (docs/snowflake.md). Does nothing until a "blt Snowflake target" block
-  # named default exists (blt-snowflake setup).
+  # named default exists (blt-snowflake setup). When: BLT_SNOWFLAKE_CRON in
+  # config/blt.env (UTC), "30 6 * * *" when unset - change it there, not
+  # here, so a checkout of a new release keeps it.
   - name: daily
     description: Copies every blt table, and the assets with their verdicts, to Snowflake.
     entrypoint: blt.flows.snowflake:snowflake_mirror
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"
     schedules:
-      - cron: "30 6 * * *"
+      - cron: "{{ $BLT_SNOWFLAKE_CRON }}"
         timezone: UTC
 
   # Infrastructure health (docs/infrastructure.md): every iDRAC block every

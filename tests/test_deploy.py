@@ -42,6 +42,15 @@ def test_server_worker_and_deployments_use_one_prefect_version() -> None:
     assert yaml.safe_load((ROOT / "prefect.yaml").read_text())["prefect-version"] == version
 
 
+def test_the_snowflake_schedule_comes_from_blt_env() -> None:
+    deployments = yaml.safe_load((ROOT / "prefect.yaml").read_text())["deployments"]
+    mirror = next(d for d in deployments if d["entrypoint"].endswith(":snowflake_mirror"))
+    assert mirror["schedules"] == [{"cron": "{{ $BLT_SNOWFLAKE_CRON }}", "timezone": "UTC"}]
+    start = (ROOT / "deploy/prefect/worker/start.sh").read_text()
+    assert 'export BLT_SNOWFLAKE_CRON="${BLT_SNOWFLAKE_CRON:-30 6 * * *}"' in start
+    assert '-e "BLT_SNOWFLAKE_CRON=${SNOWFLAKE_CRON}"' in (ROOT / "deploy/up.sh").read_text()
+
+
 def test_every_deployment_points_at_a_flow_that_exists() -> None:
     deployments = yaml.safe_load((ROOT / "prefect.yaml").read_text())["deployments"]
     assert sorted(d["entrypoint"].split(":")[1] + "/" + d["name"] for d in deployments) == [
@@ -144,6 +153,8 @@ def test_the_manifest_publishes_each_service_on_its_own_address(tmp_path: Path) 
     assert worker_env["PREFECT_API_URL"] == "http://127.0.0.1:4200/api"
     assert worker_env["BLT_API_URL"] == "http://127.0.0.1:8000"
     assert worker_env["BLT_MAX_PARALLEL"] == "4"
+    # The Snowflake mirror's schedule, from config/blt.env (prefect.yaml).
+    assert worker_env["BLT_SNOWFLAKE_CRON"] == "30 6 * * *"
 
 
 def test_secrets_are_only_in_the_secret(tmp_path: Path) -> None:
@@ -250,7 +261,12 @@ def test_a_bad_ui_address_is_refused(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    ["PREFECT_AUTH=no-colon\n", "BLT_PREFECT_BIND_ADDRESS=lan\n", "BLT_MAX_PARALLEL=lots\n"],
+    [
+        "PREFECT_AUTH=no-colon\n",
+        "BLT_PREFECT_BIND_ADDRESS=lan\n",
+        "BLT_MAX_PARALLEL=lots\n",
+        "BLT_SNOWFLAKE_CRON=daily\n",
+    ],
 )
 def test_bad_prefect_settings_are_refused(tmp_path: Path, bad: str) -> None:
     with pytest.raises(AssertionError):

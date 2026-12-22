@@ -20,6 +20,9 @@ COLLECTOR="${BLT_COLLECTOR:-}"
 POOL="${BLT_WORK_POOL:-blt}"
 # prefect.yaml and blt.queues read the pool's name from here too.
 export BLT_WORK_POOL="$POOL"
+# When the Snowflake mirror runs (prefect.yaml reads it): BLT_SNOWFLAKE_CRON
+# in config/blt.env, UTC.
+export BLT_SNOWFLAKE_CRON="${BLT_SNOWFLAKE_CRON:-30 6 * * *}"
 # process: flow runs are processes of this worker (podman, a tools server).
 # kubernetes: each is a pod of its own (a cluster; docs/kubernetes.md).
 TYPE="${BLT_WORKER_TYPE:-process}"
