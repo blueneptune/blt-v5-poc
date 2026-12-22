@@ -100,6 +100,21 @@ class NetBackupJob(SQLModel, table=True):
             "ix_netbackup_job_primary_type_updated", "primary_id", "job_type", "last_update_time"
         ),
         Index("ix_netbackup_job_backup_id", "backup_id"),
+        # The Assets refresh's newest good backup per client and policy
+        # (blt.api.assets _GOOD_BACKUP: the same condition, exactly).
+        Index(
+            "ix_netbackup_job_good_backups",
+            "primary_id",
+            text("lower(client_name)"),
+            "policy_name",
+            "policy_type",
+            "end_time",
+            postgresql_include=["client_name"],
+            postgresql_where=text(
+                "upper(job_type) IN ('BACKUP', 'DBBACKUP', 'SNAPSHOT') AND upper(state) = 'DONE' "
+                "AND status IN (0, 1) AND client_name IS NOT NULL AND end_time IS NOT NULL"
+            ),
+        ),
         {"schema": SCHEMA},
     )
 

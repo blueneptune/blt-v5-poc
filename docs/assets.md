@@ -72,6 +72,31 @@ blt adds how recent the backups are. The verdict:
 | excluded | Deliberately left out |
 | unknown | The source does not say: a Commvault instance, a NetBackup instance protected database by database, or a row inventoried before blt recorded protection (until the next inventory) |
 
+## common.asset: kept, not worked out per request
+
+Working out every product's inventory and NetBackup's job history on
+each request took about 20 seconds at a real estate's size (775k
+NetBackup jobs, 84k assets). The rows are kept instead in
+**`common.asset`**, blt's common layer for assets as `common.job` is for
+jobs, and the page reads that: about a tenth of a second.
+
+- **When it refreshes.** When a request finds a product's inventory or
+  NetBackup's jobs changed since the last refresh, it answers from what
+  is kept and refreshes after - so the page can be a refresh (a few
+  seconds) behind the latest collection. The API also refreshes as it
+  starts, so after an update no one waits for the first, which writes
+  every row (tens of seconds).
+- **What a refresh writes.** Only new and changed rows, and it deletes
+  rows whose inventory row is gone. The Snowflake mirror copies the
+  table like any other, by what changed.
+- **What is worked out per request.** Only the verdict: it depends on
+  the stale window asked for.
+- `common.asset_refresh` holds when it last refreshed and how long that
+  took.
+- An index of NetBackup's successful backup jobs by client and policy
+  (`ix_netbackup_job_good_backups`) lets a refresh find each client's
+  newest backup from the index alone.
+
 ## What it cannot see
 
 A source's inventory is its own discovery. What it was never pointed at
