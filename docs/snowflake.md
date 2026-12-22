@@ -56,6 +56,12 @@ The flow `blt-snowflake-mirror/daily` runs at 06:30 UTC, after the
 morning inventories. Until the Snowflake target is set up (below), it
 logs that there is nothing to do and finishes.
 
+To run it at another time, set `BLT_SNOWFLAKE_CRON` in `config/blt.env`
+(cron, UTC), e.g. `BLT_SNOWFLAKE_CRON=0 */4 * * *` for every four hours,
+then `./deploy/up.sh`. Set it there rather than editing `prefect.yaml`:
+`config/blt.env` is not part of the repository, so checking out a new
+release keeps it.
+
 ## Setting it up (podman)
 
 You need a Snowflake user with an RSA public key registered on it

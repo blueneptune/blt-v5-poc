@@ -5,7 +5,7 @@
 # Sets: BIND API_BIND API_PORT PG_PORT HOST_NETWORK API_LISTEN_HOST API_LISTEN_PORT
 # PG_LISTEN_PORT PG_LISTEN_ADDRESSES LOCAL API_IN_POD PREFECT_ENABLED and, when it
 # is on, PREFECT_BIND PREFECT_PORT PREFECT_LISTEN_HOST PREFECT_LISTEN_PORT
-# PREFECT_LOCAL MAX_PARALLEL, API_PREFECT_URL (where the API reaches Prefect,
+# PREFECT_LOCAL MAX_PARALLEL SNOWFLAKE_CRON, API_PREFECT_URL (where the API reaches Prefect,
 # empty when it is off), and UI_ENABLED with, when it is on, UI_BIND
 # UI_PORT UI_ORIGIN UI_LISTEN_HOST UI_LISTEN_PORT UI_SIGN_IN.
 
@@ -122,6 +122,13 @@ if [[ "${BLT_PREFECT:-false}" == "true" ]]; then
     MAX_PARALLEL="${BLT_MAX_PARALLEL:-4}"
     if [[ ! "$MAX_PARALLEL" =~ ^[1-9][0-9]*$ ]]; then
         echo "BLT_MAX_PARALLEL in config/blt.env must be a whole number, 1 or more." >&2
+        exit 1
+    fi
+    # When the Snowflake mirror runs: five cron fields, UTC.
+    SNOWFLAKE_CRON="${BLT_SNOWFLAKE_CRON:-30 6 * * *}"
+    if [[ ! "$SNOWFLAKE_CRON" =~ ^[^[:space:]]+([[:space:]]+[^[:space:]]+){4}$ ]]; then
+        echo "BLT_SNOWFLAKE_CRON in config/blt.env must be a cron schedule of five fields," \
+            "e.g. \"30 6 * * *\" (UTC)." >&2
         exit 1
     fi
     if [[ "$HOST_NETWORK" == true ]]; then
