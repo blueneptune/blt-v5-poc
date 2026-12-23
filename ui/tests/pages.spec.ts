@@ -249,6 +249,31 @@ test('sources: late collection is called out and marked, job collection apart fr
 	await expect(page.locator('a[href*="source=cv-toaster"]')).toContainText('Last collected 1 h ago');
 });
 
+test('sources: a list, grouped by product or by collector, and filtered', async ({ page }) => {
+	await page.goto('/sources?view=list');
+	await expect(page.locator('[data-source-row]')).toHaveCount(3);
+	await expect(page.locator('[data-source-row="rubrik/rsc-work"]')).toContainText('omaha');
+	await expect(page.locator('[data-source-row="commvault/cv-toaster"]')).toContainText("blt's own worker");
+	await expect(page.locator('[data-source-row="commvault/cv-toaster"] [data-product="commvault"]')).toContainText('Commvault');
+
+	await page.locator('[data-source-views]').getByRole('link', { name: 'Collector' }).click();
+	await expect(page).toHaveURL(/view=list/);
+	await expect(page).toHaveURL(/group=collector/);
+	const groups = page.locator('[data-source-group]');
+	await expect(groups).toHaveCount(3);
+	await expect(groups.first()).toContainText("blt's own worker");
+	await expect(page.locator('[data-source-group="uk"]')).toContainText('nbu-bob');
+
+	await page.locator('[data-source-views]').getByRole('link', { name: 'Cards' }).click();
+	await page.locator('[data-source-views]').getByRole('link', { name: 'Product' }).click();
+	await expect(page.locator('[data-source-group]').first()).toContainText('Commvault');
+	await expect(page.locator('[data-source-group="rubrik"] [data-source="rubrik/rsc-work"]')).toBeVisible();
+
+	await page.getByLabel('Filter sources').fill('omaha');
+	await expect(page.locator('[data-source]')).toHaveCount(1);
+	await expect(page.locator('[data-source="rubrik/rsc-work"]')).toBeVisible();
+});
+
 test('assets: the gaps first, then any verdict and kind', async ({ page }) => {
 	await page.goto('/assets');
 	await expect(page.getByRole('heading', { name: 'Assets', exact: true })).toBeVisible();

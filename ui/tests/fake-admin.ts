@@ -155,7 +155,10 @@ function addRun(deployment: Deployment, parameters: Record<string, unknown>, nam
 		expected_start_time: iso(minutesAgo + 0.2),
 		start_time: iso(minutesAgo + 0.1),
 		end_time: iso(minutesAgo),
-		total_run_time: 6
+		total_run_time: 6,
+		sources: Object.entries({ commcell: 'commvault', account: 'rubrik', primary: 'netbackup' })
+			.filter(([parameter]) => typeof parameters[parameter] === 'string')
+			.map(([parameter, type]) => `${type}/${parameters[parameter]}`)
 	};
 	runs.unshift(run);
 	logs.set(

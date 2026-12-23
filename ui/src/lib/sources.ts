@@ -4,6 +4,7 @@
  * for the banner and a short line for its card.
  */
 import { ago } from './format';
+import { byProduct, type Product } from './products';
 
 export interface Collection {
 	name: string;
@@ -103,4 +104,53 @@ export function runsFor(deployments: SourceDeployment[], type: string): SourceRu
 /** What a source's run collects, in a word or two, from its flow. */
 export function runKind(flow: string | null | undefined): string {
 	return (flow && LABEL.get(flow)) ?? flow ?? 'unknown';
+}
+
+/** How the sources page groups its sources. */
+export const GROUPS = ['none', 'product', 'collector'] as const;
+export type Grouping = (typeof GROUPS)[number];
+export const VIEWS = ['cards', 'list'] as const;
+export type View = (typeof VIEWS)[number];
+
+export interface SourceGroup<T> {
+	key: string;
+	/** Its heading; empty when not grouped. */
+	title: string;
+	/** The product it is, when grouped by product. */
+	product?: Product;
+	/** The collector's queue, when grouped by collector; null: not known. */
+	collector?: string | null;
+	items: T[];
+}
+
+/** A collector's name as people read it: `default` is blt's own worker. */
+export function collectorName(collector: string | null | undefined): string {
+	return collector === 'default' ? "blt's own worker" : (collector ?? 'Collector not known');
+}
+
+/** The sources, grouped: by product (in PRODUCTS' order), by collector
+ * (blt's own worker first, not known last), or all in one. */
+export function groupSources<T extends { type: string; collector?: string | null }>(
+	sources: T[],
+	grouping: Grouping
+): SourceGroup<T>[] {
+	if (grouping === 'product')
+		return byProduct(sources, (s) => s.type).map((g) => ({
+			key: g.product.key,
+			title: g.product.label,
+			product: g.product,
+			items: g.items
+		}));
+	if (grouping === 'collector') {
+		const groups = new Map<string, T[]>();
+		for (const source of sources) {
+			const key = source.collector ?? '';
+			groups.set(key, [...(groups.get(key) ?? []), source]);
+		}
+		const rank = (key: string) => (key === 'default' ? 0 : key === '' ? 2 : 1);
+		return [...groups.keys()]
+			.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+			.map((key) => ({ key: key || 'unknown', title: collectorName(key || null), collector: key || null, items: groups.get(key)! }));
+	}
+	return [{ key: 'all', title: '', items: sources }];
 }

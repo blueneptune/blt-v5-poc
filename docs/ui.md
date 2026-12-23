@@ -34,6 +34,31 @@ card's labels and their order are in `ui/src/lib/sources.ts`
 (`runsFor`). The action checks the admin role again, as every
 Administration action does; anyone else sees no control.
 
+**Sources as cards or a list, grouped (2026.12.22.1).** The sources page
+shows its sources as **Cards** or a **List** (one row each: product,
+collector, last collected, jobs in the last 7 days), and groups them by
+**None**, **Product** or **Collector**; the choice is in the address
+(`/sources?view=list&group=collector`), so it can be bookmarked. A filter
+box narrows them by name, product or collector. Grouped by collector,
+blt's own worker comes first, then each remote collector, then any
+source whose collector is not known (Prefect did not answer, or its block
+is gone); an admin also sees whether each collector is online. The
+collector comes from `GET /v1/sources` (`collector`: the work queue's
+name, `default` for blt's own worker).
+
+**Products (2026.12.22.1).** Every page shows a product the same way: its
+name with its colour (`ui/src/lib/products.ts`, the one place to change
+one; `ProductChip`). Source cards and list rows carry the colour down
+their left edge; Administration -> Schedules groups its deployments by
+product under a coloured heading (by the sources a flow takes, else by
+its name, `blt-<product>-...`; blt's own work is grey); Administration ->
+Runs has a **Source** column naming the sources each run was for (from
+its parameters, or its source tags), each linked to that source's
+collection runs. The colours follow each vendor's own where one is
+published (Rubrik's green, Veeam's Viridis #00d15f) and are close to the
+logos otherwise. They are never used for how a job or run went - those
+keep the state colours - and always stand beside the product's name.
+
 ## Decisions (2026-11-02)
 
 | | |

@@ -474,6 +474,25 @@ test('runs: filtered by state, each with its log', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Cancel the run' })).toHaveCount(0);
 });
 
+test('runs: each says the source it ran for, linked to that source', async ({ page }) => {
+	await page.goto('/admin/runs');
+	const row = page.getByRole('row', { name: /collect-cv-toaster/ }).first();
+	await expect(row.locator('[data-run-sources] [data-product="commvault"]')).toBeVisible();
+	await row.locator('[data-run-sources]').getByRole('link', { name: 'cv-toaster' }).click();
+	await expect(page).toHaveURL(/\/admin\/sources\/commvault\/cv-toaster#collection-runs$/);
+	// A run for every source names none.
+	await page.goto('/admin/runs');
+	await expect(page.getByRole('row', { name: /brave-otter/ }).locator('[data-run-sources]')).toHaveText('—');
+});
+
+test('schedules: grouped by product, each in its colour', async ({ page }) => {
+	await page.goto('/admin/schedules');
+	const groups = page.locator('[data-product-group]');
+	await expect(groups.first()).toContainText('Commvault');
+	await expect(page.locator('[data-product-group="netbackup"]').first()).toContainText('NetBackup');
+	await expect(page.locator('[data-product-group="blt"]').first()).toContainText('blt');
+});
+
 test('versions: blt, Prefect, and a collector left on an older release', async ({ page }) => {
 	await page.goto('/admin');
 	await page.getByRole('link', { name: 'Versions' }).first().click();

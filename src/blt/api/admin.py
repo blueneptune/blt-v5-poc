@@ -64,6 +64,7 @@ SOURCE_LIST_PARAMETERS: dict[str, str] = {
     "accounts": "account",
     "primaries": "primary",
 }
+PLURAL_OF: dict[str, str] = {one: many for many, one in SOURCE_LIST_PARAMETERS.items()}
 
 # The flows that reach a NetBackup primary for these pages
 # (blt.flows.netbackup).
@@ -683,6 +684,31 @@ class FlowRunOut(BaseModel):
     start_time: datetime | None = Field(default=None, description="When it started.")
     end_time: datetime | None = Field(default=None, description="When it ended.")
     total_run_time: float = Field(description="Seconds.")
+    sources: list[str] = Field(
+        default=[],
+        description="The sources it ran for, as type/name, from its parameters (or its tags);"
+        " empty for one that runs for every source, or for none.",
+        examples=[["commvault/cv-toaster"]],
+    )
+
+
+def run_sources(parameters: dict[str, Any], tags: list[str] | None = None) -> list[str]:
+    """The type/name sources a run is for: its one-source parameter
+    (commcell, ...), its list parameter (commcells, ...), or else its
+    source tags."""
+    found: list[str] = []
+    for parameter, slug in SOURCE_PARAMETERS.items():
+        kind = BLOCK_TYPES[slug][0]
+        one = parameters.get(parameter)
+        many = parameters.get(PLURAL_OF[parameter])
+        names = [one] if isinstance(one, str) else many if isinstance(many, list) else []
+        found += [f"{kind}/{name}" for name in names if isinstance(name, str) and name]
+    if not found:
+        for tag in tags or []:
+            parameter, _, name = tag.partition(":")
+            if parameter in SOURCE_PARAMETERS and name:
+                found.append(f"{BLOCK_TYPES[SOURCE_PARAMETERS[parameter]][0]}/{name}")
+    return found
 
 
 class SourceRunsOut(BaseModel):
@@ -1593,4 +1619,5 @@ def run_out(run: dict[str, Any], flows: dict[str, str], deployments: dict[str, s
         start_time=run.get("start_time"),
         end_time=run.get("end_time"),
         total_run_time=float(run.get("total_run_time") or 0),
+        sources=run_sources(run.get("parameters") or {}, run.get("tags")),
     )

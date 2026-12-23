@@ -11,6 +11,7 @@ keep using the name (`/v1/sources/rubrik/work`); the id is for the rest.
 # No `from __future__ import annotations`: see app.py - the routes are
 # defined inside a function and name closure-local dependencies.
 
+import logging
 import uuid
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
@@ -23,12 +24,20 @@ from sqlalchemy import Column, DateTime, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlmodel import Field, Session, SQLModel, col, select
 
+from blt.queues import SOURCE_PARAMETERS, queue_for
+
 from .docs import UNAUTHORIZED
+from .prefect import PrefectApi, PrefectError
+
+logger = logging.getLogger(__name__)
 
 SCHEMA = "common"
 
 # The products blt has a collector for. A source's `type` is one of these.
 SOURCE_TYPES = ("commvault", "rubrik", "netbackup")
+# Each product's Prefect block type: a source's block says which
+# collector reaches it.
+_BLOCK_SLUGS = dict(zip(SOURCE_TYPES, SOURCE_PARAMETERS.values(), strict=True))
 
 
 def _ts(*, nullable: bool = True) -> Any:
@@ -102,6 +111,15 @@ class SourceOut(BaseModel):
     last_inventory_status: str | None = PydanticField(
         default=None, description="How its latest inventory run went; null if it never had one."
     )
+    collector: str | None = PydanticField(
+        default=None,
+        description=(
+            "The collector that reaches it: its work queue's name, `default` for blt's own"
+            " worker (docs/remote-collector.md). Null when not known: Prefect did not answer, or"
+            " the source has no block any more."
+        ),
+        examples=["default", "tools01"],
+    )
 
 
 # Per source, over every product's runs: the latest succeeded run of any
@@ -140,8 +158,28 @@ OverdueHours = Annotated[
 ]
 
 
+def collectors(prefect: PrefectApi | None) -> dict[tuple[str, str], str]:
+    """Each (type, name) source's collector, from its Prefect block.
+    Never fails the list: without Prefect, no source's is known."""
+    if prefect is None:
+        return {}
+    kinds = {slug: kind for kind, slug in _BLOCK_SLUGS.items()}
+    try:
+        documents = prefect.block_documents(list(kinds))
+    except PrefectError as error:
+        logger.warning("Sources without their collectors: %s", error)
+        return {}
+    return {
+        (kind, document["name"]): queue_for(document.get("data") or {})
+        for document in documents
+        if (kind := kinds.get((document.get("block_type") or {}).get("slug", "")))
+    }
+
+
 def sources_router(
-    get_session: Callable[[], Iterator[Session]], require_api_key: Callable[..., None]
+    get_session: Callable[[], Iterator[Session]],
+    require_api_key: Callable[..., None],
+    prefect: Callable[[], PrefectApi | None] = lambda: None,
 ) -> APIRouter:
     SessionDep = Annotated[Session, Depends(get_session)]
     router = APIRouter(
@@ -158,13 +196,15 @@ def sources_router(
     ) -> list[SourceOut]:
         """Every CommCell, RSC account and NetBackup primary blt has
         collected from, with the id that stands for it everywhere, when it
-        was last collected, and whether that is overdue. A source appears
-        the first time a run is started for it."""
+        was last collected, whether that is overdue, and the collector
+        that reaches it. A source appears the first time a run is started
+        for it."""
         query = select(Source).order_by(col(Source.type), col(Source.name))
         if type is not None:
             query = query.where(Source.type == type)
         runs = {row.source_id: row for row in session.execute(_LAST_COLLECTED)}
         since = datetime.now(UTC) - timedelta(hours=overdue_hours)
+        reached_by = collectors(prefect())
         out = []
         for source in session.exec(query):
             row = runs.get(source.id)
@@ -182,6 +222,7 @@ def sources_router(
                     jobs_overdue=(jobs_at or source.created_at) < since,
                     last_jobs_status=row.jobs_status if row else None,
                     last_inventory_status=row.inventory_status if row else None,
+                    collector=reached_by.get((source.type, source.name)),
                 )
             )
         return out

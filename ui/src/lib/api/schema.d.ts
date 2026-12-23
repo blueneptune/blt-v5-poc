@@ -36,8 +36,9 @@ export interface paths {
          * Every source blt collects from
          * @description Every CommCell, RSC account and NetBackup primary blt has
          *     collected from, with the id that stands for it everywhere, when it
-         *     was last collected, and whether that is overdue. A source appears
-         *     the first time a run is started for it.
+         *     was last collected, whether that is overdue, and the collector
+         *     that reaches it. A source appears the first time a run is started
+         *     for it.
          */
         get: operations["list_sources_v1_sources_get"];
         put?: never;
@@ -2522,6 +2523,15 @@ export interface components {
              */
             total_run_time: number;
             /**
+             * Sources
+             * @description The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.
+             * @default []
+             * @example [
+             *       "commvault/cv-toaster"
+             *     ]
+             */
+            sources: string[];
+            /**
              * Logs
              * @description Its log lines, oldest first.
              */
@@ -2610,6 +2620,15 @@ export interface components {
              * @description Seconds.
              */
             total_run_time: number;
+            /**
+             * Sources
+             * @description The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.
+             * @default []
+             * @example [
+             *       "commvault/cv-toaster"
+             *     ]
+             */
+            sources: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -7096,6 +7115,13 @@ export interface components {
              * @description How its latest inventory run went; null if it never had one.
              */
             last_inventory_status?: string | null;
+            /**
+             * Collector
+             * @description The collector that reaches it: its work queue's name, `default` for blt's own worker (docs/remote-collector.md). Null when not known: Prefect did not answer, or the source has no block any more.
+             * @example default
+             * @example tools01
+             */
+            collector?: string | null;
         };
         /**
          * SourceParameter
@@ -7550,6 +7576,15 @@ export interface components {
              * @description Seconds.
              */
             total_run_time: number;
+            /**
+             * Sources
+             * @description The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.
+             * @default []
+             * @example [
+             *       "commvault/cv-toaster"
+             *     ]
+             */
+            sources: string[];
             /**
              * Stuck Minutes
              * @description Minutes in its state so far.

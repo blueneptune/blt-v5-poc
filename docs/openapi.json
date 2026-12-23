@@ -38,7 +38,7 @@
           "sources"
         ],
         "summary": "Every source blt collects from",
-        "description": "Every CommCell, RSC account and NetBackup primary blt has\ncollected from, with the id that stands for it everywhere, when it\nwas last collected, and whether that is overdue. A source appears\nthe first time a run is started for it.",
+        "description": "Every CommCell, RSC account and NetBackup primary blt has\ncollected from, with the id that stands for it everywhere, when it\nwas last collected, whether that is overdue, and the collector\nthat reaches it. A source appears the first time a run is started\nfor it.",
         "operationId": "list_sources_v1_sources_get",
         "security": [
           {
@@ -8740,6 +8740,20 @@
             "title": "Total Run Time",
             "description": "Seconds."
           },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.",
+            "default": [],
+            "examples": [
+              [
+                "commvault/cv-toaster"
+              ]
+            ]
+          },
           "logs": {
             "items": {
               "$ref": "#/components/schemas/LogLine"
@@ -8912,6 +8926,20 @@
             "type": "number",
             "title": "Total Run Time",
             "description": "Seconds."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.",
+            "default": [],
+            "examples": [
+              [
+                "commvault/cv-toaster"
+              ]
+            ]
           }
         },
         "type": "object",
@@ -17360,6 +17388,22 @@
             ],
             "title": "Last Inventory Status",
             "description": "How its latest inventory run went; null if it never had one."
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector",
+            "description": "The collector that reaches it: its work queue's name, `default` for blt's own worker (docs/remote-collector.md). Null when not known: Prefect did not answer, or the source has no block any more.",
+            "examples": [
+              "default",
+              "tools01"
+            ]
           }
         },
         "type": "object",
@@ -18140,6 +18184,20 @@
             "type": "number",
             "title": "Total Run Time",
             "description": "Seconds."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "The sources it ran for, as type/name, from its parameters (or its tags); empty for one that runs for every source, or for none.",
+            "default": [],
+            "examples": [
+              [
+                "commvault/cv-toaster"
+              ]
+            ]
           },
           "stuck_minutes": {
             "type": "integer",
