@@ -24,10 +24,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 	// Only an admin may start runs; for anyone else the cards have no
 	// Run control, and Prefect is not asked.
 	const admin = allowed(locals.user, 'admin');
-	const [sources, summary, deployments] = await Promise.all([
+	const [sources, summary, deployments, collectors] = await Promise.all([
 		locals.api.GET('/v1/sources', { params: { query: { overdue_hours: hours } } }),
 		locals.api.GET('/v1/jobs/summary', { params: { query: { group: ['source'], since: week } } }),
-		admin ? locals.api.GET('/v1/admin/deployments') : null
+		admin ? locals.api.GET('/v1/admin/deployments') : null,
+		// Whether each collector is there: an admin's view only.
+		admin ? locals.api.GET('/v1/admin/collectors') : null
 	]);
 	const byName = new Map(must(summary).map((row) => [`${row.source_type}/${row.source_name}`, row]));
 	// The page works without Prefect: no Run control then.
@@ -36,6 +38,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		: null;
 	return {
 		admin,
+		collectors: Object.fromEntries((collectors?.data ?? []).map((c) => [c.name, c.status])),
 		overdueHours: hours,
 		runs,
 		sources: must(sources).map((source) => ({

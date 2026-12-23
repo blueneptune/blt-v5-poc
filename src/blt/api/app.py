@@ -841,7 +841,7 @@ def create_app(settings: ApiSettings | None = None, prefect: PrefectApi | None =
     # change that would break a client goes into a /v2 beside it, so
     # collectors can move over one release at a time.
     v1 = APIRouter(prefix=API_V1)
-    v1.include_router(sources_router(get_session, require_api_key))
+    v1.include_router(sources_router(get_session, require_api_key, lambda: prefect))
     v1.include_router(jobs_router(get_session, require_api_key))
     v1.include_router(storage_router(get_session, require_api_key))
     v1.include_router(

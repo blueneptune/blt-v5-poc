@@ -7,11 +7,14 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import httpx
 from alembic import command
+from conftest import API_KEY
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
 from blt.api.migrate import alembic_config
+from blt.api.prefect import PrefectApi
 
 RUN = {"mode": "delta", "started_at": "2026-11-02T12:00:00Z", "lookup_seconds": 3900}
 
@@ -145,3 +148,54 @@ def test_job_collection_failing_while_inventory_succeeds_is_told_apart(http: Tes
     last_jobs = datetime.fromisoformat(bob["last_jobs_collected_at"])
     assert abs(last_jobs - (now - timedelta(hours=30))) < timedelta(seconds=1)
     assert fine["jobs_overdue"] is False and fine["last_jobs_status"] == "succeeded"
+
+
+def _prefect_with_blocks(blocks: list[dict[str, object]] | None) -> PrefectApi:
+    """A Prefect that holds these blocks; None: one that does not answer."""
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if blocks is None or not request.url.path.endswith("/block_documents/filter"):
+            return httpx.Response(503, json={"detail": "down"})
+        return httpx.Response(200, json=blocks)
+
+    return PrefectApi(
+        httpx.Client(base_url="http://prefect/api/", transport=httpx.MockTransport(handle))
+    )
+
+
+def _block(slug: str, name: str, collector: str | None) -> dict[str, object]:
+    return {"name": name, "block_type": {"slug": slug}, "data": {"collector": collector}}
+
+
+def test_each_source_says_which_collector_reaches_it(database_url: str) -> None:
+    from blt.api.app import create_app
+
+    prefect = _prefect_with_blocks(
+        [
+            _block("blt-commvault-commcell", "cv-toaster", None),
+            _block("blt-netbackup-primary", "nbu", "tools01"),
+            # Same name, other product: not the commvault one's.
+            _block("blt-rubrik-account", "nbu", "elsewhere"),
+        ]
+    )
+    with TestClient(create_app(prefect=prefect), headers={"X-API-Key": API_KEY}) as http:
+        for path in ("commvault/cv-toaster", "netbackup/nbu", "commvault/gone"):
+            http.post(f"/v1/sources/{path}/runs", json=RUN)
+        found = {f"{s['type']}/{s['name']}": s["collector"] for s in http.get("/v1/sources").json()}
+    # blt's own worker is `default`; a source whose block is gone has none known.
+    assert found == {
+        "commvault/cv-toaster": "default",
+        "netbackup/nbu": "tools01",
+        "commvault/gone": None,
+    }
+
+
+def test_sources_are_listed_when_prefect_does_not_answer(database_url: str) -> None:
+    from blt.api.app import create_app
+
+    with TestClient(
+        create_app(prefect=_prefect_with_blocks(None)), headers={"X-API-Key": API_KEY}
+    ) as http:
+        http.post("/v1/sources/commvault/cv-toaster/runs", json=RUN)
+        [source] = http.get("/v1/sources").json()
+    assert source["name"] == "cv-toaster" and source["collector"] is None

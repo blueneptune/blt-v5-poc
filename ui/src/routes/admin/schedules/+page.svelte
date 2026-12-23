@@ -7,6 +7,7 @@
 	import SourcePicker from '$lib/components/SourcePicker.svelte';
 	import { cronText, parameterFields, pickerFallback, sourceNames } from '$lib/admin';
 	import { ago, when } from '$lib/format';
+	import { byProduct, productOfFlow } from '$lib/products';
 
 	let { data, form } = $props();
 	let open = $state<string | null>(null);
@@ -20,6 +21,9 @@
 		return Array.isArray(value) ? value.join(', ') : typeof value === 'object' ? JSON.stringify(value) : String(value);
 	}
 	const input = 'bg-background mt-1 h-8 w-full rounded-md border px-2 text-sm';
+	/** The product a deployment works for: the sources it takes, or its flow's name. */
+	const productKey = (d: (typeof data.deployments)[number]) =>
+		d.source_parameter?.source_type ?? productOfFlow(d.flow_name).key;
 </script>
 
 <svelte:head><title>Schedules · Administration · blt</title></svelte:head>
@@ -55,10 +59,20 @@
 					<th class="px-4 py-2 font-medium"><span class="sr-only">Actions</span></th>
 				</tr>
 			</thead>
-			<tbody class="striped">
-				{#each rows as d (d.id)}
+			<tbody>
+				{#each byProduct(rows, productKey) as group (group.product.key)}
+					<tr class="bg-muted/40 border-b" data-product-group={group.product.key}>
+						<td colspan="5" class="border-l-4 px-4 py-1.5" style="border-left-color: {group.product.color}">
+							<span class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+								<span class="size-2 rounded-full" style="background-color: {group.product.color}" aria-hidden="true"></span>
+								{group.product.label}
+								<span class="text-muted-foreground font-normal normal-case">{group.items.length}</span>
+							</span>
+						</td>
+					</tr>
+				{#each group.items as d (d.id)}
 					<tr class="border-b last:border-0 align-top">
-						<td class="px-4 py-2">
+						<td class="border-l-4 px-4 py-2" style="border-left-color: {group.product.color}">
 							<a href="/admin/runs?deployment={d.id}" class="font-medium whitespace-nowrap hover:underline">{d.flow_name}</a>
 							<span class="text-muted-foreground whitespace-nowrap">/ {d.name}</span>
 							{#if d.description}<p class="text-muted-foreground mt-0.5 max-w-md text-xs">{d.description}</p>{/if}
@@ -163,6 +177,7 @@
 							</td>
 						</tr>
 					{/if}
+				{/each}
 				{/each}
 			</tbody>
 		</table>

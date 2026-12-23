@@ -32,7 +32,8 @@ export const SOURCES: Source[] = [
 		last_jobs_collected_at: new Date(now - HOUR).toISOString(),
 		jobs_overdue: false,
 		last_jobs_status: 'succeeded',
-		last_inventory_status: 'succeeded'
+		last_inventory_status: 'succeeded',
+		collector: 'default'
 	},
 	// Not collected for a day: past the 12-hour window.
 	{
@@ -45,7 +46,8 @@ export const SOURCES: Source[] = [
 		last_jobs_collected_at: new Date(now - 26 * HOUR).toISOString(),
 		jobs_overdue: true,
 		last_jobs_status: 'failed',
-		last_inventory_status: 'failed'
+		last_inventory_status: 'failed',
+		collector: 'omaha'
 	},
 	// Inventory gets through; job collection has failed for 30 hours.
 	{
@@ -58,7 +60,8 @@ export const SOURCES: Source[] = [
 		last_jobs_collected_at: new Date(now - 30 * HOUR).toISOString(),
 		jobs_overdue: true,
 		last_jobs_status: 'failed',
-		last_inventory_status: 'succeeded'
+		last_inventory_status: 'succeeded',
+		collector: 'uk'
 	}
 ];
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ProductChip from '$lib/components/ProductChip.svelte';
 	import RunBadge from '$lib/components/RunBadge.svelte';
 	import { duration, when } from '$lib/format';
 	import { page as current } from '$app/state';
@@ -47,6 +48,7 @@
 			<tr>
 				<th class="px-4 py-2 font-medium">State</th>
 				<th class="px-4 py-2 font-medium">Run</th>
+				<th class="px-4 py-2 font-medium">Source</th>
 				<th class="px-4 py-2 font-medium">Flow</th>
 				<th class="px-4 py-2 font-medium">Started</th>
 				<th class="px-4 py-2 font-medium">Took</th>
@@ -58,13 +60,27 @@
 				<tr class="border-b last:border-0">
 					<td class="px-4 py-2"><RunBadge type={run.state_type} name={run.state_name} /></td>
 					<td class="px-4 py-2"><a href="/admin/runs/{run.id}" class="font-medium hover:underline">{run.name}</a></td>
+					<td class="px-4 py-2" data-run-sources>
+						{#each run.sources as source (source)}
+							{@const [type, ...rest] = source.split('/')}
+							<a
+								href="/admin/sources/{type}/{encodeURIComponent(rest.join('/'))}#collection-runs"
+								class="mr-2 inline-flex items-center gap-1.5 whitespace-nowrap hover:underline"
+								title={source}
+							>
+								<ProductChip key={type} compact />{rest.join('/')}
+							</a>
+						{:else}
+							<span class="text-muted-foreground">—</span>
+						{/each}
+					</td>
 					<td class="text-muted-foreground px-4 py-2">{run.flow_name}{run.deployment_name ? ` / ${run.deployment_name}` : ''}</td>
 					<td class="px-4 py-2 whitespace-nowrap">{when(run.start_time ?? run.expected_start_time)}</td>
 					<td class="px-4 py-2 tabular-nums">{duration(run.start_time, run.end_time)}</td>
 					<td class="text-muted-foreground px-4 py-2">{run.auto_scheduled ? 'schedule' : 'hand or flow'}</td>
 				</tr>
 			{:else}
-				<tr><td colspan="6" class="text-muted-foreground px-4 py-6 text-center">No runs.</td></tr>
+				<tr><td colspan="7" class="text-muted-foreground px-4 py-6 text-center">No runs.</td></tr>
 			{/each}
 		</tbody>
 	</table>

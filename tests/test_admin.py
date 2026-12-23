@@ -1114,3 +1114,15 @@ def test_a_source_switched_off_or_a_paused_schedule_has_no_next_start(
     jobs["paused"] = True
     listed = {s["name"]: s for s in http.get("/v1/admin/sources").json()}
     assert listed["cv-on"]["next_starts"] == []
+
+
+def test_a_run_says_which_sources_it_ran_for() -> None:
+    from blt.api.admin import run_sources
+
+    assert run_sources({"commcell": "cv-toaster", "full": False}) == ["commvault/cv-toaster"]
+    assert run_sources({"primaries": ["a", "b"]}) == ["netbackup/a", "netbackup/b"]
+    # A parent run for every source names none.
+    assert run_sources({"commcells": None}) == []
+    # Without a source parameter, its source tag says.
+    assert run_sources({}, ["account:work", "other"]) == ["rubrik/work"]
+    assert run_sources({"since": "x"}, ["blt-versions"]) == []
