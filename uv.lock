@@ -413,7 +413,7 @@ wheels = [
 
 [[package]]
 name = "blt"
-version = "2026.12.22"
+version = "2026.12.22.1"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },
