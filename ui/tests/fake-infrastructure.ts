@@ -41,7 +41,7 @@ function run(name: string) {
 	return {
 		id: `00000000-0000-4000-8000-${String(runs).padStart(12, '0')}`,
 		name: `idrac-${name}`,
-		flow_name: 'blt-idrac-check-servers',
+		flow_name: 'blt-infrastructure-check-servers',
 		deployment_id: null,
 		deployment_name: 'by-hand',
 		state_type: 'SCHEDULED',

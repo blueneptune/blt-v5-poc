@@ -293,7 +293,7 @@ test('collection timing that is not whole is refused, saying what is missing', a
 
 test('schedules: read as words, paused and resumed', async ({ page }) => {
 	await page.goto('/admin/schedules');
-	const row = page.getByRole('row', { name: /blt-collect-jobs/ });
+	const row = page.getByRole('row', { name: /blt-commvault-collect-jobs/ });
 	await expect(row).toContainText('hourly at :07');
 	await expect(row).toContainText('Failed');
 	await row.getByRole('button', { name: 'Pause' }).click();
@@ -323,7 +323,7 @@ test('stuck runs: shown, and cleared only once confirmed', async ({ page }) => {
 
 test('run now: asks for what it needs, then shows the run', async ({ page }) => {
 	await page.goto('/admin/schedules');
-	const row = page.getByRole('row', { name: /blt-collect-commcell/ });
+	const row = page.getByRole('row', { name: /blt-commvault-jobs-commcell/ });
 	await row.getByRole('button', { name: 'Run now' }).click();
 	// One CommCell: chosen from the CommCells blt has, not typed.
 	await page.getByLabel('commcell: Choose one').click();
@@ -336,7 +336,7 @@ test('run now: asks for what it needs, then shows the run', async ({ page }) => 
 
 test('run now: a list of sources is checked off, and none checked means the default', async ({ page }) => {
 	await page.goto('/admin/schedules');
-	const row = page.getByRole('row', { name: /blt-collect-jobs/ });
+	const row = page.getByRole('row', { name: /blt-commvault-collect-jobs/ });
 	await row.getByRole('button', { name: 'Run now' }).click();
 	const picker = page.getByLabel('commcells: Every Commvault CommCell (the default)');
 	await expect(picker).toBeVisible();
@@ -345,7 +345,7 @@ test('run now: a list of sources is checked off, and none checked means the defa
 	await expect(page.getByText('Started with {}')).toBeVisible();
 
 	await page.goto('/admin/schedules');
-	await page.getByRole('row', { name: /blt-collect-jobs/ }).getByRole('button', { name: 'Run now' }).click();
+	await page.getByRole('row', { name: /blt-commvault-collect-jobs/ }).getByRole('button', { name: 'Run now' }).click();
 	await picker.focus();
 	await page.keyboard.press('Enter');
 	await page.getByRole('checkbox', { name: 'cv-toaster' }).check();
@@ -444,8 +444,8 @@ test("a source's collection runs: from its card to its page, newest first, each 
 	// Only cv-toaster's (other tests may have started more): not
 	// brave-otter, the hourly parent of every CommCell.
 	const rows = table.locator('[data-source-run]');
-	await expect(rows.filter({ hasText: 'collect-cv-toaster' })).toContainText('Jobs');
-	await expect(rows.filter({ hasText: 'inventory-cv-toaster' })).toContainText('Inventory');
+	await expect(rows.filter({ hasText: 'commvault-jobs-cv-toaster' })).toContainText('Jobs');
+	await expect(rows.filter({ hasText: 'commvault-inventory-cv-toaster' })).toContainText('Inventory');
 	await expect(table.getByRole('link', { name: 'brave-otter' })).toHaveCount(0);
 	await expect(table.locator('[data-runs-older]')).toHaveCount(0);
 	const before = await rows.count();
@@ -457,7 +457,7 @@ test("a source's collection runs: from its card to its page, newest first, each 
 	await expect(rows.first()).toContainText('Check');
 	await expect(rows.first()).toContainText('check-cv-toaster');
 
-	await table.getByRole('link', { name: 'collect-cv-toaster' }).click();
+	await table.getByRole('link', { name: 'commvault-jobs-cv-toaster' }).click();
 	await expect(page).toHaveURL(/\/admin\/runs\/[0-9a-f-]{36}$/);
 	await expect(page.getByText('cv-toaster: 12 jobs')).toBeVisible();
 });
@@ -476,7 +476,7 @@ test('runs: filtered by state, each with its log', async ({ page }) => {
 
 test('runs: each says the source it ran for, linked to that source', async ({ page }) => {
 	await page.goto('/admin/runs');
-	const row = page.getByRole('row', { name: /collect-cv-toaster/ }).first();
+	const row = page.getByRole('row', { name: /commvault-jobs-cv-toaster/ }).first();
 	await expect(row.locator('[data-run-sources] [data-product="commvault"]')).toBeVisible();
 	await row.locator('[data-run-sources]').getByRole('link', { name: 'cv-toaster' }).click();
 	await expect(page).toHaveURL(/\/admin\/sources\/commvault\/cv-toaster#collection-runs$/);

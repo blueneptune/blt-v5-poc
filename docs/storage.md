@@ -34,8 +34,8 @@ nothing is pruned yet.
 
 ## Commvault
 
-CommServe -> MediaAgent -> storage pool. `blt-collect-storage/hourly`
-(:27 past each hour) starts `blt-storage-commcell/per-commcell` for each
+CommServe -> MediaAgent -> storage pool. `blt-commvault-collect-storage/hourly`
+(:27 past each hour) starts `blt-commvault-storage-commcell/per-commcell` for each
 CommCell block, with the same token, lock and concurrency slot as job
 collection (`src/blt/storage/commvault.py`):
 

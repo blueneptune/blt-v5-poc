@@ -103,7 +103,7 @@ and is never printed. blt does not need the file after this.
 **4. First collection, by hand:**
 
 ```
-uv run --extra prefect prefect deployment run 'blt-rubrik-collect-account/per-account' \
+uv run --extra prefect prefect deployment run 'blt-rubrik-jobs-account/per-account' \
     -p account=acme --watch
 ```
 

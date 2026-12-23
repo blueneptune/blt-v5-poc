@@ -6,10 +6,10 @@ the server. Each holds its own sign-in - servers do not share one - and
 how its certificate is trusted: an approved (pinned) certificate, the
 CA that issued it, or nothing yet.
 
-- blt-idrac-check-servers/by-hand - check the servers named, eight at a
+- blt-infrastructure-check-servers/by-hand - check the servers named, eight at a
   time, posting each one's health to blt's API. "Check now" on the
   Infrastructure page starts it for one server.
-- blt-idrac-check-all/every-15-minutes - one run of the above per
+- blt-infrastructure-check/every-15-minutes - one run of the above per
   collector, with the servers it reaches: one process for many servers.
 
 A server whose certificate is not trusted yet (or no longer matches) is
@@ -61,7 +61,7 @@ from .flows import logs_to_prefect
 from .rubrik import BltApiSettings
 
 BLOCK_TYPE_SLUG = "blt-idrac-server"
-CHECK_SERVERS = "blt-idrac-check-servers/by-hand"
+CHECK_SERVERS = "blt-infrastructure-check-servers/by-hand"
 PARALLEL = 8
 
 
@@ -253,7 +253,7 @@ def check_and_post(name: str, api: APIClient) -> str:
     return f"{check.health}, {len(check.problems)} problem(s)"
 
 
-@flow(name="blt-idrac-check-servers", flow_run_name="idrac-{servers}")
+@flow(name="blt-infrastructure-check-servers", flow_run_name="idrac-{servers}")
 def idrac_check_servers(servers: list[str]) -> dict[str, str]:
     """Check each server named, PARALLEL at a time, and post each one's
     health to blt. A server that cannot be checked is recorded as such;
@@ -289,9 +289,9 @@ def checkable_servers() -> dict[str, list[str]]:
     return {queue: sorted(names) for queue, names in sorted(by_queue.items())}
 
 
-@flow(name="blt-idrac-check-all")
+@flow(name="blt-infrastructure-check")
 def idrac_check_all() -> dict[str, str]:
-    """Start one blt-idrac-check-servers run per collector, with the
+    """Start one blt-infrastructure-check-servers run per collector, with the
     servers it reaches. Returns each queue's run id."""
     with logs_to_prefect():
         started: dict[str, str] = {}

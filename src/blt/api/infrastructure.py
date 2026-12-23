@@ -3,7 +3,7 @@ their management controllers - Dell iDRAC 8, 9 and 10, over Redfish.
 
 Each server is a Prefect block of type "blt iDRAC server" (address,
 its own sign-in, and how its certificate is trusted), checked every 15
-minutes by blt-idrac-check-servers on the worker that reaches it, which
+minutes by blt-infrastructure-check-servers on the worker that reaches it, which
 posts what it found here. Two tables in `common`:
 
 - `common.server` - one row per server: its latest health, problems,
@@ -58,7 +58,7 @@ from .prefect import PrefectApi, PrefectError
 from .sources import SCHEMA
 
 BLOCK_TYPE_SLUG = "blt-idrac-server"
-CHECK_ONE = ("blt-idrac-check-servers", "by-hand")
+CHECK_ONE = ("blt-infrastructure-check-servers", "by-hand")
 HISTORY = 96  # checks shown on a server's page: a day at every 15 minutes
 # Names the UI uses for pages beside the servers' (/infrastructure/power).
 RESERVED = frozenset({"power"})
@@ -983,7 +983,7 @@ def infrastructure_admin_router(
         responses={409: {"description": "The check's deployment is not registered yet"}},
     )
     def check_server(server_name: ServerName, prefect: PrefectDep) -> FlowRunOut:
-        """Starts blt-idrac-check-servers for this server, on the worker
+        """Starts blt-infrastructure-check-servers for this server, on the worker
         that reaches it. Its result shows on the Infrastructure page when
         the run ends, in a few seconds."""
         document = find(prefect, server_name)
@@ -991,8 +991,8 @@ def infrastructure_admin_router(
         if run is None:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                "Prefect has no blt-idrac-check-servers/by-hand deployment: the worker registers "
-                "it when it starts.",
+                "Prefect has no blt-infrastructure-check-servers/by-hand deployment: the worker"
+                " registers it when it starts.",
             )
         return run
 

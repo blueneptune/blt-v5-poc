@@ -349,7 +349,7 @@ def netbackup_collect_inventory(
     )
 
 
-@flow(name="blt-netbackup-check", flow_run_name="check-{primary}")
+@flow(name="blt-netbackup-check", flow_run_name="netbackup-check-{primary}")
 def netbackup_check(primary: str) -> str:
     """Signs in to the primary with its block's key and tries each read
     blt makes, logging one line for each. Fails only if it cannot sign in

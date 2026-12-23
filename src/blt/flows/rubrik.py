@@ -6,7 +6,7 @@ token address - and the few settings collection takes. Nothing in it
 changes as runs happen: an RSC service account has no tokens to renew,
 so there is no one-home rule to keep as there is for Commvault.
 
-- rubrik_collect_account   - one account's jobs (blt-rubrik-collect-account
+- rubrik_collect_account   - one account's jobs (blt-rubrik-jobs-account
                              /per-account).
 - rubrik_collect_jobs      - every account block, one flow run each, at the
                              same time (blt-rubrik-collect-jobs/hourly).
@@ -44,7 +44,7 @@ from .flows import SLOTS, fan_out_due, logs_to_prefect, source_queue, starts_at
 from .locks import source_lock
 
 BLOCK_TYPE_SLUG = "blt-rubrik-account"
-COLLECT_ONE = "blt-rubrik-collect-account/per-account"
+COLLECT_ONE = "blt-rubrik-jobs-account/per-account"
 INVENTORY_ONE = "blt-rubrik-inventory-account/per-account"
 
 
@@ -169,8 +169,8 @@ def inventory_account(name: str, block: RubrikAccountBlock) -> str:
 
 
 @flow(
-    name="blt-rubrik-collect-account",
-    flow_run_name="rubrik-{account}",
+    name="blt-rubrik-jobs-account",
+    flow_run_name="rubrik-jobs-{account}",
     retries=1,
     retry_delay_seconds=300,
 )
@@ -203,7 +203,7 @@ def collectable_accounts() -> list[str]:
 
 
 def _start_run(deployment: str, account: str, delay_seconds: float = 0) -> str:
-    label = "rubrik" if deployment == COLLECT_ONE else "rubrik-inventory"
+    label = "rubrik-jobs" if deployment == COLLECT_ONE else "rubrik-inventory"
     run = cast(
         FlowRun,
         run_deployment(

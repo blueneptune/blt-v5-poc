@@ -61,6 +61,10 @@ SLOTS="${BLT_MAX_PARALLEL:-4}"
 prefect --no-prompt global-concurrency-limit update blt-commcell-runs --limit "$SLOTS" >/dev/null 2>&1 \
     || prefect --no-prompt global-concurrency-limit create blt-commcell-runs --limit "$SLOTS"
 prefect --no-prompt deploy --all --prefect-file /app/prefect.yaml
+# Deployments of flows blt renamed go, their pauses carried to the new
+# names (blt.flows.retired). Not worth refusing to start over.
+python -m blt.flows.retired \
+    || echo "Could not retire the renamed flows' deployments; carrying on." >&2
 # Runs whose process is gone are marked Crashed instead of RUNNING for
 # ever (blt.flows.automations). Not worth refusing to start over.
 python -m blt.flows.automations \

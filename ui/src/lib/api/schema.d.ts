@@ -441,7 +441,7 @@ export interface paths {
          * A source's collection runs, newest first
          * @description Every run that worked on this one source - its collections of
          *     jobs, inventory and storage, and its checks - whether its schedule
-         *     started it (through blt-collect-jobs and the like) or a person did.
+         *     started it (through blt-commvault-collect-jobs and the like) or a person did.
          *     Runs not started yet are left out. A page can hold fewer than
          *     `limit` runs and still have an older one: page on with
          *     `next_offset`.
@@ -854,7 +854,7 @@ export interface paths {
         put?: never;
         /**
          * Check a server now
-         * @description Starts blt-idrac-check-servers for this server, on the worker
+         * @description Starts blt-infrastructure-check-servers for this server, on the worker
          *     that reaches it. Its result shows on the Infrastructure page when
          *     the run ends, in a few seconds.
          */

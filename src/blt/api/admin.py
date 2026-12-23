@@ -57,7 +57,7 @@ BLOCK_TYPES: dict[str, tuple[SourceKind, str]] = {
 SLUG_OF: dict[str, str] = {kind: slug for slug, (kind, _) in BLOCK_TYPES.items()}
 
 # The parameter that names some sources of one product, for each flow
-# that works on several (blt-collect-jobs' `commcells`, ...): the plural
+# that works on several (blt-commvault-collect-jobs' `commcells`, ...): the plural
 # of SOURCE_PARAMETERS' own.
 SOURCE_LIST_PARAMETERS: dict[str, str] = {
     "commcells": "commcell",
@@ -81,7 +81,7 @@ CHECKS: dict[str, tuple[tuple[str, str], str]] = {
 # The deployment that collects each product's jobs, and how often it
 # fires (prefect.yaml): a source's next start is worked out from it.
 JOBS_PARENTS: dict[str, tuple[str, str, float]] = {
-    "commvault": ("blt-collect-jobs", "hourly", 60),
+    "commvault": ("blt-commvault-collect-jobs", "hourly", 60),
     "rubrik": ("blt-rubrik-collect-jobs", "hourly", 60),
     "netbackup": ("blt-netbackup-collect-jobs", "every-15-minutes", 15),
 }
@@ -1169,7 +1169,7 @@ def admin_router(
             prefect,
             flow,
             {parameter: source_name},
-            f"check-{source_name}",
+            f"{source_type}-check-{source_name}",
             queue_for(document.get("data") or {}),
         )
 
@@ -1186,22 +1186,14 @@ def admin_router(
     ) -> SourceRunsOut:
         """Every run that worked on this one source - its collections of
         jobs, inventory and storage, and its checks - whether its schedule
-        started it (through blt-collect-jobs and the like) or a person did.
+        started it (through blt-commvault-collect-jobs and the like) or a person did.
         Runs not started yet are left out. A page can hold fewer than
         `limit` runs and still have an older one: page on with
         `next_offset`."""
         parameter = next(p for p, slug in SOURCE_PARAMETERS.items() if slug == SLUG_OF[source_type])
         deployments = guarded(prefect.deployments)
-        ids = [
-            str(d["id"])
-            for d in deployments
-            if parameter in ((d.get("parameter_openapi_schema") or {}).get("properties") or {})
-        ]
-        if not ids:
-            return SourceRunsOut(runs=[], next_offset=None)
         raw = guarded(
             lambda: prefect.source_runs(
-                ids,
                 source_tags({parameter: source_name})[0],
                 source_name,
                 limit=limit,

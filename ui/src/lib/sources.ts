@@ -66,21 +66,29 @@ export interface SourceRun {
  * card lists them. A flow not named here comes after them, by its own
  * name. */
 const RUN_LABELS: [string, string][] = [
-	['blt-collect-commcell', 'Jobs'],
-	['blt-rubrik-collect-account', 'Jobs'],
+	['blt-commvault-jobs-commcell', 'Jobs'],
+	['blt-rubrik-jobs-account', 'Jobs'],
 	['blt-netbackup-jobs-primary', 'Jobs'],
-	['blt-inventory-commcell', 'Inventory'],
+	['blt-commvault-inventory-commcell', 'Inventory'],
 	['blt-rubrik-inventory-account', 'Inventory'],
 	['blt-netbackup-inventory-primary', 'Inventory'],
-	['blt-storage-commcell', 'Storage'],
+	['blt-commvault-storage-commcell', 'Storage'],
 	['blt-netbackup-storage-primary', 'Storage'],
 	['blt-commvault-check', 'Check'],
 	['blt-rubrik-check', 'Check'],
 	['blt-netbackup-check', 'Check'],
-	['blt-backfill', 'Backfill history']
+	['blt-commvault-backfill', 'Backfill history']
 ];
 const ORDER = new Map(RUN_LABELS.map(([flow], i) => [flow, i]));
-const LABEL = new Map(RUN_LABELS);
+// Flows' names before 2026.12.22.1 (blt.flows.retired), for runs from then.
+const RETIRED: [string, string][] = [
+	['blt-collect-commcell', 'Jobs'],
+	['blt-rubrik-collect-account', 'Jobs'],
+	['blt-inventory-commcell', 'Inventory'],
+	['blt-storage-commcell', 'Storage'],
+	['blt-backfill', 'Backfill history']
+];
+const LABEL = new Map([...RUN_LABELS, ...RETIRED]);
 
 /** The runs that can be started for one source of this product: every
  * deployment whose flow takes exactly one of its sources (the API says

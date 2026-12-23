@@ -2022,7 +2022,7 @@
           "admin"
         ],
         "summary": "A source's collection runs, newest first",
-        "description": "Every run that worked on this one source - its collections of\njobs, inventory and storage, and its checks - whether its schedule\nstarted it (through blt-collect-jobs and the like) or a person did.\nRuns not started yet are left out. A page can hold fewer than\n`limit` runs and still have an older one: page on with\n`next_offset`.",
+        "description": "Every run that worked on this one source - its collections of\njobs, inventory and storage, and its checks - whether its schedule\nstarted it (through blt-commvault-collect-jobs and the like) or a person did.\nRuns not started yet are left out. A page can hold fewer than\n`limit` runs and still have an older one: page on with\n`next_offset`.",
         "operationId": "source_runs_v1_admin_sources__source_type___source_name__runs_get",
         "security": [
           {
@@ -3405,7 +3405,7 @@
           "admin"
         ],
         "summary": "Check a server now",
-        "description": "Starts blt-idrac-check-servers for this server, on the worker\nthat reaches it. Its result shows on the Infrastructure page when\nthe run ends, in a few seconds.",
+        "description": "Starts blt-infrastructure-check-servers for this server, on the worker\nthat reaches it. Its result shows on the Infrastructure page when\nthe run ends, in a few seconds.",
         "operationId": "check_server_v1_admin_infrastructure_servers__server_name__check_post",
         "security": [
           {

@@ -292,8 +292,8 @@ def prefect() -> FakePrefect:
     fake.secret_fields[SLUG] = ["password"]
     type_id = fake.block_types[SLUG]["id"]
     fake.schemas[type_id] = {"id": str(uuid.uuid4()), "block_type_id": type_id}
-    fake.flows["blt-idrac-check-servers"] = str(uuid.uuid4())
-    fake.add_deployment("blt-idrac-check-servers", "by-hand", parameters={})
+    fake.flows["blt-infrastructure-check-servers"] = str(uuid.uuid4())
+    fake.add_deployment("blt-infrastructure-check-servers", "by-hand", parameters={})
     return fake
 
 

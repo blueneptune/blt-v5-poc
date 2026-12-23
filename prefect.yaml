@@ -39,13 +39,13 @@ deployments:
   # One CommCell each, no schedule: the parents above start one of these
   # per CommCell block, all at once. Can also be run by hand.
   - name: per-commcell
-    description: Jobs from one CommCell. Started by blt-collect-jobs/hourly.
+    description: Jobs from one CommCell. Started by blt-commvault-collect-jobs/hourly.
     entrypoint: blt.flows.flows:collect_commcell
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"
 
   - name: per-commcell
-    description: Inventory from one CommCell. Started by blt-collect-inventory/twice-daily.
+    description: Inventory from one CommCell. Started by blt-commvault-collect-inventory/twice-daily.
     entrypoint: blt.flows.flows:inventory_commcell
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"
@@ -95,7 +95,7 @@ deployments:
         timezone: UTC
 
   - name: per-commcell
-    description: Storage from one CommCell. Started by blt-collect-storage/hourly.
+    description: Storage from one CommCell. Started by blt-commvault-collect-storage/hourly.
     entrypoint: blt.flows.flows:storage_commcell
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"
@@ -175,7 +175,7 @@ deployments:
         timezone: UTC
 
   - name: by-hand
-    description: Checks the iDRAC servers named. Started by blt-idrac-check-all/every-15-minutes, and by Check now on the Infrastructure page.
+    description: Checks the iDRAC servers named. Started by blt-infrastructure-check/every-15-minutes, and by Check now on the Infrastructure page.
     entrypoint: blt.flows.idrac:idrac_check_servers
     work_pool:
       name: "{{ $BLT_WORK_POOL }}"

@@ -1,5 +1,5 @@
 """The iDRAC flows on a throwaway Prefect server: blocks grouped by the
-collector that reaches them, and blt-idrac-check-servers run for real -
+collector that reaches them, and blt-infrastructure-check-servers run for real -
 simulated iDRACs over HTTPS, posting into the API."""
 
 from __future__ import annotations

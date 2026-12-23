@@ -161,9 +161,11 @@ Sources page, an admin's cards link here (**Collection runs**).
 
 Runs are found by a tag blt puts on each run for one source -
 `commcell:<name>`, `account:<name>` or `primary:<name>` - and runs from
-before the tag by their name (`collect-<name>`, `check-<name>`, ...). A
+before the tag by their name (`collect-<name>`, `check-<name>`, ...) -
+also runs of a flow under its old name, whose deployment blt has since
+retired (docs/prefect.md, "Names"). A
 Run now started before blt tagged runs had no name of its own, so it is
-not listed. The parent flows' runs (blt-collect-jobs and the like) work
+not listed. The parent flows' runs (blt-commvault-collect-jobs and the like) work
 on every source at once and are not listed: Runs has them.
 
 ### The NetBackup account
@@ -188,7 +190,7 @@ The check says which of blt's reads the role is missing.
 Prefect's deployments: when each runs (schedules are UTC), its last run
 and next one. **Pause / Resume** per deployment - a pause stays when the
 worker restarts. **Run now** opens a form from the flow's own
-parameters; a by-hand flow such as `blt-backfill/by-hand` is run from
+parameters; a by-hand flow such as `blt-commvault-backfill/by-hand` is run from
 here with its CommCell's name. A parameter that names sources (a
 `commcell`, `account` or `primary`, or a list: `commcells`, `accounts`,
 `primaries`) is a drop-down of that product's sources instead of a text
