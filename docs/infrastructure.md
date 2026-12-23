@@ -114,8 +114,8 @@ remote collector for another network
 
 | Deployment | |
 |---|---|
-| `blt-idrac-check-all/every-15-minutes` | at :04, :19, :34, :49: one run of the next per collector, with the servers it reaches |
-| `blt-idrac-check-servers/by-hand` | checks the servers named, eight at a time, posting each one's result; also what **Check now** starts |
+| `blt-infrastructure-check/every-15-minutes` | at :04, :19, :34, :49: one run of the next per collector, with the servers it reaches |
+| `blt-infrastructure-check-servers/by-hand` | checks the servers named, eight at a time, posting each one's result; also what **Check now** starts |
 
 One run checks all of a collector's servers, so a few hundred servers
 are a few runs, not a few hundred processes.

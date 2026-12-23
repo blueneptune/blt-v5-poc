@@ -94,7 +94,7 @@ const deployments: Deployment[] = [
 	{
 		id: id(2),
 		name: 'hourly',
-		flow_name: 'blt-collect-jobs',
+		flow_name: 'blt-commvault-collect-jobs',
 		description: 'Jobs from every CommCell block.',
 		paused: false,
 		schedules: [{ cron: '7 * * * *', timezone: 'UTC', active: true, interval_seconds: null }],
@@ -105,10 +105,10 @@ const deployments: Deployment[] = [
 		}),
 		source_parameter: names('commcells', 'commvault', true)
 	},
-	perSource('blt-collect-commcell', 'per-commcell', 'commcell', 'commvault', 'One CommCell.'),
-	perSource('blt-inventory-commcell', 'per-commcell', 'commcell', 'commvault', 'Inventory from one CommCell.'),
+	perSource('blt-commvault-jobs-commcell', 'per-commcell', 'commcell', 'commvault', 'One CommCell.'),
+	perSource('blt-commvault-inventory-commcell', 'per-commcell', 'commcell', 'commvault', 'Inventory from one CommCell.'),
 	perSource('blt-netbackup-jobs-primary', 'per-primary', 'primary', 'netbackup', 'Jobs from one primary.'),
-	perSource('blt-rubrik-collect-account', 'per-account', 'account', 'rubrik', 'Jobs from one account.'),
+	perSource('blt-rubrik-jobs-account', 'per-account', 'account', 'rubrik', 'Jobs from one account.'),
 	perSource('blt-netbackup-check', 'by-hand', 'primary', 'netbackup', 'Checks one primary.'),
 	perSource('blt-commvault-check', 'by-hand', 'commcell', 'commvault', 'Checks one CommCell.'),
 	perSource('blt-rubrik-check', 'by-hand', 'account', 'rubrik', 'Checks one Rubrik account.'),
@@ -175,8 +175,8 @@ addRun(deployments[0], {}, 'calm-heron', [['ERROR', 'cv-toaster: 401 from the Co
 const flow = (name: string) => deployments.find((d) => d.flow_name === name)!;
 
 // cv-toaster's own runs, for its page's Collection runs.
-addRun(flow('blt-inventory-commcell'), { commcell: 'cv-toaster' }, 'inventory-cv-toaster', [['INFO', 'cv-toaster: 40 clients']], 'COMPLETED', 30);
-addRun(flow('blt-collect-commcell'), { commcell: 'cv-toaster' }, 'collect-cv-toaster', [['INFO', 'cv-toaster: 12 jobs']], 'COMPLETED', 7);
+addRun(flow('blt-commvault-inventory-commcell'), { commcell: 'cv-toaster' }, 'commvault-inventory-cv-toaster', [['INFO', 'cv-toaster: 40 clients']], 'COMPLETED', 30);
+addRun(flow('blt-commvault-jobs-commcell'), { commcell: 'cv-toaster' }, 'commvault-jobs-cv-toaster', [['INFO', 'cv-toaster: 12 jobs']], 'COMPLETED', 7);
 
 // --- the Snowflake mirror: where it copies to, and its recorded runs ----
 
@@ -275,7 +275,7 @@ export const versionsOut = {
 
 function startSourceCheck(source: Source): Run {
 	if (source.type === 'commvault')
-		return addRun(flow('blt-commvault-check'), { commcell: source.name }, `check-${source.name}`, [
+		return addRun(flow('blt-commvault-check'), { commcell: source.name }, `commvault-check-${source.name}`, [
 			['INFO', `Checking CommCell ${source.name} at ${source.address}`],
 			['INFO', 'OK   sign in: CommServe cs01 version 11.36'],
 			['INFO', 'OK   jobs: readable (12 in the last 24 hours)'],
@@ -283,7 +283,7 @@ function startSourceCheck(source: Source): Run {
 			['INFO', '3 of 3 checks passed']
 		]);
 	if (source.type === 'rubrik')
-		return addRun(flow('blt-rubrik-check'), { account: source.name }, `check-${source.name}`, [
+		return addRun(flow('blt-rubrik-check'), { account: source.name }, `commvault-check-${source.name}`, [
 			['INFO', `Checking Rubrik account ${source.name} as ${source.login ?? 'its service account'}`],
 			['INFO', 'OK   sign in and jobs: signed in; jobs readable (some lately)'],
 			['INFO', 'OK   inventory: readable (5 objects in a first look)'],
@@ -294,7 +294,7 @@ function startSourceCheck(source: Source): Run {
 }
 
 function startCheck(primary: string): Run {
-	return addRun(flow('blt-netbackup-check'), { primary }, `check-${primary}`, [
+	return addRun(flow('blt-netbackup-check'), { primary }, `netbackup-check-${primary}`, [
 		['INFO', `Checking NetBackup ${primary}`],
 		['INFO', 'OK   sign in and server: nbu01, NetBackup 10.5.0.1, API version 12.0'],
 		['INFO', 'OK   storage (disk pools, storage units): 2 storage targets (MSDP, MSDP-C)'],

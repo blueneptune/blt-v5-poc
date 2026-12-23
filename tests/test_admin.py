@@ -46,7 +46,7 @@ class FakePrefect:
         self.flows = {
             name: _id()
             for name in (
-                "blt-collect-jobs",
+                "blt-commvault-collect-jobs",
                 "blt-netbackup-check",
                 "blt-netbackup-fetch-ca",
                 "blt-commvault-check",
@@ -62,7 +62,7 @@ class FakePrefect:
         self.queues: list[dict[str, Any]] | None = []
         # The collection slots (a global concurrency limit); None: not made yet.
         self.slot_limit: dict[str, Any] | None = None
-        self.add_deployment("blt-collect-jobs", "hourly", cron="7 * * * *")
+        self.add_deployment("blt-commvault-collect-jobs", "hourly", cron="7 * * * *")
         self.add_deployment("blt-netbackup-check", "by-hand", parameters={})
         self.add_deployment("blt-netbackup-fetch-ca", "by-hand", parameters={})
         self.add_deployment("blt-commvault-check", "by-hand", parameters={})
@@ -545,7 +545,7 @@ def test_checking_a_primary_starts_a_flow_run(http: TestClient, prefect: FakePre
     assert run.status_code == 201, run.text
     assert run.json()["flow_name"] == "blt-netbackup-check"
     assert run.json()["parameters"] == {"primary": "nbu-01"}
-    assert run.json()["name"] == "check-nbu-01"
+    assert run.json()["name"] == "netbackup-check-nbu-01"
     assert http.post("/v1/admin/sources/netbackup/other/check").status_code == 404
 
 
@@ -692,7 +692,7 @@ def test_deployments_with_their_last_and_next_runs(http: TestClient, prefect: Fa
     prefect.add_run(hourly, "SCHEDULED", "2026-11-05T12:07:00Z")
     listed = {d["name"]: d for d in http.get("/v1/admin/deployments").json()}
     found = listed["hourly"]
-    assert found["flow_name"] == "blt-collect-jobs"
+    assert found["flow_name"] == "blt-commvault-collect-jobs"
     assert found["schedules"] == [
         {"cron": "7 * * * *", "interval_seconds": None, "timezone": "UTC", "active": True}
     ]
@@ -728,7 +728,7 @@ def test_deployments_say_which_parameter_names_a_source(
         "many": True,
     }
     # wait_minutes only: no source.
-    assert by_flow["blt-collect-jobs"]["source_parameter"] is None
+    assert by_flow["blt-commvault-collect-jobs"]["source_parameter"] is None
     # The fetch-ca flow takes an address, not a source.
     assert by_flow["blt-netbackup-fetch-ca"]["source_parameter"] is None
 
@@ -753,9 +753,9 @@ def test_a_sources_runs_are_its_own_tagged_or_named_newest_first(
     http: TestClient, prefect: FakePrefect
 ) -> None:
     prefect.add_block("blt-commvault-commcell", "uk", {"base_url": "https://cv/api"})
-    prefect.flows["blt-collect-commcell"] = _id()
+    prefect.flows["blt-commvault-jobs-commcell"] = _id()
     commcell = {"commcell": {"type": "string"}}
-    per = prefect.add_deployment("blt-collect-commcell", "per-commcell", properties=commcell)
+    per = prefect.add_deployment("blt-commvault-jobs-commcell", "per-commcell", properties=commcell)
     check = next(
         i
         for i, d in prefect.deployments.items()
@@ -774,6 +774,13 @@ def test_a_sources_runs_are_its_own_tagged_or_named_newest_first(
     named = prefect.add_run(
         per, "FAILED", "2026-11-05T09:07:00Z", name="commcell-uk", parameters={"commcell": "uk"}
     )
+    # Under a flow's old name, its deployment since retired (blt.flows.retired).
+    prefect.flows["blt-collect-commcell"] = _id()
+    old = prefect.add_deployment("blt-collect-commcell", "per-commcell", properties=commcell)
+    retired = prefect.add_run(
+        old, "COMPLETED", "2026-11-05T08:07:00Z", name="collect-uk", parameters={"commcell": "uk"}
+    )
+    del prefect.deployments[old]
     # Another CommCell whose name holds this one's.
     prefect.add_run(
         per,
@@ -802,9 +809,10 @@ def test_a_sources_runs_are_its_own_tagged_or_named_newest_first(
     )
 
     page = http.get("/v1/admin/sources/commvault/uk/runs").json()
-    assert [r["id"] for r in page["runs"]] == [checked["id"], by_hand["id"], tagged, named]
+    assert [r["id"] for r in page["runs"]] == [checked["id"], by_hand["id"], tagged, named, retired]
+    assert page["runs"][4]["flow_name"] == "blt-collect-commcell"
     assert page["runs"][2]["deployment_name"] == "per-commcell"
-    assert page["runs"][2]["flow_name"] == "blt-collect-commcell"
+    assert page["runs"][2]["flow_name"] == "blt-commvault-jobs-commcell"
     assert page["next_offset"] is None
 
     # Pages of two runs read: some are short (not this source's, or not
@@ -816,9 +824,9 @@ def test_a_sources_runs_are_its_own_tagged_or_named_newest_first(
         ).json()
         found += [r["id"] for r in page["runs"]]
         offset = page["next_offset"]
-    assert found == [checked["id"], by_hand["id"], tagged, named]
+    assert found == [checked["id"], by_hand["id"], tagged, named, retired]
 
-    # No deployment takes a primary: none, without asking for runs.
+    # No run is for a primary of that name: none.
     assert http.get("/v1/admin/sources/netbackup/nbu/runs").json() == {
         "runs": [],
         "next_offset": None,
@@ -843,7 +851,7 @@ def test_a_run_with_its_log_and_cancelling_it(http: TestClient, prefect: FakePre
         for i, level in enumerate((20, 30, 40))
     ]
     detail = http.get(f"/v1/admin/runs/{run_id}").json()
-    assert detail["flow_name"] == "blt-collect-jobs"
+    assert detail["flow_name"] == "blt-commvault-collect-jobs"
     assert [(line["level"], line["message"]) for line in detail["logs"]] == [
         ("INFO", "line 0"),
         ("WARNING", "line 1"),

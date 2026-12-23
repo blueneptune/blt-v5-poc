@@ -35,15 +35,15 @@ blt pod
 
 | Deployment | Flow | Schedule (UTC) | Does |
 |---|---|---|---|
-| `blt-collect-jobs/hourly` | `collect_jobs` | every hour at :07 | `collect.sh <commcell>` for every CommCell block |
-| `blt-collect-inventory/twice-daily` | `collect_inventory` | 05:37 and 17:37 | `collect.sh <commcell> --inventory` for every CommCell block |
-| `blt-backfill/by-hand` | `backfill` | none | `--backfill` for one CommCell, batch after batch until complete |
-| `blt-collect-commcell/per-commcell` | `collect_commcell` | none - started by `hourly` | jobs from one CommCell |
-| `blt-inventory-commcell/per-commcell` | `inventory_commcell` | none - started by `twice-daily` | inventory from one CommCell |
+| `blt-commvault-collect-jobs/hourly` | `collect_jobs` | every hour at :07 | `collect.sh <commcell>` for every CommCell block |
+| `blt-commvault-collect-inventory/twice-daily` | `collect_inventory` | 05:37 and 17:37 | `collect.sh <commcell> --inventory` for every CommCell block |
+| `blt-commvault-backfill/by-hand` | `backfill` | none | `--backfill` for one CommCell, batch after batch until complete |
+| `blt-commvault-jobs-commcell/per-commcell` | `collect_commcell` | none - started by `hourly` | jobs from one CommCell |
+| `blt-commvault-inventory-commcell/per-commcell` | `inventory_commcell` | none - started by `twice-daily` | inventory from one CommCell |
 
 - "Every CommCell block" means every block of type *blt Commvault
   CommCell* with **collect** on. The parent starts one flow run per
-  CommCell (`collect-cv-toaster`, ...) **all at once**, through the
+  CommCell (`commvault-jobs-cv-toaster`, ...) **all at once**, through the
   `per-commcell` deployments, then waits for them together. Each runs in
   its own process, so one slow or failing CommCell holds up no other;
   each is retried once after five minutes on its own; and the parent is
@@ -63,13 +63,44 @@ blt pod
   paused per deployment in blt's UI (*Administration → Schedules*). A
   paused schedule stays paused when the worker restarts.
 - **Backfill** from blt's UI: *Administration → Schedules →
-  blt-backfill/by-hand → Run now*, and give `commcell`. Once a CommCell's
+  blt-commvault-backfill/by-hand → Run now*, and give `commcell`. Once a CommCell's
   history is in, it is not needed again.
 
 **Prefect serves no UI** since 2026-11-05: blt's own UI manages sources,
 schedules and runs ([admin.md](admin.md)). The server image sets
 `PREFECT_SERVER_UI_ENABLED=false`; its API is still there, behind
 `PREFECT_AUTH`.
+
+## Names
+
+Every product's flows are named the same way (2026.12.22.1):
+
+| What | Every source (scheduled) | One source (started by it) | Run name |
+|---|---|---|---|
+| Jobs | `blt-<product>-collect-jobs` | `blt-<product>-jobs-<source>` | `<product>-jobs-<name>` |
+| Inventory | `blt-<product>-collect-inventory` | `blt-<product>-inventory-<source>` | `<product>-inventory-<name>` |
+| Storage | `blt-<product>-collect-storage` | `blt-<product>-storage-<source>` | `<product>-storage-<name>` |
+| Check | - | `blt-<product>-check` | `<product>-check-<name>` |
+| History | - | `blt-commvault-backfill` | `commvault-backfill-<name>` |
+
+`<source>` is the parameter that names one: `commcell`, `account`,
+`primary`. blt's own work is `blt-<area>-<what>`: `blt-snowflake-mirror`,
+`blt-infrastructure-check` (every 15 minutes) and
+`blt-infrastructure-check-servers` (by hand). Rubrik has no storage
+collection yet.
+
+Renamed in 2026.12.22.1: `blt-collect-jobs`, `-inventory`, `-storage` ->
+`blt-commvault-collect-*`; `blt-collect-commcell` ->
+`blt-commvault-jobs-commcell`; `blt-inventory-commcell` and
+`blt-storage-commcell` -> `blt-commvault-*-commcell`; `blt-backfill` ->
+`blt-commvault-backfill`; `blt-rubrik-collect-account` ->
+`blt-rubrik-jobs-account`; `blt-idrac-check-all` and
+`blt-idrac-check-servers` -> `blt-infrastructure-check` and
+`blt-infrastructure-check-servers`. The worker, after deploying, deletes
+the old names' deployments and pauses each new one whose old one was
+paused (`blt.flows.retired`, printed in its log as "Retired ..."). Their
+past runs stay in Prefect under the old names, and each source's
+Collection runs still lists them.
 
 ## Turning it on
 

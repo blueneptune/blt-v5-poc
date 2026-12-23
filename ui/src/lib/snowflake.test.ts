@@ -14,14 +14,14 @@ const deployment = (flow_name: string, name: string, scheduled: boolean): Deploy
 describe('mirrorDeployment', () => {
 	it('picks the scheduled mirror deployment', () => {
 		const found = mirrorDeployment([
-			deployment('blt-collect-jobs', 'hourly', true),
+			deployment('blt-commvault-collect-jobs', 'hourly', true),
 			deployment('blt-snowflake-mirror', 'by-hand', false),
 			deployment('blt-snowflake-mirror', 'daily', true)
 		]);
 		expect(found?.name).toBe('daily');
 	});
 	it('is null without one', () => {
-		expect(mirrorDeployment([deployment('blt-collect-jobs', 'hourly', true)])).toBeNull();
+		expect(mirrorDeployment([deployment('blt-commvault-collect-jobs', 'hourly', true)])).toBeNull();
 	});
 });
 

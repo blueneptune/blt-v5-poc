@@ -49,13 +49,13 @@ describe('runs for a source', () => {
 		source_parameter
 	});
 	const deployments = [
-		d('1', 'blt-collect-jobs', { name: 'commcells', source_type: 'commvault', many: true }),
+		d('1', 'blt-commvault-collect-jobs', { name: 'commcells', source_type: 'commvault', many: true }),
 		d('2', 'blt-commvault-check', { name: 'commcell', source_type: 'commvault', many: false }),
-		d('3', 'blt-inventory-commcell', { name: 'commcell', source_type: 'commvault', many: false }),
+		d('3', 'blt-commvault-inventory-commcell', { name: 'commcell', source_type: 'commvault', many: false }),
 		d('4', 'blt-netbackup-jobs-primary', { name: 'primary', source_type: 'netbackup', many: false }),
 		d('5', 'blt-netbackup-fetch-ca', null),
 		d('6', 'blt-something-new', { name: 'commcell', source_type: 'commvault', many: false }),
-		d('7', 'blt-collect-commcell', { name: 'commcell', source_type: 'commvault', many: false })
+		d('7', 'blt-commvault-jobs-commcell', { name: 'commcell', source_type: 'commvault', many: false })
 	];
 
 	it('are the one-source deployments for its product, in a sensible order, with their parameter', () => {
@@ -72,10 +72,18 @@ describe('runs for a source', () => {
 
 describe('runKind', () => {
 	it('says what a run collects, from its flow', () => {
-		expect(runKind('blt-collect-commcell')).toBe('Jobs');
+		expect(runKind('blt-commvault-jobs-commcell')).toBe('Jobs');
 		expect(runKind('blt-netbackup-storage-primary')).toBe('Storage');
 		expect(runKind('blt-rubrik-check')).toBe('Check');
 		expect(runKind('blt-something-new')).toBe('blt-something-new');
 		expect(runKind(null)).toBe('unknown');
+	});
+});
+
+describe('runs under the flows’ old names', () => {
+	it('are still labelled', () => {
+		expect(runKind('blt-collect-commcell')).toBe('Jobs');
+		expect(runKind('blt-commvault-jobs-commcell')).toBe('Jobs');
+		expect(runKind('blt-backfill')).toBe('Backfill history');
 	});
 });

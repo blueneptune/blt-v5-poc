@@ -62,7 +62,7 @@ COMMVAULT_REFUSED = (
 )
 
 
-@flow(name="blt-commvault-check", flow_run_name="check-{commcell}")
+@flow(name="blt-commvault-check", flow_run_name="commvault-check-{commcell}")
 def commvault_check(commcell: str) -> str:
     """Signs in to the CommCell (or Commvault Cloud tenant) with its
     block's credentials and tries the reads blt makes: jobs and storage.
@@ -108,7 +108,7 @@ RUBRIK_REFUSED = (
 )
 
 
-@flow(name="blt-rubrik-check", flow_run_name="check-{account}")
+@flow(name="blt-rubrik-check", flow_run_name="rubrik-check-{account}")
 def rubrik_check(account: str) -> str:
     """Signs in to the Rubrik Security Cloud account with its block's
     service account and tries the reads blt makes: jobs (activity

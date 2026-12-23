@@ -59,10 +59,14 @@ from .locks import source_lock
 # How many CommCells may collect at once, across every flow: a global
 # concurrency limit the worker creates on start (BLT_MAX_PARALLEL).
 SLOTS = SLOT_LIMIT
-COLLECT_ONE = "blt-collect-commcell/per-commcell"
-INVENTORY_ONE = "blt-inventory-commcell/per-commcell"
-STORAGE_ONE = "blt-storage-commcell/per-commcell"
-_RUN_LABELS = {COLLECT_ONE: "collect", INVENTORY_ONE: "inventory", STORAGE_ONE: "storage"}
+COLLECT_ONE = "blt-commvault-jobs-commcell/per-commcell"
+INVENTORY_ONE = "blt-commvault-inventory-commcell/per-commcell"
+STORAGE_ONE = "blt-commvault-storage-commcell/per-commcell"
+_RUN_LABELS = {
+    COLLECT_ONE: "commvault-jobs",
+    INVENTORY_ONE: "commvault-inventory",
+    STORAGE_ONE: "commvault-storage",
+}
 Kind = Literal["collection", "inventory", "backfill", "storage"]
 
 
@@ -129,8 +133,8 @@ def _with_commcell_api(
 
 
 @flow(
-    name="blt-collect-commcell",
-    flow_run_name="collect-{commcell}",
+    name="blt-commvault-jobs-commcell",
+    flow_run_name="commvault-jobs-{commcell}",
     retries=1,
     retry_delay_seconds=300,
 )
@@ -149,8 +153,8 @@ def collect_commcell(commcell: str) -> str:
 
 
 @flow(
-    name="blt-inventory-commcell",
-    flow_run_name="inventory-{commcell}",
+    name="blt-commvault-inventory-commcell",
+    flow_run_name="commvault-inventory-{commcell}",
     retries=1,
     retry_delay_seconds=600,
 )
@@ -166,8 +170,8 @@ def inventory_commcell(commcell: str) -> str:
 
 
 @flow(
-    name="blt-storage-commcell",
-    flow_run_name="storage-{commcell}",
+    name="blt-commvault-storage-commcell",
+    flow_run_name="commvault-storage-{commcell}",
     retries=1,
     retry_delay_seconds=120,
 )
@@ -368,7 +372,7 @@ def fan_out(
     return outcome
 
 
-@flow(name="blt-collect-jobs")
+@flow(name="blt-commvault-collect-jobs")
 def collect_jobs(
     commcells: list[str] | None = None, wait_minutes: float = 50, interval_minutes: float = 60
 ) -> dict[str, str]:
@@ -385,7 +389,7 @@ def collect_jobs(
     )
 
 
-@flow(name="blt-collect-inventory")
+@flow(name="blt-commvault-collect-inventory")
 def collect_inventory(
     commcells: list[str] | None = None, wait_minutes: float = 300, interval_minutes: float = 720
 ) -> dict[str, str]:
@@ -401,7 +405,7 @@ def collect_inventory(
     )
 
 
-@flow(name="blt-collect-storage")
+@flow(name="blt-commvault-collect-storage")
 def collect_storage(
     commcells: list[str] | None = None, wait_minutes: float = 30, interval_minutes: float = 60
 ) -> dict[str, str]:
@@ -457,7 +461,7 @@ def fan_out_due(
     )
 
 
-@flow(name="blt-backfill", flow_run_name="backfill-{commcell}")
+@flow(name="blt-commvault-backfill", flow_run_name="commvault-backfill-{commcell}")
 def backfill(commcell: str, until_complete: bool = True, max_batches: int = 200) -> str:
     """Fetch one CommCell's older history. Each batch is what one
     `collect.sh --backfill` does; with until_complete, batches repeat

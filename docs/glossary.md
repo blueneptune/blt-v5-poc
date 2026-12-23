@@ -102,7 +102,7 @@ word, the entry says so under **Today**.
 
 **deployment**
 : A flow made runnable by Prefect, with a name and usually a schedule
-  (`blt-collect-jobs/hourly`).
+  (`blt-commvault-collect-jobs/hourly`).
 
 **parent run / source run**
 : A parent run starts one source run per source, all at once, and

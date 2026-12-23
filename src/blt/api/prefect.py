@@ -255,20 +255,19 @@ class PrefectApi:
 
     def source_runs(
         self,
-        deployment_ids: list[str],
         tag: str,
         name: str,
         *,
         limit: int = 50,
         offset: int = 0,
     ) -> list[dict[str, Any]]:
-        """Runs of these deployments, newest first, that carry `tag` or
-        have `name` in their name: runs from before blt tagged them
-        (blt.queues.source_tags) are found by name. The caller checks each
-        one's parameters, since a name match can be another source's."""
+        """Runs, newest first, that carry `tag` or have `name` in their
+        name: runs from before blt tagged them (blt.queues.source_tags)
+        are found by name. Of any deployment - also one since retired
+        (blt.flows.retired) - so the caller checks each one's parameters,
+        since a name match can be another source's, or another flow's."""
         body: dict[str, Any] = {
             "flow_runs": {"operator": "or_", "tags": {"all_": [tag]}, "name": {"like_": name}},
-            "deployments": {"id": {"any_": deployment_ids}},
             "sort": "EXPECTED_START_TIME_DESC",
             "limit": min(limit, PAGE),
             "offset": offset,
